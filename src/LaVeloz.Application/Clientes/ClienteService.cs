@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using LaVeloz.Application.Common;
 using LaVeloz.Domain.Entities;
 
@@ -43,7 +44,7 @@ public sealed class ClienteService : IClienteService
         GuardarClienteRequest request,
         CancellationToken cancellationToken = default)
     {
-        var error = Validador.Validar(request);
+        var error = Validador.Validar(request) ?? ValidarFormatoEmail(request.Email);
         if (error is not null)
         {
             return Result<int>.Fallo(error);
@@ -74,7 +75,7 @@ public sealed class ClienteService : IClienteService
         GuardarClienteRequest request,
         CancellationToken cancellationToken = default)
     {
-        var error = Validador.Validar(request);
+        var error = Validador.Validar(request) ?? ValidarFormatoEmail(request.Email);
         if (error is not null)
         {
             return Result.Fallo(error);
@@ -116,6 +117,18 @@ public sealed class ClienteService : IClienteService
             cliente.Localidad,
             cliente.Activo,
             cliente.Rodados.Count);
+    }
+
+    private static string? ValidarFormatoEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return null;
+        }
+
+        return new EmailAddressAttribute().IsValid(email.Trim())
+            ? null
+            : "El correo electronico no tiene un formato valido.";
     }
 
     private static string? LimpiarOpcional(string? valor)

@@ -1,0 +1,98 @@
+@using LaVeloz.Application.Clientes
+@inject IClienteService ClienteService
+
+<EditForm Model="Model" OnValidSubmit="HandleValidSubmit" FormName="clienteForm">
+    <DataAnnotationsValidator />
+    <div class="lv-form-grid">
+        <div class="lv-form-full">
+            <MudTextField T="string"
+                          Label="Nombre y apellido *"
+                          @bind-Value="Model.Nombre"
+                          For="@(() => Model.Nombre)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <MudTextField T="string"
+                      Label="DNI / CUIT *"
+                      @bind-Value="Model.Dni"
+                      For="@(() => Model.Dni)"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+        <MudTextField T="string"
+                      Label="Teléfono / WhatsApp *"
+                      @bind-Value="Model.Telefono"
+                      For="@(() => Model.Telefono)"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+        <MudTextField T="string"
+                      Label="Correo electrónico"
+                      @bind-Value="Model.Email"
+                      For="@(() => Model.Email)"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+        <MudTextField T="string"
+                      Label="Domicilio"
+                      @bind-Value="Model.Domicilio"
+                      For="@(() => Model.Domicilio)"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+        <MudTextField T="string"
+                      Label="Localidad"
+                      @bind-Value="Model.Localidad"
+                      For="@(() => Model.Localidad)"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+    </div>
+
+    @if (_mensajeDni is not null)
+    {
+        <MudAlert Severity="@_severidadDni" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+            @_mensajeDni
+        </MudAlert>
+    }
+
+    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+        <MudButton OnClick="ValidarDniAsync"
+                   Variant="Variant.Outlined"
+                   Color="Color.Secondary"
+                   StartIcon="@Icons.Material.Filled.Search">
+            Validar DNI
+        </MudButton>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/clientes" Variant="Variant.Text">Cancelar</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">
+            @TextoGuardar
+        </MudButton>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public GuardarClienteRequest Model { get; set; } = new();
+    [Parameter] public EventCallback<GuardarClienteRequest> OnGuardar { get; set; }
+    [Parameter] public string TextoGuardar { get; set; } = "Guardar cliente";
+    [Parameter] public int? ExcluirClienteId { get; set; }
+
+    private string? _mensajeDni;
+    private Severity _severidadDni = Severity.Info;
+
+    private async Task HandleValidSubmit(EditContext editContext)
+    {
+        await OnGuardar.InvokeAsync(Model);
+    }
+
+    private async Task ValidarDniAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Model.Dni))
+        {
+            _mensajeDni = "Ingresá un DNI para validar.";
+            _severidadDni = Severity.Warning;
+            return;
+        }
+
+        var disponible = await ClienteService.DniDisponibleAsync(Model.Dni, ExcluirClienteId);
+        _mensajeDni = disponible
+            ? "DNI validado: no existe en la base. Se puede crear la ficha única."
+            : "Ya existe un cliente registrado con ese DNI.";
+        _severidadDni = disponible ? Severity.Success : Severity.Error;
+    }
+}

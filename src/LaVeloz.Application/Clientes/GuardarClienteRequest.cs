@@ -16,13 +16,14 @@ public sealed class GuardarClienteRequest
     [StringLength(50, ErrorMessage = "El telefono no puede superar los 50 caracteres.")]
     public string Telefono { get; set; } = string.Empty;
 
-    [EmailAddress(ErrorMessage = "El correo electronico no tiene un formato valido.")]
+    // El correo es opcional: su formato se valida en ClienteService solo
+    // cuando viene cargado (un string vacio es valido para el formulario).
     [StringLength(200, ErrorMessage = "El correo no puede superar los 200 caracteres.")]
-    public string? Email { get; set; }
+    public string Email { get; set; } = string.Empty;
 
     [StringLength(200, ErrorMessage = "El domicilio no puede superar los 200 caracteres.")]
-    public string? Domicilio { get; set; }
+    public string Domicilio { get; set; } = string.Empty;
 
     [StringLength(100, ErrorMessage = "La localidad no puede superar los 100 caracteres.")]
-    public string? Localidad { get; set; }
+    public string Localidad { get; set; } = string.Empty;
 }

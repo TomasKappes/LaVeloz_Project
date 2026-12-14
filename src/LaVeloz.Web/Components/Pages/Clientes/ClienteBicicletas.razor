@@ -1,0 +1,248 @@
+@page "/clientes/{Id:int}/bicicletas"
+@attribute [Authorize(Roles = "Mecanico,Vendedor,Dueno")]
+@inject IClienteService ClienteService
+@inject IRodadoService RodadoService
+@inject NavigationManager Navigation
+
+<PageTitle>Bicicletas del cliente - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Bicicletas del cliente</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Clientes / Bicicletas</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/clientes" Variant="Variant.Text">Volver a clientes</MudButton>
+</div>
+
+@if (_cliente is null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        El cliente no existe.
+    </MudAlert>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(Ok))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            @Ok
+        </MudAlert>
+    }
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudText Typo="Typo.h6">@_cliente.Nombre</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">
+            DNI: @_cliente.Dni · Teléfono: @_cliente.Telefono · Bicicletas: @_rodados.Count
+        </MudText>
+    </MudPaper>
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudText Typo="Typo.h6" Class="mb-3">Rodados asociados</MudText>
+        <MudTable T="RodadoDto" Items="_rodados" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Marca / modelo</MudTh>
+                <MudTh>Tipo</MudTh>
+                <MudTh>Color</MudTh>
+                <MudTh>N° de cuadro</MudTh>
+                <MudTh>Observaciones</MudTh>
+                <MudTh Style="text-align: right;">Acciones</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="rodado">
+                <MudTd DataLabel="Marca / modelo">@rodado.Marca @rodado.Modelo</MudTd>
+                <MudTd DataLabel="Tipo">@Mostrar(rodado.Tipo)</MudTd>
+                <MudTd DataLabel="Color">@Mostrar(rodado.Color)</MudTd>
+                <MudTd DataLabel="N° de cuadro">@Mostrar(rodado.NumeroCuadro)</MudTd>
+                <MudTd DataLabel="Observaciones">@Mostrar(rodado.Observaciones)</MudTd>
+                <MudTd DataLabel="Acciones" Style="text-align: right;">
+                    <AuthorizeView Roles="Mecanico,Dueno">
+                        <Authorized>
+                            <MudButton Href="@($"/clientes/{Id}/bicicletas?editar={rodado.Id}")"
+                                       Size="Size.Small"
+                                       Variant="Variant.Text"
+                                       Color="Color.Primary">
+                                Editar
+                            </MudButton>
+                        </Authorized>
+                    </AuthorizeView>
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Class="pa-4 lv-muted">Este cliente todavía no tiene rodados asociados.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+
+    <AuthorizeView Roles="Mecanico,Dueno">
+        <Authorized Context="autorizadoRodado">
+            <MudPaper Class="lv-card" Elevation="0">
+                <MudText Typo="Typo.h6" Class="mb-3">
+                    @(_rodadoEditandoId.HasValue ? "Editar rodado" : "Registrar nuevo rodado")
+                </MudText>
+
+                <EditForm Model="_model" OnValidSubmit="GuardarRodadoAsync" FormName="rodadoForm">
+                    <DataAnnotationsValidator />
+                    <div class="lv-form-grid">
+                        <MudTextField T="string"
+                                      Label="Marca *"
+                                      @bind-Value="_model.Marca"
+                                      For="@(() => _model.Marca)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" />
+                        <MudTextField T="string"
+                                      Label="Modelo *"
+                                      @bind-Value="_model.Modelo"
+                                      For="@(() => _model.Modelo)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" />
+                        <MudSelect T="string"
+                                   Label="Tipo / rodado"
+                                   @bind-Value="_model.Tipo"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense">
+                            @foreach (var tipo in TiposRodado)
+                            {
+                                <MudSelectItem Value="@tipo">@(string.IsNullOrEmpty(tipo) ? "Sin especificar" : tipo)</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudTextField T="string"
+                                      Label="Color"
+                                      @bind-Value="_model.Color"
+                                      For="@(() => _model.Color)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" />
+                        <MudTextField T="string"
+                                      Label="N° de cuadro"
+                                      @bind-Value="_model.NumeroCuadro"
+                                      For="@(() => _model.NumeroCuadro)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" />
+                        <div class="lv-form-full">
+                            <MudTextField T="string"
+                                          Label="Observaciones"
+                                          @bind-Value="_model.Observaciones"
+                                          For="@(() => _model.Observaciones)"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          Lines="2" />
+                        </div>
+                    </div>
+
+                    @if (_error is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                            @_error
+                        </MudAlert>
+                    }
+
+                    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                        @if (_rodadoEditandoId.HasValue)
+                        {
+                            <MudButton Href="@($"/clientes/{Id}/bicicletas")" Variant="Variant.Text">
+                                Cancelar edición
+                            </MudButton>
+                        }
+                        <div class="lv-toolbar-spacer"></div>
+                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">
+                            @(_rodadoEditandoId.HasValue ? "Guardar cambios" : "Asociar rodado al cliente")
+                        </MudButton>
+                    </div>
+                </EditForm>
+            </MudPaper>
+
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                Al asociarlo, el rodado aparece en Bicicletas del cliente al crear una nueva OT, sin volver a cargar sus datos.
+            </MudAlert>
+        </Authorized>
+        <NotAuthorized>
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                Tu rol permite consultar los rodados, pero no agregarlos ni editarlos.
+            </MudAlert>
+        </NotAuthorized>
+    </AuthorizeView>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "editar")]
+    public int? Editar { get; set; }
+
+    [SupplyParameterFromQuery(Name = "ok")]
+    public string? Ok { get; set; }
+
+    private ClienteDto? _cliente;
+    private List<RodadoDto> _rodados = [];
+    private GuardarRodadoRequest _model = new();
+    private int? _rodadoEditandoId;
+    private string? _error;
+
+    private static readonly string[] TiposRodado =
+        ["", "MTB", "Ruta", "Urbana", "Infantil", "BMX", "Gravel", "Otro"];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _cliente = await ClienteService.ObtenerAsync(Id);
+        if (_cliente is null)
+        {
+            return;
+        }
+
+        _rodados = await RodadoService.ObtenerPorClienteAsync(Id);
+
+        if (Editar.HasValue && _rodadoEditandoId != Editar)
+        {
+            var rodado = await RodadoService.ObtenerAsync(Editar.Value);
+            if (rodado is not null && rodado.ClienteId == Id)
+            {
+                _rodadoEditandoId = rodado.Id;
+                _model = new GuardarRodadoRequest
+                {
+                    Marca = rodado.Marca,
+                    Modelo = rodado.Modelo,
+                    Tipo = rodado.Tipo ?? string.Empty,
+                    Color = rodado.Color ?? string.Empty,
+                    NumeroCuadro = rodado.NumeroCuadro ?? string.Empty,
+                    Observaciones = rodado.Observaciones ?? string.Empty
+                };
+            }
+        }
+        else if (!Editar.HasValue && _rodadoEditandoId.HasValue)
+        {
+            _rodadoEditandoId = null;
+            _model = new GuardarRodadoRequest();
+        }
+    }
+
+    private async Task GuardarRodadoAsync()
+    {
+        _error = null;
+
+        Result resultado;
+        if (_rodadoEditandoId.HasValue)
+        {
+            resultado = await RodadoService.ActualizarAsync(_rodadoEditandoId.Value, _model);
+        }
+        else
+        {
+            resultado = await RodadoService.CrearAsync(Id, _model);
+        }
+
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+
+        var mensaje = _rodadoEditandoId.HasValue
+            ? "Rodado actualizado correctamente."
+            : "Rodado asociado al cliente.";
+
+        Navigation.NavigateTo($"/clientes/{Id}/bicicletas?ok={Uri.EscapeDataString(mensaje)}");
+    }
+
+    private static string Mostrar(string? valor)
+    {
+        return string.IsNullOrWhiteSpace(valor) ? "—" : valor;
+    }
+}

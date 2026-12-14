@@ -1,0 +1,109 @@
+@page "/clientes"
+@attribute [Authorize(Roles = "Mecanico,Vendedor,Dueno")]
+@inject IClienteService ClienteService
+
+<PageTitle>Clientes - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Clientes</MudText>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/clientes/nuevo"
+               Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Add">
+        Nuevo cliente
+    </MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Ok))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @Ok
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0">
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 260px;">
+            <MudTextField T="string"
+                          @bind-Value="_filtro"
+                          Label="Buscar cliente por nombre, DNI o teléfono"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <MudButton OnClick="BuscarAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="ClienteDto" Items="_clientes" Hover="true" Elevation="0" Loading="_cargando">
+        <HeaderContent>
+            <MudTh>Cliente</MudTh>
+            <MudTh>DNI</MudTh>
+            <MudTh>Teléfono</MudTh>
+            <MudTh>Localidad</MudTh>
+            <MudTh>Bicicletas</MudTh>
+            <MudTh Style="text-align: right;">Acciones</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="cliente">
+            <MudTd DataLabel="Cliente">@cliente.Nombre</MudTd>
+            <MudTd DataLabel="DNI">@cliente.Dni</MudTd>
+            <MudTd DataLabel="Teléfono">@cliente.Telefono</MudTd>
+            <MudTd DataLabel="Localidad">@(string.IsNullOrWhiteSpace(cliente.Localidad) ? "—" : cliente.Localidad)</MudTd>
+            <MudTd DataLabel="Bicicletas">@cliente.CantidadRodados</MudTd>
+            <MudTd DataLabel="Acciones" Style="text-align: right;">
+                <MudButton Href="@($"/clientes/{cliente.Id}/bicicletas")"
+                           Size="Size.Small"
+                           Variant="Variant.Text"
+                           Color="Color.Primary">
+                    Bicicletas
+                </MudButton>
+                <MudButton Href="@($"/clientes/{cliente.Id}/editar")"
+                           Size="Size.Small"
+                           Variant="Variant.Text">
+                    Editar
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No se encontraron clientes.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    [SupplyParameterFromQuery(Name = "ok")]
+    public string? Ok { get; set; }
+
+    private List<ClienteDto> _clientes = [];
+    private string _filtro = string.Empty;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _cargando = true;
+        try
+        {
+            _clientes = await ClienteService.BuscarAsync(_filtro);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private async Task LimpiarAsync()
+    {
+        _filtro = string.Empty;
+        await BuscarAsync();
+    }
+}
