@@ -1,4 +1,5 @@
 using System.Globalization;
+using LaVeloz.Application.Clientes;
 using LaVeloz.Infrastructure;
 using LaVeloz.Infrastructure.Persistence;
 using LaVeloz.Infrastructure.Persistence.Seed;
@@ -27,6 +28,10 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddMudServices();
 builder.Services.AddInfrastructure(connectionString);
+
+// Servicios de aplicacion (orquestan Domain + interfaces de persistencia).
+builder.Services.AddScoped<IClienteService, ClienteService>();
+builder.Services.AddScoped<IRodadoService, RodadoService>();
 
 // Autenticacion por cookie + RBAC. La cookie se emite en /auth/* (formularios
 // SSR) y AuthorizeRouteView protege rutas y componentes en el resto de la app.

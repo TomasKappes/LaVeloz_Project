@@ -1,6 +1,8 @@
 using LaVeloz.Application.Autenticacion;
+using LaVeloz.Application.Clientes;
 using LaVeloz.Infrastructure.Autenticacion;
 using LaVeloz.Infrastructure.Persistence;
+using LaVeloz.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +33,8 @@ public static class DependencyInjection
 
         // Implementaciones de puertos definidos por Application.
         services.AddScoped<IAutenticacionService, AutenticacionService>();
+        services.AddScoped<IClienteRepository, ClienteRepository>();
+        services.AddScoped<IRodadoRepository, RodadoRepository>();
 
         return services;
     }

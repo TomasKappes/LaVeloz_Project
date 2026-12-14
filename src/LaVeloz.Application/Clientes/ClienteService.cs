@@ -1,0 +1,125 @@
+using LaVeloz.Application.Common;
+using LaVeloz.Domain.Entities;
+
+namespace LaVeloz.Application.Clientes;
+
+public sealed class ClienteService : IClienteService
+{
+    private readonly IClienteRepository _clientes;
+
+    public ClienteService(IClienteRepository clientes)
+    {
+        _clientes = clientes;
+    }
+
+    public async Task<List<ClienteDto>> BuscarAsync(
+        string? filtro,
+        CancellationToken cancellationToken = default)
+    {
+        var clientes = await _clientes.BuscarAsync(filtro, cancellationToken);
+        return clientes.Select(Mapear).ToList();
+    }
+
+    public async Task<ClienteDto?> ObtenerAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var cliente = await _clientes.ObtenerPorIdAsync(id, cancellationToken);
+        return cliente is null ? null : Mapear(cliente);
+    }
+
+    public async Task<bool> DniDisponibleAsync(
+        string dni,
+        int? excluirId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(dni))
+        {
+            return false;
+        }
+
+        return !await _clientes.ExisteDniAsync(dni.Trim(), excluirId, cancellationToken);
+    }
+
+    public async Task<Result<int>> CrearAsync(
+        GuardarClienteRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var error = Validador.Validar(request);
+        if (error is not null)
+        {
+            return Result<int>.Fallo(error);
+        }
+
+        var dni = request.Dni.Trim();
+        if (await _clientes.ExisteDniAsync(dni, null, cancellationToken))
+        {
+            return Result<int>.Fallo("Ya existe un cliente registrado con ese DNI.");
+        }
+
+        var cliente = new Cliente
+        {
+            Nombre = request.Nombre.Trim(),
+            Dni = dni,
+            Telefono = request.Telefono.Trim(),
+            Email = LimpiarOpcional(request.Email),
+            Domicilio = LimpiarOpcional(request.Domicilio),
+            Localidad = LimpiarOpcional(request.Localidad)
+        };
+
+        var id = await _clientes.CrearAsync(cliente, cancellationToken);
+        return Result<int>.Ok(id);
+    }
+
+    public async Task<Result> ActualizarAsync(
+        int id,
+        GuardarClienteRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var error = Validador.Validar(request);
+        if (error is not null)
+        {
+            return Result.Fallo(error);
+        }
+
+        var dni = request.Dni.Trim();
+        if (await _clientes.ExisteDniAsync(dni, id, cancellationToken))
+        {
+            return Result.Fallo("Ya existe otro cliente registrado con ese DNI.");
+        }
+
+        var cliente = new Cliente
+        {
+            Id = id,
+            Nombre = request.Nombre.Trim(),
+            Dni = dni,
+            Telefono = request.Telefono.Trim(),
+            Email = LimpiarOpcional(request.Email),
+            Domicilio = LimpiarOpcional(request.Domicilio),
+            Localidad = LimpiarOpcional(request.Localidad),
+            Activo = true
+        };
+
+        var actualizado = await _clientes.ActualizarAsync(cliente, cancellationToken);
+        return actualizado
+            ? Result.Ok()
+            : Result.Fallo("El cliente que intentas editar ya no existe.");
+    }
+
+    private static ClienteDto Mapear(Cliente cliente)
+    {
+        return new ClienteDto(
+            cliente.Id,
+            cliente.Nombre,
+            cliente.Dni,
+            cliente.Telefono,
+            cliente.Email,
+            cliente.Domicilio,
+            cliente.Localidad,
+            cliente.Activo,
+            cliente.Rodados.Count);
+    }
+
+    private static string? LimpiarOpcional(string? valor)
+    {
+        return string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+    }
+}
