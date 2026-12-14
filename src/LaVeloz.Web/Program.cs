@@ -1,6 +1,9 @@
 using System.Globalization;
 using LaVeloz.Infrastructure;
+using LaVeloz.Infrastructure.Persistence;
+using LaVeloz.Infrastructure.Persistence.Seed;
 using LaVeloz.Web.Components;
+using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +27,20 @@ builder.Services.AddMudServices();
 builder.Services.AddInfrastructure(connectionString);
 
 var app = builder.Build();
+
+// Seed idempotente: solo inserta si la BD esta vacia. Si PostgreSQL no
+// responde o falta migrar, se registra una advertencia y la app igual
+// arranca (el endpoint /health devolvera 503).
+try
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
+    await DbSeeder.SeedAsync(dbFactory);
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "No se pudo ejecutar el seed inicial de la base de datos.");
+}
 
 if (!app.Environment.IsDevelopment())
 {
