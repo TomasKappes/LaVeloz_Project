@@ -1,8 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\LaVeloz.Application\LaVeloz.Application.csproj" />
     <ProjectReference Include="..\LaVeloz.Infrastructure\LaVeloz.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MudBlazor" Version="9.15.0" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -10,6 +14,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>5021f0f1-4270-49e1-a646-15bd2c07e508</UserSecretsId>
   </PropertyGroup>
 
 </Project>
