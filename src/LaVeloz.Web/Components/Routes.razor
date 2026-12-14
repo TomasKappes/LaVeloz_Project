@@ -1,6 +1,35 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿@using LaVeloz.Web.Theme
+@using Microsoft.AspNetCore.Components.Authorization
+
+<MudThemeProvider Theme="LaVelozTheme.Tema" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <Authorizing>
+                <div class="lv-loading">Cargando...</div>
+            </Authorizing>
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="lv-denied">
+                        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+                            No tenés permisos para acceder a esta sección.
+                        </MudAlert>
+                        <MudButton Href="/" Variant="Variant.Filled" Color="Color.Primary">
+                            Volver al inicio
+                        </MudButton>
+                    </div>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

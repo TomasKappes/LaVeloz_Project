@@ -1,7 +1,39 @@
 ﻿@page "/"
+@attribute [Authorize]
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Inicio - La Veloz</PageTitle>
 
-<h1>Hello, world!</h1>
+<MudText Typo="Typo.h5" Class="lv-page-title">Panel de inicio</MudText>
 
-Welcome to your new app.
+<AuthorizeView>
+    <Authorized>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            Hola, <strong>@context.User.ObtenerNombreCompleto()</strong>.
+            Sesión iniciada como <strong>@context.User.ObtenerEtiquetaRol()</strong>.
+        </MudText>
+
+        <div class="lv-cards">
+            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Vendedor") || context.User.IsInRole("Dueno"))
+            {
+                <MudPaper Class="lv-card" Elevation="0">
+                    <MudText Typo="Typo.h6">Clientes y bicicletas</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-muted">
+                        Alta, búsqueda y edición de fichas de clientes y sus rodados.
+                    </MudText>
+                    <MudButton Href="/clientes" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
+                        Ir a clientes
+                    </MudButton>
+                </MudPaper>
+            }
+            else
+            {
+                <MudPaper Class="lv-card" Elevation="0">
+                    <MudText Typo="Typo.h6">Módulo en preparación</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-muted">
+                        Las pantallas de stock y compras se incorporan en los próximos sprints.
+                    </MudText>
+                </MudPaper>
+            }
+        </div>
+    </Authorized>
+</AuthorizeView>

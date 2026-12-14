@@ -1,0 +1,82 @@
+@page "/login"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@inject IWebHostEnvironment Env
+
+<PageTitle>Iniciar sesión - La Veloz</PageTitle>
+
+<div class="lv-login">
+    <section class="lv-login-brand">
+        <div class="lv-login-logo">LV</div>
+        <h1>Bicicletería La Veloz</h1>
+        <p class="lv-login-subtitle">
+            Sistema de Información Integral: taller, ventas, stock, compras, caja y reportes.
+        </p>
+        <p class="lv-login-loc">Sunchales, Santa Fe</p>
+        <ul class="lv-login-modules">
+            <li>Taller y reparaciones</li>
+            <li>Ventas y devoluciones</li>
+            <li>Stock y compras a proveedores</li>
+            <li>Caja e informes estadísticos</li>
+        </ul>
+    </section>
+
+    <section class="lv-login-panel">
+        <div class="lv-login-card">
+            <MudText Typo="Typo.h5" Class="lv-login-title">Ingresar al sistema</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">
+                Ingresá con tu usuario. El sistema muestra el menú según tu rol.
+            </MudText>
+
+            @if (Error == 1)
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                    Usuario o contraseña incorrectos.
+                </MudAlert>
+            }
+
+            <form method="post" action="/auth/login" class="lv-form">
+                <AntiforgeryToken />
+                <label class="lv-label" for="usuario">Usuario</label>
+                <input id="usuario" name="usuario" class="lv-input" value="lgomez" autocomplete="username" required />
+                <label class="lv-label" for="password">Contraseña</label>
+                <input id="password" name="password" type="password" class="lv-input" autocomplete="current-password" required />
+                <button type="submit" class="lv-btn-primary">Ingresar al sistema</button>
+            </form>
+
+            <span class="lv-link">¿Olvidaste tu contraseña?</span>
+
+            @if (Env.IsDevelopment())
+            {
+                <div class="lv-demo">
+                    <div class="lv-demo-title">ACCESOS DE DEMOSTRACIÓN POR ROL</div>
+                    <div class="lv-demo-grid">
+                        @foreach (var acceso in AccesosDemo)
+                        {
+                            <form method="post" action="/auth/demo">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="rol" value="@acceso.Rol" />
+                                <button type="submit" class="lv-btn-demo">Ingresar como @acceso.Etiqueta</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+
+            <p class="lv-login-note">Solo usuarios autorizados acceden al sistema.</p>
+        </div>
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public int? Error { get; set; }
+
+    private static readonly (string Rol, string Etiqueta)[] AccesosDemo =
+    [
+        ("Mecanico", "Mecánico / Taller"),
+        ("Vendedor", "Vendedor / Cajero"),
+        ("Compras", "Compras y Stock"),
+        ("Dueno", "Dueño / Administrador")
+    ];
+}

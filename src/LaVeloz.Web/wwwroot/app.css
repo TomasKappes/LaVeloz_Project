@@ -36,3 +36,451 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* ===================== Tema La Veloz ===================== */
+body {
+    background-color: #F3F4F6;
+    color: #111827;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.lv-topbar {
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.lv-topbar-title {
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.lv-topbar-date {
+    color: #6B7280;
+    margin-right: 16px;
+}
+
+.lv-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #F97316;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.lv-avatar-top {
+    width: 34px;
+    height: 34px;
+}
+
+.lv-sidebar {
+    background-color: #1F2937 !important;
+    color: #E5E7EB;
+}
+
+.lv-sidebar .mud-drawer-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.lv-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 18px 12px;
+}
+
+.lv-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #F97316;
+    color: #fff;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.lv-brand-title {
+    font-weight: 700;
+    color: #fff;
+    font-size: 16px;
+}
+
+.lv-brand-subtitle {
+    font-size: 11px;
+    color: #9CA3AF;
+}
+
+.lv-role-tag {
+    margin: 0 18px 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .06);
+    color: #F97316;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+.lv-nav {
+    flex: 1;
+    padding: 0 8px;
+}
+
+.lv-nav .mud-nav-link {
+    color: #D1D5DB;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.lv-nav .mud-nav-link:hover {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+}
+
+.lv-nav .mud-nav-link.active,
+.lv-nav .mud-nav-link.mud-nav-link-active {
+    background: rgba(249, 115, 22, .18);
+    color: #F97316;
+    font-weight: 600;
+}
+
+.lv-nav .mud-nav-link.active .mud-icon-root,
+.lv-nav .mud-nav-link.mud-nav-link-active .mud-icon-root {
+    color: #F97316;
+}
+
+.lv-sidebar-spacer {
+    flex: 1;
+}
+
+.lv-userbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px 10px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.lv-userinfo {
+    min-width: 0;
+}
+
+.lv-username {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lv-userrole {
+    color: #9CA3AF;
+    font-size: 10px;
+    letter-spacing: .05em;
+}
+
+.lv-logout-form {
+    padding: 0 18px 16px;
+    margin: 0;
+}
+
+.lv-logout-btn {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, .25);
+    background: transparent;
+    color: #E5E7EB;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.lv-logout-btn:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.lv-main {
+    background-color: #F3F4F6;
+    min-height: 100vh;
+}
+
+.lv-content {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.lv-page-title {
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 16px;
+}
+
+.lv-muted {
+    color: #6B7280;
+}
+
+.lv-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.lv-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 20px;
+    background: #fff;
+}
+
+.lv-denied {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 520px;
+}
+
+.lv-loading {
+    padding: 24px;
+    color: #6B7280;
+}
+
+.lv-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.lv-toolbar-spacer {
+    flex: 1;
+}
+
+.lv-banner {
+    margin-bottom: 16px;
+}
+
+.lv-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.lv-form-grid .lv-form-full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 800px) {
+    .lv-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lv-content {
+        padding: 16px;
+    }
+}
+
+/* ===================== Login ===================== */
+.lv-login {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+}
+
+.lv-login-brand {
+    background: linear-gradient(145deg, #1F2937 0%, #111827 100%);
+    color: #F9FAFB;
+    padding: 56px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.lv-login-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: #F97316;
+    color: #fff;
+    font-weight: 800;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.lv-login-brand h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.lv-login-subtitle {
+    color: #D1D5DB;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 460px;
+}
+
+.lv-login-loc {
+    color: #9CA3AF;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.lv-login-modules {
+    margin-top: 28px;
+    padding-left: 18px;
+    color: #D1D5DB;
+    font-size: 14px;
+    line-height: 2;
+}
+
+.lv-login-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: #F3F4F6;
+}
+
+.lv-login-card {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, .06);
+}
+
+.lv-login-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.lv-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+.lv-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    margin-top: 8px;
+}
+
+.lv-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #111827;
+    background: #fff;
+}
+
+.lv-input:focus {
+    outline: 2px solid rgba(249, 115, 22, .35);
+    border-color: #F97316;
+}
+
+.lv-btn-primary {
+    margin-top: 18px;
+    background: #F97316;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lv-btn-primary:hover {
+    background: #EA580C;
+}
+
+.lv-link {
+    font-size: 12px;
+    color: #6B7280;
+    margin-top: 10px;
+}
+
+.lv-demo {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #E5E7EB;
+}
+
+.lv-demo-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6B7280;
+    letter-spacing: .08em;
+    margin-bottom: 10px;
+}
+
+.lv-demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.lv-demo-grid form {
+    margin: 0;
+}
+
+.lv-btn-demo {
+    width: 100%;
+    border: 1px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #111827;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+}
+
+.lv-btn-demo:hover {
+    border-color: #F97316;
+    color: #EA580C;
+    background: #FFF7ED;
+}
+
+.lv-login-note {
+    margin-top: 18px;
+    font-size: 11px;
+    color: #9CA3AF;
+}
+
+@media (max-width: 900px) {
+    .lv-login {
+        grid-template-columns: 1fr;
+    }
+
+    .lv-login-brand {
+        padding: 32px 24px;
+    }
+}

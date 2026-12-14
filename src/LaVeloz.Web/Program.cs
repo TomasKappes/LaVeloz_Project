@@ -2,7 +2,9 @@ using System.Globalization;
 using LaVeloz.Infrastructure;
 using LaVeloz.Infrastructure.Persistence;
 using LaVeloz.Infrastructure.Persistence.Seed;
+using LaVeloz.Web.Auth;
 using LaVeloz.Web.Components;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 
@@ -25,6 +27,22 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddMudServices();
 builder.Services.AddInfrastructure(connectionString);
+
+// Autenticacion por cookie + RBAC. La cookie se emite en /auth/* (formularios
+// SSR) y AuthorizeRouteView protege rutas y componentes en el resto de la app.
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.AccessDeniedPath = "/login";
+        options.Cookie.Name = "LaVeloz.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
 
 var app = builder.Build();
 
@@ -50,12 +68,16 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 
 // Endpoint de salud: 200 Healthy si PostgreSQL responde, 503 si no.
 app.MapHealthChecks("/health");
+
+app.MapAuthEndpoints();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

@@ -1,3 +1,5 @@
+using LaVeloz.Application.Autenticacion;
+using LaVeloz.Infrastructure.Autenticacion;
 using LaVeloz.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +28,9 @@ public static class DependencyInjection
         // Si la BD no responde, /health devuelve 503 en lugar de un texto fijo.
         services.AddHealthChecks()
             .AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
+
+        // Implementaciones de puertos definidos por Application.
+        services.AddScoped<IAutenticacionService, AutenticacionService>();
 
         return services;
     }

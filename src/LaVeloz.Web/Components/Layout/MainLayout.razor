@@ -1,16 +1,98 @@
 ﻿@inherits LayoutComponentBase
+@using System.Globalization
+@using LaVeloz.Web.Auth
+@using Microsoft.AspNetCore.Components.Authorization
 
-@* Providers globales de MudBlazor. El tema visual completo (paleta LV,
-   sidebar, topbar) se implementa en el Sprint 2. *@
-<MudThemeProvider />
-<MudPopoverProvider />
-<MudDialogProvider />
-<MudSnackbarProvider />
+<MudLayout>
+    <MudAppBar Elevation="0" Color="Color.Surface" Class="lv-topbar">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Default"
+                       Edge="Edge.Start"
+                       OnClick="() => _drawerOpen = !_drawerOpen" />
+        <MudText Typo="Typo.body2" Class="lv-topbar-title">Sistema de gestión LV</MudText>
+        <MudSpacer />
+        <MudText Typo="Typo.body2" Class="lv-topbar-date">@FechaHoy</MudText>
+        <AuthorizeView>
+            <Authorized>
+                <div class="lv-avatar lv-avatar-top">@context.User.ObtenerIniciales()</div>
+            </Authorized>
+        </AuthorizeView>
+    </MudAppBar>
 
-@Body
+    <MudDrawer @bind-Open="_drawerOpen"
+               ClipMode="DrawerClipMode.Always"
+               Elevation="0"
+               Width="250px"
+               Class="lv-sidebar">
+        <div class="lv-brand">
+            <div class="lv-logo">LV</div>
+            <div>
+                <div class="lv-brand-title">La Veloz</div>
+                <div class="lv-brand-subtitle">Sistema de gestión LV</div>
+            </div>
+        </div>
+
+        <AuthorizeView>
+            <Authorized>
+                <div class="lv-role-tag">@context.User.ObtenerEtiquetaRol()</div>
+            </Authorized>
+        </AuthorizeView>
+
+        <MudNavMenu Class="lv-nav">
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">
+                Inicio
+            </MudNavLink>
+            <AuthorizeView Roles="Mecanico,Vendedor,Dueno">
+                <Authorized>
+                    <MudNavLink Href="/clientes" Icon="@Icons.Material.Filled.People">
+                        Clientes
+                    </MudNavLink>
+                </Authorized>
+            </AuthorizeView>
+        </MudNavMenu>
+
+        <div class="lv-sidebar-spacer"></div>
+
+        <AuthorizeView>
+            <Authorized>
+                <div class="lv-userbox">
+                    <div class="lv-avatar">@context.User.ObtenerIniciales()</div>
+                    <div class="lv-userinfo">
+                        <div class="lv-username">@context.User.ObtenerNombreCompleto()</div>
+                        <div class="lv-userrole">@context.User.ObtenerEtiquetaRol()</div>
+                    </div>
+                </div>
+                <form method="post" action="/auth/logout" class="lv-logout-form">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="confirm" value="1" />
+                    <button type="submit" class="lv-logout-btn">Cerrar sesión</button>
+                </form>
+            </Authorized>
+        </AuthorizeView>
+    </MudDrawer>
+
+    <MudMainContent Class="lv-main">
+        <div class="lv-content">
+            @Body
+        </div>
+    </MudMainContent>
+</MudLayout>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
     <a href="." class="reload">Reload</a>
     <span class="dismiss">??</span>
 </div>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private string FechaHoy
+    {
+        get
+        {
+            var texto = DateTime.Now.ToString("ddd dd/MM/yyyy", new CultureInfo("es-AR"));
+            return char.ToUpper(texto[0]) + texto[1..];
+        }
+    }
+}
