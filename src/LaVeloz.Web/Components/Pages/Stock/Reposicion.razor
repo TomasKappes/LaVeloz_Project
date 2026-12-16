@@ -1,0 +1,245 @@
+@page "/stock/reposicion"
+@attribute [Authorize(Roles = "Compras,Dueno")]
+@inject IStockService StockService
+@inject IProductoService ProductoService
+
+<PageTitle>Stock mínimo e informe de reposición - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Stock mínimo e informe de reposición</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Stock / Reposición</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton OnClick="BuscarAsync"
+               Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Refresh">
+        Consultar informe de reposición
+    </MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_mensajeExito))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @_mensajeExito
+    </MudAlert>
+}
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @_error
+    </MudAlert>
+}
+
+@if (_productos.Count > 0)
+{
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        <strong>@_productos.Count</strong> @(_productos.Count == 1 ? "producto tiene" : "productos tienen") stock igual o por debajo del mínimo: advertencia de stock crítico.
+    </MudAlert>
+}
+else if (!_cargando)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        No hay productos con stock igual o por debajo del mínimo.
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 240px;">
+            <MudTextField T="string"
+                          @bind-Value="_filtro"
+                          Label="Buscar producto por código o nombre"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <div style="min-width: 220px;">
+            <MudSelect T="string"
+                       Label="Categoría"
+                       @bind-Value="_categoria"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todas</MudSelectItem>
+                @foreach (var categoria in _categorias)
+                {
+                    <MudSelectItem Value="@categoria">@categoria</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarFiltrosAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="ProductoReposicionDto" Items="_productos" Hover="true" Elevation="0" Loading="_cargando">
+        <HeaderContent>
+            <MudTh>Producto</MudTh>
+            <MudTh>Stock</MudTh>
+            <MudTh>Mín.</MudTh>
+            <MudTh>Advertencia</MudTh>
+            <MudTh Style="text-align: right;">Acción</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="producto">
+            <MudTd DataLabel="Producto">@producto.Codigo — @producto.Descripcion</MudTd>
+            <MudTd DataLabel="Stock">@producto.StockActual</MudTd>
+            <MudTd DataLabel="Mínimo">@producto.StockMinimo</MudTd>
+            <MudTd DataLabel="Advertencia">
+                <span class="lv-badge @ClaseBadge(producto.Nivel)">@Formato.NivelStockTexto(producto.Nivel)</span>
+            </MudTd>
+            <MudTd DataLabel="Acción" Style="text-align: right;">
+                <MudButton OnClick="() => SeleccionarProducto(producto)"
+                           Size="Size.Small"
+                           Variant="Variant.Text"
+                           Color="Color.Primary">
+                    Configurar mínimo
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No hay productos que coincidan con los filtros.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+<MudPaper Class="lv-card" Elevation="0">
+    <MudText Typo="Typo.h6" Class="mb-3">Configurar stock mínimo</MudText>
+    <div class="lv-form-grid">
+        <MudSelect T="int"
+                   Label="Producto"
+                   @bind-Value="_productoSeleccionadoId"
+                   @bind-Value:after="OnProductoSeleccionado"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            @foreach (var producto in _productos)
+            {
+                <MudSelectItem Value="@producto.Id">@($"{producto.Codigo} — {producto.Descripcion}")</MudSelectItem>
+            }
+        </MudSelect>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Stock actual</MudText>
+            <MudText Typo="Typo.body1">@(ProductoSeleccionado?.StockActual.ToString() ?? "—")</MudText>
+        </div>
+        <MudNumericField T="int"
+                         Label="Nuevo stock mínimo"
+                         @bind-Value="_nuevoStockMinimo"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense" />
+    </div>
+    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton OnClick="GuardarMinimoAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(_productoSeleccionadoId == 0)">
+            Guardar mínimo
+        </MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    private List<ProductoReposicionDto> _productos = [];
+    private List<string> _categorias = [];
+    private string _filtro = string.Empty;
+    private string _categoria = string.Empty;
+    private bool _cargando;
+    private int _productoSeleccionadoId;
+    private int _nuevoStockMinimo;
+    private string? _error;
+    private string? _mensajeExito;
+
+    private ProductoReposicionDto? ProductoSeleccionado =>
+        _productos.FirstOrDefault(producto => producto.Id == _productoSeleccionadoId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _cargando = true;
+        _error = null;
+        try
+        {
+            _categorias = await ProductoService.ObtenerCategoriasAsync();
+            _productos = await StockService.ObtenerReposicionAsync(
+                _filtro,
+                string.IsNullOrWhiteSpace(_categoria) ? null : _categoria);
+
+            if (_productoSeleccionadoId != 0 && ProductoSeleccionado is null)
+            {
+                _productoSeleccionadoId = 0;
+            }
+            else if (ProductoSeleccionado is not null)
+            {
+                _nuevoStockMinimo = ProductoSeleccionado.StockMinimo;
+            }
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private async Task LimpiarFiltrosAsync()
+    {
+        _filtro = string.Empty;
+        _categoria = string.Empty;
+        _productoSeleccionadoId = 0;
+        _mensajeExito = null;
+        await BuscarAsync();
+    }
+
+    private void SeleccionarProducto(ProductoReposicionDto producto)
+    {
+        _productoSeleccionadoId = producto.Id;
+        _nuevoStockMinimo = producto.StockMinimo;
+        _error = null;
+        _mensajeExito = null;
+    }
+
+    private void OnProductoSeleccionado()
+    {
+        if (ProductoSeleccionado is not null)
+        {
+            _nuevoStockMinimo = ProductoSeleccionado.StockMinimo;
+        }
+
+        _error = null;
+    }
+
+    private async Task GuardarMinimoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+
+        var resultado = await StockService.ConfigurarStockMinimoAsync(new ConfigurarStockMinimoRequest
+        {
+            ProductoId = _productoSeleccionadoId,
+            NuevoStockMinimo = _nuevoStockMinimo
+        });
+
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+
+        _productoSeleccionadoId = 0;
+        _mensajeExito = "Stock mínimo actualizado correctamente.";
+        await BuscarAsync();
+    }
+
+    private static string ClaseBadge(NivelStock nivel)
+    {
+        return nivel switch
+        {
+            NivelStock.Agotado or NivelStock.Critico => "lv-badge-danger",
+            NivelStock.EnElLimite => "lv-badge-warning",
+            _ => "lv-badge-success"
+        };
+    }
+}

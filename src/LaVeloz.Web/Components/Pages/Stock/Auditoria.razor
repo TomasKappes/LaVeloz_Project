@@ -1,0 +1,327 @@
+@page "/stock/auditoria"
+@attribute [Authorize(Roles = "Dueno")]
+@inject IStockService StockService
+@inject IProductoService ProductoService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Auditoría de inventario - La Veloz</PageTitle>
+
+<MudText Typo="Typo.h5" Class="lv-page-title">Ajustes manuales e historial de movimientos</MudText>
+<MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Auditoría de inventario</MudText>
+
+@if (!string.IsNullOrWhiteSpace(_mensajeExito))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @_mensajeExito
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudText Typo="Typo.h6" Class="mb-3">Nuevo ajuste manual</MudText>
+
+    <div class="lv-form-grid">
+        <MudSelect T="int"
+                   Label="Producto"
+                   @bind-Value="_ajuste.ProductoId"
+                   @bind-Value:after="OnProductoSeleccionado"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            @foreach (var producto in _productos)
+            {
+                <MudSelectItem Value="@producto.Id">@($"{producto.Codigo} — {producto.Descripcion}")</MudSelectItem>
+            }
+        </MudSelect>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Stock en sistema</MudText>
+            <MudText Typo="Typo.body1">@(ProductoSeleccionado?.StockActual.ToString() ?? "—")</MudText>
+        </div>
+        <MudNumericField T="int"
+                         Label="Conteo físico"
+                         @bind-Value="_ajuste.ConteoFisico"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense" />
+        <MudSelect T="MotivoAjuste"
+                   Label="Motivo"
+                   @bind-Value="_ajuste.Motivo"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            <MudSelectItem Value="@MotivoAjuste.Rotura">Rotura</MudSelectItem>
+            <MudSelectItem Value="@MotivoAjuste.Perdida">Pérdida</MudSelectItem>
+            <MudSelectItem Value="@MotivoAjuste.Balance">Balance</MudSelectItem>
+        </MudSelect>
+        <div class="lv-form-full">
+            <MudTextField T="string"
+                          Label="Justificación (obligatoria) *"
+                          @bind-Value="_ajuste.Justificacion"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Lines="2" />
+        </div>
+    </div>
+
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+        Sin justificación el botón <strong>Confirmar ajuste</strong> no se habilita.
+    </MudAlert>
+
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+            @_error
+        </MudAlert>
+    }
+
+    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+        <MudButton OnClick="LimpiarAjuste" Variant="Variant.Text">Cancelar</MudButton>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton OnClick="ConfirmarAjusteAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(!PuedeConfirmar)">
+            Confirmar ajuste
+        </MudButton>
+    </div>
+</MudPaper>
+
+<MudPaper Class="lv-card" Elevation="0">
+    <MudText Typo="Typo.h6" Class="mb-3">Historial de trazabilidad del inventario</MudText>
+
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 220px;">
+            <MudTextField T="string"
+                          Label="Buscar movimientos del producto"
+                          @bind-Value="_filtroProducto"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <div style="min-width: 160px;">
+            <MudSelect T="string"
+                       Label="Tipo"
+                       @bind-Value="_tipoFiltro"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.Ajuste)">Ajuste</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.SalidaOt)">Salida OT</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.Venta)">Venta</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.Reversa)">Reversa</MudSelectItem>
+            </MudSelect>
+        </div>
+        <div style="min-width: 190px;">
+            <MudSelect T="string"
+                       Label="Período"
+                       @bind-Value="_periodo"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                <MudSelectItem Value="7">Últimos 7 días</MudSelectItem>
+                <MudSelectItem Value="30">Último mes</MudSelectItem>
+                <MudSelectItem Value="90">Últimos 3 meses</MudSelectItem>
+            </MudSelect>
+        </div>
+        <MudButton OnClick="BuscarMovimientosAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarFiltrosAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="MovimientoStockDto" Items="_movimientos" Hover="true" Elevation="0" Loading="_cargandoMovimientos">
+        <HeaderContent>
+            <MudTh>Fecha</MudTh>
+            <MudTh>Tipo</MudTh>
+            <MudTh>Producto</MudTh>
+            <MudTh>Origen / justificación</MudTh>
+            <MudTh>Cant.</MudTh>
+            <MudTh>Saldo</MudTh>
+            <MudTh>Usuario</MudTh>
+            <MudTh Style="text-align: right;">Acción</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="movimiento">
+            <MudTd DataLabel="Fecha">@movimiento.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+            <MudTd DataLabel="Tipo">
+                <span class="lv-badge @(movimiento.Tipo == TipoMovimientoStock.Ajuste ? "lv-badge-warning" : "lv-badge-info")">
+                    @Formato.TipoMovimiento(movimiento.Tipo)
+                </span>
+            </MudTd>
+            <MudTd DataLabel="Producto">@movimiento.ProductoCodigo — @movimiento.ProductoDescripcion</MudTd>
+            <MudTd DataLabel="Origen / justificación">@DescripcionMovimiento(movimiento)</MudTd>
+            <MudTd DataLabel="Cantidad">@CantidadConSigno(movimiento.Cantidad)</MudTd>
+            <MudTd DataLabel="Saldo">@movimiento.StockDespues</MudTd>
+            <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
+            <MudTd DataLabel="Acción" Style="text-align: right;">
+                <MudButton OnClick="() => _movimientoDetalle = movimiento"
+                           Size="Size.Small"
+                           Variant="Variant.Text"
+                           Color="Color.Primary">
+                    Ver detalle
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No se encontraron movimientos con los filtros aplicados.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@if (_movimientoDetalle is not null)
+{
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-top: 16px;">
+        <div class="lv-toolbar" style="margin-bottom: 8px;">
+            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">Detalle del movimiento</MudText>
+            <div class="lv-toolbar-spacer"></div>
+            <MudButton OnClick="() => _movimientoDetalle = null" Variant="Variant.Text">Cerrar</MudButton>
+        </div>
+        <MudText Typo="Typo.body2"><strong>Producto:</strong> @_movimientoDetalle.ProductoCodigo — @_movimientoDetalle.ProductoDescripcion</MudText>
+        <MudText Typo="Typo.body2"><strong>Fecha:</strong> @_movimientoDetalle.Fecha.ToString("dd/MM/yyyy HH:mm")</MudText>
+        <MudText Typo="Typo.body2"><strong>Tipo:</strong> @Formato.TipoMovimiento(_movimientoDetalle.Tipo)</MudText>
+        <MudText Typo="Typo.body2"><strong>Motivo:</strong> @Formato.MotivoAjusteTexto(_movimientoDetalle.Motivo)</MudText>
+        <MudText Typo="Typo.body2"><strong>Origen:</strong> @(_movimientoDetalle.OrigenReferencia ?? "—")</MudText>
+        <MudText Typo="Typo.body2"><strong>Justificación:</strong> @(_movimientoDetalle.Justificacion ?? "—")</MudText>
+        <MudText Typo="Typo.body2"><strong>Cantidad:</strong> @CantidadConSigno(_movimientoDetalle.Cantidad)</MudText>
+        <MudText Typo="Typo.body2"><strong>Stock:</strong> @_movimientoDetalle.StockAntes → @_movimientoDetalle.StockDespues</MudText>
+        <MudText Typo="Typo.body2"><strong>Usuario:</strong> @_movimientoDetalle.UsuarioNombre</MudText>
+    </MudPaper>
+}
+
+@code {
+    private List<ProductoDto> _productos = [];
+    private List<MovimientoStockDto> _movimientos = [];
+    private RegistrarAjusteRequest _ajuste = new() { Motivo = MotivoAjuste.Rotura };
+    private MovimientoStockDto? _movimientoDetalle;
+    private string? _error;
+    private string? _mensajeExito;
+    private bool _cargandoMovimientos;
+
+    private string _filtroProducto = string.Empty;
+    private string _tipoFiltro = string.Empty;
+    private string _periodo = string.Empty;
+
+    private ProductoDto? ProductoSeleccionado =>
+        _productos.FirstOrDefault(producto => producto.Id == _ajuste.ProductoId);
+
+    private bool PuedeConfirmar =>
+        _ajuste.ProductoId > 0 && !string.IsNullOrWhiteSpace(_ajuste.Justificacion);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductosAsync();
+        await BuscarMovimientosAsync();
+    }
+
+    private async Task CargarProductosAsync()
+    {
+        _productos = await ProductoService.BuscarAsync(null, null);
+    }
+
+    private void OnProductoSeleccionado()
+    {
+        if (ProductoSeleccionado is not null)
+        {
+            _ajuste.ConteoFisico = ProductoSeleccionado.StockActual;
+        }
+
+        _error = null;
+    }
+
+    private void LimpiarAjuste()
+    {
+        _ajuste = new RegistrarAjusteRequest { Motivo = MotivoAjuste.Rotura };
+        _error = null;
+        _mensajeExito = null;
+    }
+
+    private async Task ConfirmarAjusteAsync()
+    {
+        if (!PuedeConfirmar)
+        {
+            return;
+        }
+
+        _error = null;
+        _mensajeExito = null;
+
+        var estado = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var usuarioId = estado.User.ObtenerUsuarioId();
+        if (usuarioId <= 0)
+        {
+            _error = "No se pudo identificar al usuario de la sesión.";
+            return;
+        }
+
+        var resultado = await StockService.RegistrarAjusteAsync(usuarioId, _ajuste);
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+
+        _mensajeExito = "Ajuste confirmado y registrado en el historial.";
+        _ajuste = new RegistrarAjusteRequest { Motivo = MotivoAjuste.Rotura };
+        _movimientoDetalle = null;
+        await CargarProductosAsync();
+        await BuscarMovimientosAsync();
+    }
+
+    private async Task BuscarMovimientosAsync()
+    {
+        _cargandoMovimientos = true;
+        try
+        {
+            TipoMovimientoStock? tipo = null;
+            if (!string.IsNullOrWhiteSpace(_tipoFiltro) &&
+                Enum.TryParse<TipoMovimientoStock>(_tipoFiltro, out var tipoParseado))
+            {
+                tipo = tipoParseado;
+            }
+
+            DateOnly? desde = null;
+            DateOnly? hasta = null;
+            if (int.TryParse(_periodo, out var dias))
+            {
+                var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+                desde = hoy.AddDays(-dias);
+                hasta = hoy;
+            }
+
+            _movimientos = await StockService.BuscarMovimientosAsync(
+                _filtroProducto,
+                tipo,
+                desde,
+                hasta);
+        }
+        finally
+        {
+            _cargandoMovimientos = false;
+        }
+    }
+
+    private async Task LimpiarFiltrosAsync()
+    {
+        _filtroProducto = string.Empty;
+        _tipoFiltro = string.Empty;
+        _periodo = string.Empty;
+        _movimientoDetalle = null;
+        await BuscarMovimientosAsync();
+    }
+
+    private static string DescripcionMovimiento(MovimientoStockDto movimiento)
+    {
+        var motivo = movimiento.Motivo.HasValue
+            ? $"{Formato.MotivoAjusteTexto(movimiento.Motivo)}: "
+            : string.Empty;
+        var justificacion = movimiento.Justificacion ?? string.Empty;
+        var origen = string.IsNullOrWhiteSpace(movimiento.OrigenReferencia)
+            ? string.Empty
+            : $" ({movimiento.OrigenReferencia})";
+
+        var texto = $"{motivo}{justificacion}{origen}".Trim();
+        return string.IsNullOrWhiteSpace(texto) ? "—" : texto;
+    }
+
+    private static string CantidadConSigno(int cantidad)
+    {
+        return cantidad > 0 ? $"+{cantidad}" : cantidad.ToString();
+    }
+}

@@ -34,4 +34,27 @@ public static class Formato
             _ => "Disponible"
         };
     }
+
+    public static string MotivoAjusteTexto(MotivoAjuste? motivo)
+    {
+        return motivo switch
+        {
+            MotivoAjuste.Rotura => "Rotura",
+            MotivoAjuste.Perdida => "Perdida",
+            MotivoAjuste.Balance => "Balance",
+            _ => "—"
+        };
+    }
+
+    public static string TipoMovimiento(TipoMovimientoStock tipo)
+    {
+        return tipo switch
+        {
+            TipoMovimientoStock.Ajuste => "Ajuste",
+            TipoMovimientoStock.SalidaOt => "Salida OT",
+            TipoMovimientoStock.Venta => "Venta",
+            TipoMovimientoStock.Reversa => "Reversa",
+            _ => tipo.ToString()
+        };
+    }
 }

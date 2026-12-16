@@ -54,6 +54,16 @@
                     <MudNavLink Href="/stock/catalogo" Icon="@Icons.Material.Filled.Inventory2">
                         Catálogo de productos
                     </MudNavLink>
+                    <MudNavLink Href="/stock/reposicion" Icon="@Icons.Material.Filled.WarningAmber">
+                        Stock mínimo y alertas
+                    </MudNavLink>
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="Dueno">
+                <Authorized>
+                    <MudNavLink Href="/stock/auditoria" Icon="@Icons.Material.Filled.History">
+                        Auditoría de inventario
+                    </MudNavLink>
                 </Authorized>
             </AuthorizeView>
         </MudNavMenu>

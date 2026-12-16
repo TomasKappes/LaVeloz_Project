@@ -32,9 +32,20 @@
                     <MudText Typo="Typo.body2" Class="lv-muted">
                         Catálogo de productos, stock mínimo y control de existencias.
                     </MudText>
-                    <MudButton Href="/stock/catalogo" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
-                        Ir al catálogo
-                    </MudButton>
+                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
+                        <MudButton Href="/stock/catalogo" Variant="Variant.Filled" Color="Color.Primary">
+                            Ir al catálogo
+                        </MudButton>
+                        <MudButton Href="/stock/reposicion" Variant="Variant.Outlined" Color="Color.Primary">
+                            Reposición y alertas
+                        </MudButton>
+                        @if (context.User.IsInRole("Dueno"))
+                        {
+                            <MudButton Href="/stock/auditoria" Variant="Variant.Outlined" Color="Color.Secondary">
+                                Auditoría
+                            </MudButton>
+                        }
+                    </div>
                 </MudPaper>
             }
         </div>
