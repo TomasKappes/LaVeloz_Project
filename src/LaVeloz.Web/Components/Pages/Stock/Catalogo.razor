@@ -1,0 +1,138 @@
+@page "/stock/catalogo"
+@attribute [Authorize(Roles = "Compras,Dueno")]
+@inject IProductoService ProductoService
+
+<PageTitle>Catálogo de productos - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Catálogo de productos</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Stock / Catálogo</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/stock/catalogo/nuevo"
+               Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Add">
+        Nuevo producto
+    </MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Ok))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @Ok
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0">
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 240px;">
+            <MudTextField T="string"
+                          @bind-Value="_filtro"
+                          Label="Buscar en el catálogo por código o nombre"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <div style="min-width: 220px;">
+            <MudSelect T="string"
+                       Label="Categoría"
+                       @bind-Value="_categoria"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todas</MudSelectItem>
+                @foreach (var categoria in _categorias)
+                {
+                    <MudSelectItem Value="@categoria">@categoria</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <MudButton OnClick="BuscarAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="ProductoDto" Items="_productos" Hover="true" Elevation="0" Loading="_cargando">
+        <HeaderContent>
+            <MudTh>Código</MudTh>
+            <MudTh>Producto</MudTh>
+            <MudTh>Marca</MudTh>
+            <MudTh>Categoría</MudTh>
+            <MudTh>Precio venta</MudTh>
+            <MudTh>Stock</MudTh>
+            <MudTh>Mín.</MudTh>
+            <MudTh>Disponible en</MudTh>
+            <MudTh Style="text-align: right;">Acciones</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="producto">
+            <MudTd DataLabel="Código">@producto.Codigo</MudTd>
+            <MudTd DataLabel="Producto">@producto.Descripcion</MudTd>
+            <MudTd DataLabel="Marca">@(string.IsNullOrWhiteSpace(producto.Marca) ? "—" : producto.Marca)</MudTd>
+            <MudTd DataLabel="Categoría">@producto.Categoria</MudTd>
+            <MudTd DataLabel="Precio venta">@Formato.Moneda(producto.PrecioVenta)</MudTd>
+            <MudTd DataLabel="Stock">
+                @producto.StockActual
+                @if (producto.TieneStockBajo)
+                {
+                    <span class="lv-badge lv-badge-danger">Bajo mínimo</span>
+                }
+            </MudTd>
+            <MudTd DataLabel="Mínimo">@producto.StockMinimo</MudTd>
+            <MudTd DataLabel="Disponible en">@Formato.Disponibilidad(producto.Disponibilidad)</MudTd>
+            <MudTd DataLabel="Acciones" Style="text-align: right;">
+                <MudButton Href="@($"/stock/catalogo/{producto.Id}/editar")"
+                           Size="Size.Small"
+                           Variant="Variant.Text"
+                           Color="Color.Primary">
+                    Editar
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No se encontraron productos.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    [SupplyParameterFromQuery(Name = "ok")]
+    public string? Ok { get; set; }
+
+    private List<ProductoDto> _productos = [];
+    private List<string> _categorias = [];
+    private string _filtro = string.Empty;
+    private string _categoria = string.Empty;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _cargando = true;
+        try
+        {
+            _categorias = await ProductoService.ObtenerCategoriasAsync();
+            _productos = await ProductoService.BuscarAsync(
+                _filtro,
+                string.IsNullOrWhiteSpace(_categoria) ? null : _categoria);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private async Task LimpiarAsync()
+    {
+        _filtro = string.Empty;
+        _categoria = string.Empty;
+        await BuscarAsync();
+    }
+}

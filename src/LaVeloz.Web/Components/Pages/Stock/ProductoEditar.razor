@@ -1,0 +1,95 @@
+@page "/stock/catalogo/{Id:int}/editar"
+@attribute [Authorize(Roles = "Compras,Dueno")]
+@inject IProductoService ProductoService
+@inject NavigationManager Navigation
+
+<PageTitle>Editar producto - La Veloz</PageTitle>
+
+<MudText Typo="Typo.h5" Class="lv-page-title">Editar producto</MudText>
+<MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Catálogo / Editar producto</MudText>
+
+@if (_noEncontrado)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        El producto que intentás editar no existe.
+    </MudAlert>
+    <MudButton Href="/stock/catalogo" Variant="Variant.Filled" Color="Color.Primary">Volver al catálogo</MudButton>
+}
+else if (_model is not null && _producto is not null)
+{
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+            @_error
+        </MudAlert>
+    }
+
+    <MudPaper Class="lv-card" Elevation="0">
+        <ProductoForm Model="_model"
+                      OnGuardar="GuardarAsync"
+                      EsEdicion="true"
+                      StockActual="_producto.StockActual"
+                      TextoGuardar="Guardar cambios" />
+    </MudPaper>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private ProductoDto? _producto;
+    private CrearProductoRequest? _model;
+    private string? _error;
+    private bool _noEncontrado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var producto = await ProductoService.ObtenerAsync(Id);
+        if (producto is null)
+        {
+            _noEncontrado = true;
+            return;
+        }
+
+        _producto = producto;
+        _model = new CrearProductoRequest
+        {
+            Codigo = producto.Codigo,
+            Descripcion = producto.Descripcion,
+            Categoria = producto.Categoria,
+            Marca = producto.Marca ?? string.Empty,
+            PrecioCosto = producto.PrecioCosto,
+            PrecioVenta = producto.PrecioVenta,
+            StockInicial = 0,
+            StockMinimo = producto.StockMinimo,
+            Unidad = producto.Unidad,
+            Disponibilidad = producto.Disponibilidad
+        };
+    }
+
+    private async Task GuardarAsync(CrearProductoRequest model)
+    {
+        _error = null;
+
+        var request = new ActualizarProductoRequest
+        {
+            Codigo = model.Codigo,
+            Descripcion = model.Descripcion,
+            Categoria = model.Categoria,
+            Marca = model.Marca,
+            PrecioCosto = model.PrecioCosto,
+            PrecioVenta = model.PrecioVenta,
+            StockMinimo = model.StockMinimo,
+            Unidad = model.Unidad,
+            Disponibilidad = model.Disponibilidad
+        };
+
+        var resultado = await ProductoService.ActualizarAsync(Id, request);
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+
+        Navigation.NavigateTo("/stock/catalogo?ok=" + Uri.EscapeDataString("Producto actualizado correctamente."));
+    }
+}

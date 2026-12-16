@@ -49,6 +49,13 @@
                     </MudNavLink>
                 </Authorized>
             </AuthorizeView>
+            <AuthorizeView Roles="Compras,Dueno">
+                <Authorized>
+                    <MudNavLink Href="/stock/catalogo" Icon="@Icons.Material.Filled.Inventory2">
+                        Catálogo de productos
+                    </MudNavLink>
+                </Authorized>
+            </AuthorizeView>
         </MudNavMenu>
 
         <div class="lv-sidebar-spacer"></div>

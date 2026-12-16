@@ -484,3 +484,39 @@ body {
         padding: 32px 24px;
     }
 }
+
+/* ===================== Badges ===================== */
+.lv-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.lv-badge-danger {
+    background: #FEF2F2;
+    color: #DC2626;
+}
+
+.lv-badge-warning {
+    background: #FFFBEB;
+    color: #D97706;
+}
+
+.lv-badge-success {
+    background: #ECFDF5;
+    color: #059669;
+}
+
+.lv-badge-info {
+    background: #EFF6FF;
+    color: #2563EB;
+}
+
+.lv-badge-neutral {
+    background: #F3F4F6;
+    color: #374151;
+}

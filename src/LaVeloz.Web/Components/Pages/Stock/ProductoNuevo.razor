@@ -1,0 +1,48 @@
+@page "/stock/catalogo/nuevo"
+@attribute [Authorize(Roles = "Compras,Dueno")]
+@inject IProductoService ProductoService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
+<PageTitle>Nuevo producto - La Veloz</PageTitle>
+
+<MudText Typo="Typo.h5" Class="lv-page-title">Alta de producto en el catálogo</MudText>
+<MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Catálogo / Nuevo producto</MudText>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        @_error
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0">
+    <ProductoForm Model="_model" OnGuardar="GuardarAsync" TextoGuardar="Guardar producto" />
+</MudPaper>
+
+@code {
+    private CrearProductoRequest _model = new();
+    private string? _error;
+
+    private async Task GuardarAsync(CrearProductoRequest model)
+    {
+        _error = null;
+
+        var estado = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var usuarioId = estado.User.ObtenerUsuarioId();
+        if (usuarioId <= 0)
+        {
+            _error = "No se pudo identificar al usuario de la sesión.";
+            return;
+        }
+
+        var resultado = await ProductoService.CrearAsync(usuarioId, model);
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+
+        Navigation.NavigateTo("/stock/catalogo?ok=" + Uri.EscapeDataString("Producto creado correctamente."));
+    }
+}

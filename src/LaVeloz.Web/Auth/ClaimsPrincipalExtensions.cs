@@ -22,4 +22,10 @@ public static class ClaimsPrincipalExtensions
             ?? usuario.FindFirst(ClaimTypes.Role)?.Value
             ?? string.Empty;
     }
+
+    public static int ObtenerUsuarioId(this ClaimsPrincipal usuario)
+    {
+        var valor = usuario.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return int.TryParse(valor, out var id) ? id : 0;
+    }
 }
