@@ -1,0 +1,195 @@
+# 08 - Bitacora de Implementacion por Sprint
+
+> Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
+> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 3).
+> Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
+
+---
+
+## Sprint 0 - Base de Arquitectura e Infraestructura
+
+**Fechas:** 2026-12-14 | **Estado:** Cerrado
+**Objetivo:** solucion en 4 capas, PostgreSQL local en Docker, healthcheck real y configuracion inicial de Blazor/MudBlazor.
+
+### Commits
+- `82b0c06` - `feat: estructura base de la solucion en 4 capas`
+- `e614e6a` - `feat: infraestructura base con PostgreSQL, healthcheck y MudBlazor`
+
+### HUs y alcance
+| HU / Requerimiento | Estado | Detalle |
+|---|---|---|
+| Soporte de plataforma (RNF4/RNF9) | Base | Solucion `.NET 10` con 4 proyectos, PostgreSQL 17 en Docker y healthcheck de dependencia. Sin funcionalidad de negocio aun. |
+
+### Cambios por capa
+- **Domain / Application:** proyectos creados vacios, con direccion de referencias `Application -> Domain`, `Infrastructure -> Application + Domain`, `Web -> Application + Infrastructure`.
+- **Infrastructure:** `AppDbContext` vacio, extension `AddInfrastructure`, `AddDbContextFactory`, `UseNpgsql` + `UseSnakeCaseNamingConvention`, healthcheck `AddNpgSql`.
+- **Web:** `Program.cs` con lectura de cadena de conexion, cultura `es-AR`, `AddInteractiveServerComponents`, `AddMudServices`, mapeo `/health`; providers de MudBlazor en layout; `docker-compose.yml` solo con servicio `db`; `.env`/`.env.example`; `.gitignore`; tool manifest local con `dotnet-ef`.
+- **Base de datos:** sin tablas.
+
+### Decisiones nuevas
+- ADR-001 a ADR-006 (ver `09-decisiones-arquitectura.md`).
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- PostgreSQL 17.12 en Docker `healthy`; `/health` respondio `200 Healthy` con BD arriba y `503 Unhealthy` con BD detenida.
+- Assets CSS/JS de MudBlazor servidos con HTTP 200.
+
+### Pendientes
+- Entidades de dominio, migraciones, seed, autenticacion y pantallas funcionales.
+
+---
+
+## Sprint 1 - Modelo de Datos MVP, Migracion y Seed
+
+**Fechas:** 2026-12-14 | **Estado:** Cerrado
+**Objetivo:** persistir el modelo de datos del MVP en PostgreSQL y dejar datos iniciales de demostracion.
+
+### Commits
+- `2a71e9f` - `feat(domain): entidades y enums del MVP`
+- `303d7cf` - `feat(infra): persistencia EF Core y migracion inicial del MVP`
+- `2336a15` - `feat(infra): seed MVP idempotente`
+
+### HUs y alcance
+| HU / Requerimiento | Estado | Detalle |
+|---|---|---|
+| Base para HU2.1-HU2.4, HU1.1-HU1.4, HU6.1, HU6.6, HU6.7 y Venta simple | Base de datos | Entidades, tablas y seed creados. Ninguna HU de estas tiene todavia servicios ni pantallas funcionales. |
+
+### Cambios por capa
+- **Domain:** 11 enums y 14 entidades (`Usuario`, `Cliente`, `Rodado`, `Producto`, `MovimientoStock`, `OrdenTrabajo`, `Presupuesto`, `PresupuestoItem`, `OrdenTrabajoRepuesto`, `OrdenTrabajoTarea`, `Caja`, `MovimientoCaja`, `Venta`, `VentaItem`). Maquina de estados en `OrdenTrabajo`, recalculo de totales en `Presupuesto`/`Venta`, cierre de caja en `Caja`. No se modelaron proveedores, compras, reservas, devoluciones ni cuentas corrientes.
+- **Application:** sin codigo aun.
+- **Infrastructure:** `AppDbContext` con 14 `DbSet`, convenciones de precision/strings/enums, 14 configuraciones Fluent API con indices unicos y FKs `Restrict`/`Cascade`; `AppDbContextFactory` para `dotnet ef`; migracion `InitialCreate`; `DbSeeder` transaccional e idempotente con `PasswordHasher<Usuario>`.
+- **Web:** `Program.cs` ejecuta el seed al iniciar con try/catch (si la BD no responde, registra advertencia y la app arranca); `Microsoft.EntityFrameworkCore.Design` en `Web` con `PrivateAssets=all` para `dotnet ef`.
+- **Base de datos:** migracion `InitialCreate` aplicada (14 tablas + `__EFMigrationsHistory`).
+
+### Decisiones nuevas
+- ADR-007, ADR-008, ADR-009 y ADR-012 (ver `09-decisiones-arquitectura.md`).
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- Tablas, indices unicos y filtro de `rodado(cliente_id, numero_cuadro)` verificados en PostgreSQL.
+- Seed: 4 usuarios, 4 clientes, 5 rodados, 8 productos, 8 movimientos de stock inicial, 3 OT (`OT-0142` EnReparacion con tareas, `OT-0143` PorAprobar con presupuesto v2 total `$118.400`, `OT-0144` EnDiagnostico), 1 caja abierta con 3 movimientos.
+- Segundo arranque no duplico datos; hashes de contrasena de 84 caracteres (no texto plano); seed no tumba la app con PostgreSQL apagado; `/health` sigue respondiendo 200/503.
+
+### Pendientes
+- Servicios, repositorios y pantallas; autenticacion; HU2.2 automatica; demas modulos del MVP.
+- Nota de seed: productos sin precio en `docs/07` quedaron con `precio_venta = 0`; no se sembraron ventas; `OT-0142` tiene tareas pero no repuestos asignados.
+
+---
+
+## Sprint 2 - Autenticacion/RBAC, Clientes y Bicicletas
+
+**Fechas:** 2026-12-14 | **Estado:** Cerrado
+**Objetivo:** login por rol, layout base y CRUD de Clientes/Rodados segun `docs/00` y `docs/04`.
+
+### Commits
+- `ee8833c` - `feat(auth): login con cookie, acceso demo y shell por rol`
+- `b4d0813` - `feat(clientes): servicios de aplicacion y repositorios`
+- `78fba53` - `feat(web): pantallas de clientes y bicicletas con RBAC`
+
+### HUs y funcionalidades entregadas
+| HU / Requerimiento | Estado | Funcionalidad implementada | Pantallas / rutas |
+|---|---|---|---|
+| RNF1 - Login y RBAC | Implementada (MVP) | Cookie Authentication + `PasswordHasher`; login usuario/contrasena; accesos demo por rol (solo Development); logout; menu por rol; `AuthorizeRouteView`; redireccion a `/login` y `/acceso-denegado`. | `/login`, `/`, layout principal, `/acceso-denegado` |
+| HU4.1 - Clientes | Implementada (MVP) | Listado, busqueda por nombre/DNI/telefono, alta, edicion, validacion de DNI unico y mensajes de validacion. Email/domicilio/localidad opcionales. | `/clientes`, `/clientes/nuevo`, `/clientes/{id}/editar` |
+| HU4.2 - Rodados por cliente | Parcial (MVP) | Listado de bicicletas del cliente, alta y edicion (Marca, Modelo, Tipo, Color, N de cuadro, Observaciones), unicidad de N de cuadro por cliente. Vendedor solo consulta; Mecanico y Dueno editan. | `/clientes/{id}/bicicletas` |
+
+### Cambios por capa
+- **Domain:** sin cambios (se reutilizaron entidades del Sprint 1).
+- **Application:** `Autenticacion/` (`IAutenticacionService`, `UsuarioSesionDto`); `Clientes/` (`ClienteService`, `RodadoService`, DTOs, requests, interfaces de repositorio); `Common/` (`Result`/`Result<T>`, `Validador`).
+- **Infrastructure:** `AutenticacionService`; `ClienteRepository` y `RodadoRepository` con `IDbContextFactory`; registro en `AddInfrastructure`.
+- **Web:** endpoints `/auth/login`, `/auth/demo`, `/auth/logout` con antiforgery; tema MudBlazor LV; `MainLayout` con sidebar/topbar/usuario/logout; `Login`, `Home`, `AccesoDenegado`; paginas de Clientes y Bicicletas; extensiones de claims; `Formato` inicial; estilos en `wwwroot/app.css`.
+- **Base de datos:** sin migraciones nuevas.
+
+### Decisiones nuevas
+- ADR-006, ADR-009 y ADR-011 (ver `09-decisiones-arquitectura.md`).
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- HTTP/SSR: login `lgomez`/`LaVeloz2026!`, acceso demo por rol, contrasena incorrecta con banner, logout, listado de clientes, pagina de bicicletas, acceso denegado para Compras y bloqueo sin sesion.
+- Harness temporal de servicios contra PostgreSQL: 15 checks OK (alta/busqueda/edicion de clientes, DNI duplicado, email vacio, alta/edicion de rodados, cuadro duplicado). Datos de prueba eliminados.
+- Validacion manual en navegador confirmada por el desarrollador.
+
+### Pendientes
+- Paneles por rol Pag. 2-5 (Home generica por ahora).
+- Accion "Usar en nueva OT" en bicicletas (depende de HU1.1, Sprint 4).
+- Baja logica/historial de cliente no requeridos en v1.0.
+- Correccion aplicada: `[EmailAddress]` no se usa en el request porque rechazaba string vacio; el formato se valida en `ClienteService` solo si viene cargado.
+
+---
+
+## Sprint 3 - Catalogo de Productos, Alertas de Stock y Ajustes Manuales
+
+**Fechas:** 2026-12-16 | **Estado:** Cerrado
+**Objetivo:** gestionar catalogo de productos, stock minimo/reposicion y auditoria de inventario (HU2.1, HU2.3, HU2.4).
+
+### Commits
+- `22bfb78` - `feat(stock): dominio, migracion y servicios de productos y stock`
+- `23b500d` - `feat(web): catalogo de productos`
+- `0e9ecdd` - `feat(web): reposicion de stock y auditoria de ajustes`
+
+### HUs y funcionalidades entregadas
+| HU | Estado | Funcionalidad implementada | Pantallas / rutas |
+|---|---|---|---|
+| HU2.1 - Catalogo unificado | Implementada (MVP) | Listado con busqueda/filtro por categoria; alta y edicion con codigo unico, descripcion, categoria, marca opcional, precios, stock minimo, unidad y disponibilidad. El alta con stock inicial genera `MovimientoStock` de `Ajuste`/`Balance`. En edicion el stock no es editable. | `/stock/catalogo`, `/stock/catalogo/nuevo`, `/stock/catalogo/{id}/editar` |
+| HU2.3 - Alertas y stock minimo | Implementada (MVP) | Informe de productos con `StockActual <= StockMinimo`; filtros; banner de criticidad; niveles Agotado/Critico/En el limite; configuracion de stock minimo sin generar movimiento. Sin boton de OC (v2.0). | `/stock/reposicion` |
+| HU2.4 - Auditoria y ajustes manuales | Implementada (MVP) | Ajuste por conteo fisico con motivo (`Rotura`/`Perdida`/`Balance`) y justificacion obligatoria; boton deshabilitado sin justificacion; actualizacion de stock + `MovimientoStock` en una transaccion; historial con filtros y "Ver detalle". Solo Dueno. | `/stock/auditoria` |
+| HU2.2 - Descuento automatico | Pendiente Sprint 4 | Entidad `MovimientoStock` y tipos listos; sin ventas ni OT que descuenten aun. La pantalla Pag. 10 se difirio a Sprint 4. | - |
+
+### Cambios por capa
+- **Domain:** enum `MotivoAjuste`; propiedad `MovimientoStock.Motivo` nullable.
+- **Application:** carpeta `Stock/` con `ProductoService`, `StockService`, DTOs/requests, `NivelStock`, `IInventarioRepository`.
+- **Infrastructure:** `AppDbContext` convierte enums nullable a string; migracion `AddMotivoAjusteStock` (columna `motivo` + backfill `Balance` para ajustes existentes); `InventarioRepository` con operaciones atomicas de alta con movimiento inicial y ajuste; seed actualizado con motivo `Balance` en cargas iniciales.
+- **Web:** paginas `Catalogo`, `ProductoForm`, `ProductoNuevo`, `ProductoEditar`, `Reposicion`, `Auditoria`; helpers en `Formato`; `ClaimsPrincipalExtensions.ObtenerUsuarioId`; navegacion por rol en `MainLayout`; accesos en `Home`; badges CSS.
+- **Base de datos:** migracion `AddMotivoAjusteStock` aplicada; 8 movimientos iniciales completados con `motivo = Balance`.
+
+### Decisiones nuevas
+- ADR-010, ADR-011 (actualizada) y ADR-012 (ver `09-decisiones-arquitectura.md`).
+- Decisiones de alcance: Pag. 10 `/stock/movimientos` diferida a Sprint 4; `Marca` opcional; `StockActual` bloqueado en edicion; accion "Generar orden de compra con criticos" diferida a v2.0.
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- Migracion aplicada y backfill verificado en PostgreSQL.
+- Harness temporal de servicios: 20/20 checks OK (alta con movimiento inicial, codigo duplicado, precios negativos, stock 0 sin movimiento, niveles de reposicion, edicion sin tocar stock, configurar minimo, ajuste sin diferencia/sin justificacion/negativo, ajuste atomico con trazabilidad y filtro por fecha). Datos de prueba eliminados; BD quedo con 8 productos y 8 movimientos.
+- HTTP/SSR por rol: Compras accede a catalogo y reposicion pero es rechazado en auditoria; Dueno accede a las tres pantallas; Vendedor y Mecanico son rechazados en stock; sin errores en logs.
+- Validacion manual en navegador confirmada por el desarrollador ("funciona perfecto").
+
+### Pendientes
+- HU2.2 automatica y pantalla Pag. 10 en Sprint 4.
+- Accion de generar orden de compra con criticos: v2.0 (requiere Compras/Proveedores).
+- Proyecto de tests automatizados aun no creado (la verificacion fue con harness temporal + HTTP/SSR + navegador).
+
+---
+
+## Plantilla para Proximos Sprints
+
+Copiar esta estructura al cerrar cada sprint:
+
+```markdown
+## Sprint N - Nombre
+
+**Fechas:** YYYY-MM-DD | **Estado:** Cerrado
+**Objetivo:** ...
+
+### Commits
+- `hash` - `mensaje`
+
+### HUs y funcionalidades entregadas
+| HU | Estado | Funcionalidad implementada | Pantallas / rutas |
+|---|---|---|---|
+
+### Cambios por capa
+- Domain:
+- Application:
+- Infrastructure:
+- Web:
+- Base de datos:
+
+### Decisiones nuevas
+- ADR-00X: ...
+
+### Verificacion
+- ...
+
+### Pendientes
+- ...
+```

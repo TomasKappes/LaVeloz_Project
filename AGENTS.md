@@ -34,6 +34,9 @@ Para abordar cualquier tarea de desarrollo, diseno de base de datos, construccio
 | [`docs/05-especificacion-pantallas-ui.md`](docs/05-especificacion-pantallas-ui.md) | **Especificacion pantalla por pantalla de las 32 vistas del prototipo Figma** (Paginas 1 a 32): ruta, rol, HU asociada, KPIs, filtros, campos de formulario exactos, columnas de tablas, banners de alerta/validacion y botones de accion. | Al programar cualquiera de las 32 pantallas del frontend o definir los contratos de datos (DTOs) que alimentan cada vista. |
 | [`docs/06-modelo-datos-y-reglas-negocio.md`](docs/06-modelo-datos-y-reglas-negocio.md) | **Diagrama Entidad-Relacion (DER en Mermaid)**, diccionario detallado de todas las tablas/entidades, **maquinas de estado** (Ordenes de Trabajo, Ordenes de Compra, Stock, Caja) y **formulas/reglas de negocio exactas**. | Al crear migraciones SQL/ORM, modelos de dominio, servicios transaccionales y triggers de stock/caja. |
 | [`docs/07-datos-semilla-prototipos.md`](docs/07-datos-semilla-prototipos.md) | **Dataset completo de prueba (Seed Data)** extraido literalmente de las 32 pantallas (usuarios, clientes, bicicletas, ordenes de trabajo, presupuestos, productos, proveedores, ordenes de compra, ventas, reservas, devoluciones, caja y metricas). | Al poblar la base de datos inicial (`seed`) para que la aplicacion luzca y funcione exactamente igual que en las capturas del prototipo. |
+| [`docs/08-bitacora-sprints.md`](docs/08-bitacora-sprints.md) | **Bitacora cronologica por sprint**: objetivo, commits, HUs entregadas, cambios por capa, decisiones, verificacion y pendientes. | Al iniciar una tarea (para ver que se hizo y que falta) y al cerrar cada sprint (para actualizarla). |
+| [`docs/09-decisiones-arquitectura.md`](docs/09-decisiones-arquitectura.md) | **Registro de decisiones de arquitectura (ADR)**: contexto, decision, alternativas, consecuencias y referencias. | Antes de proponer cambios de stack, datos, seguridad o alcance; agregar una ADR nueva si se toma una decision relevante. |
+| [`docs/10-matriz-trazabilidad-hu.md`](docs/10-matriz-trazabilidad-hu.md) | **Matriz de trazabilidad**: cada HU/RNF con estado, funcionalidad implementada, rutas/pantallas, capas/archivos, verificacion y commits; ademas HUs pendientes, diferidas y estado de pantallas. | Para saber exactamente que HU esta implementada, parcial, pendiente o diferida y donde buscar su codigo. |
 
 ---
 
@@ -132,3 +135,13 @@ Cada vez que el desarrollador pida avanzar con un paso o modulo, seguir este flu
 1. **Propuesta breve:** Explicar que capas y archivos se van a crear/modificar y cual es el concepto tecnico principal involucrado.
 2. **Implementacion incremental:** Generar codigo limpio, bien estructurado y comentado en español en los puntos clave.
 3. **Resumen de aprendizaje + Verificacion:** Explicar brevemente como fluyen los datos en lo que se acaba de construir y detallar los pasos concretos para compilar, aplicar migraciones (si corresponde) y probar la pantalla en el navegador.
+
+---
+
+## 7. Estado Actual del Proyecto
+
+- **Ultimo sprint cerrado:** Sprint 3 (Stock: HU2.1, HU2.3 y HU2.4 implementadas en el MVP; HU2.2 queda preparada para Sprint 4).
+- **Implementado acumulado (Sprints 0-3):** RNF1 (login/RBAC), HU4.1 (clientes MVP), HU4.2 (rodados MVP parcial), HU2.1, HU2.3 y HU2.4. Base de datos con 14 entidades y seed idempotente.
+- **Proximo sprint:** Sprint 4 (Taller: HU1.1 a HU1.4 + descuento automatico de stock HU2.2).
+- **Referencias de estado:** `docs/08-bitacora-sprints.md`, `docs/09-decisiones-arquitectura.md`, `docs/10-matriz-trazabilidad-hu.md`.
+- **Verificacion:** build sin warnings, migraciones aplicadas, harness temporales de servicios, pruebas HTTP/SSR por rol y validacion manual en navegador confirmada por el desarrollador. Todavia no existe proyecto de tests automatizados.

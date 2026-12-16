@@ -1,0 +1,126 @@
+# 09 - Registro de Decisiones de Arquitectura (ADR)
+
+> Cada decision tecnica relevante queda registrada con contexto, decision, alternativas y consecuencias. Formato inspirado en ADR (Architecture Decision Records).
+> **Ultima actualizacion:** 2026-12-16.
+
+---
+
+### ADR-001 — Plataforma .NET 10 LTS y solucion en 4 capas
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** el proyecto debe construirse en .NET con arquitectura en capas y el desarrollador esta aprendiendo Blazor, EF Core, PostgreSQL y Docker. En la maquina habia SDK de .NET 10 disponible.
+- **Decision:** target `net10.0` (LTS) y solucion `LaVeloz.sln` con proyectos dentro de `src/`: `LaVeloz.Domain`, `LaVeloz.Application`, `LaVeloz.Infrastructure` y `LaVeloz.Web`. Direccion de referencias: `Application -> Domain`, `Infrastructure -> Application + Domain`, `Web -> Application + Infrastructure` (sin `Web -> Domain` directo).
+- **Alternativas:** .NET 8/9 (fuera de soporte o STS al momento de decidir); proyectos en la raiz (menos prolijo).
+- **Consecuencias:** dependencias apuntan hacia adentro; `Web` no expone entidades de `Domain`; migrar de tecnologia afecta solo infraestructura/Web.
+- **Referencias:** `AGENTS.md` §4, commit `82b0c06`.
+
+### ADR-002 — Acceso a datos con EF Core, PostgreSQL y DbContextFactory
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** Blazor Server mantiene el circuit vivo durante toda la sesion y `DbContext` no es thread-safe.
+- **Decision:** `Npgsql.EntityFrameworkCore.PostgreSQL` con Code-First; `AddDbContextFactory<AppDbContext>()` y contextos de vida corta por operacion en repositorios `Scoped`; `UseSnakeCaseNamingConvention()`; `decimal` con `HasPrecision(12,2)`; timestamps UTC (`timestamptz`); enums persistidos como string (incluidos enums nullable); `AsNoTracking` en lecturas.
+- **Alternativas:** `AddDbContext` scoped (riesgo en Blazor Server); guardar enums como int (menos legible en BD).
+- **Consecuencias:** consultas legibles y trazables en SQL; hay que crear/liberar contextos por operacion; las transacciones se resuelven dentro de un mismo contexto/repositorio.
+- **Referencias:** `src/LaVeloz.Infrastructure/Persistence/AppDbContext.cs`, `DependencyInjection.cs`.
+
+### ADR-003 — Migraciones, herramientas EF y alineacion de versiones
+
+- **Fecha:** 2026-12-14 (actualizada 2026-12-16)
+- **Estado:** Aceptada
+- **Contexto:** se necesita reproducir el esquema en distintos entornos y evitar conflictos de versiones entre EF Core, Npgsql e Identity.
+- **Decision:** migraciones viven en `LaVeloz.Infrastructure`; startup project para `dotnet ef` es `LaVeloz.Web`; `AppDbContextFactory` de design-time lee `ConnectionStrings__DefaultConnection` del entorno; `dotnet-ef` se instala como tool local en `dotnet-tools.json`; `Microsoft.EntityFrameworkCore.Design` se referencia en Infrastructure y en Web con `PrivateAssets=all`. Versiones fijadas: Npgsql EF Core `10.0.4`, EF Core/Design `10.0.15`, `EFCore.NamingConventions` `10.0.1`, `Microsoft.Extensions.Identity.Core` `10.0.16`, MudBlazor `9.15.0`, `dotnet-ef` `10.0.16`.
+- **Alternativas:** instalar `dotnet-ef` global (menos reproducible); usar versiones mas nuevas de EF/Design (generaban conflicto MSB3277 con Npgsql 10.0.4).
+- **Consecuencias:** el build queda sin warnings de conflicto; para correr `dotnet ef` hay que definir la variable de entorno y restaurar tools.
+- **Referencias:** `dotnet-tools.json`, `src/LaVeloz.Infrastructure/Persistence/AppDbContextFactory.cs`, migraciones en `Persistence/Migrations/`.
+
+### ADR-004 — PostgreSQL local en Docker y healthcheck real
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** desde el dia uno se apunta a despliegue en contenedores y se necesita saber si la base responde.
+- **Decision:** `docker-compose.yml` solo con servicio `db` usando `postgres:17-alpine`, volumen nombrado `laveloz_pgdata`, puerto `5432:5432`, credenciales por variables de entorno y healthcheck `pg_isready`. En la app, `AddHealthChecks().AddNpgSql(...)` y `MapHealthChecks("/health")` (200 Healthy / 503 Unhealthy). La app arranca aunque la BD este caida; el seed captura el error y registra advertencia.
+- **Alternativas:** tag `latest` (no reproducible); endpoint que devuelva texto fijo (no verifica dependencia).
+- **Consecuencias:** `/health` refleja el estado real; Docker Desktop debe estar iniciado en desarrollo; `docker compose down -v` borra datos.
+- **Referencias:** `docker-compose.yml`, `src/LaVeloz.Infrastructure/DependencyInjection.cs`, `src/LaVeloz.Web/Program.cs`.
+
+### ADR-005 — Configuracion y secretos fuera del repositorio
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** no se deben commitear credenciales y el despliegue usara variables de entorno.
+- **Decision:** desarrollo local con `dotnet user-secrets` (`ConnectionStrings:DefaultConnection`); produccion/Docker con `ConnectionStrings__DefaultConnection`; `.env` solo para interpolacion de Docker Compose y queda ignorado por Git; se versiona `.env.example`. La app falla al arrancar si falta la cadena de conexion.
+- **Alternativas:** cadena de conexion hardcodeada en `appsettings.json` (insegura); `.env` leido por la app (no es automatico en .NET).
+- **Consecuencias:** cada maquina nueva requiere configurar user-secrets o la variable de entorno; no hay secretos en el repo.
+- **Referencias:** `.gitignore`, `.env.example`, `docker-compose.yml`, `Program.cs`.
+
+### ADR-006 — Autenticacion cookie, accesos demo y roles
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** RNF1 exige login, RBAC y cierre de sesion, con usuarios demo por rol en el prototipo.
+- **Decision:** ASP.NET Core Cookie Authentication + `PasswordHasher<Usuario>` (sin sesiones ni hashing propios). Endpoints `POST /auth/login`, `/auth/demo` y `/auth/logout` con antiforgery, consumidos por formularios HTML/SSR. `AuthorizeRouteView` protege rutas; roles como enum `RolUsuario` en claim `ClaimTypes.Role`; acentos/labels de rol en claims auxiliares. Botones demo solo visibles en `Development`. `AccessDeniedPath = "/acceso-denegado"`. Usuarios seed: `jp`, `lgomez`, `mr`, `admin` con contrasena demo `LaVeloz2026!`.
+- **Alternativas:** ASP.NET Core Identity completo (mayor peso para el MVP); sesiones manuales (fuera de buenas practicas).
+- **Consecuencias:** login requiere postback SSR para emitir la cookie; menus y rutas se controlan por rol; en produccion los botones demo se ocultan automaticamente.
+- **Referencias:** `src/LaVeloz.Web/Auth/`, `Components/Pages/Login.razor`, `Components/Routes.razor`, `Components/Layout/MainLayout.razor`.
+
+### ADR-007 — Alcance del modelo de datos MVP y extensiones controladas
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** `docs/06` describe el sistema completo, pero `docs/00` recorta la v1.0. Hay que evitar tablas diferidas sin impedir la evolucion.
+- **Decision:** modelar solo entidades del MVP: `Usuario`, `Cliente`, `Rodado`, `Producto`, `MovimientoStock`, `OrdenTrabajo`, `Presupuesto`, `PresupuestoItem`, `OrdenTrabajoRepuesto`, `OrdenTrabajoTarea`, `Caja`, `MovimientoCaja`, `Venta`, `VentaItem`. No crear tablas de proveedores, compras, recepcion, reservas, devoluciones ni cuentas corrientes. Simplificaciones/extensiones: `Usuario.Rol` como enum sin tabla `Rol`; `Venta` simple incluida; `Presupuesto.Version`/`Justificacion` reservados; snapshots de `PrecioUnitario` en repuestos/items/venta; `MovimientoCaja.OrigenTipo` para reportes; `Activo` para baja logica cuando aplica.
+- **Alternativas:** crear el DER completo (contradice el alcance v1.0 y suma complejidad); omitir Venta (dejaria sin base los reportes de mostrador).
+- **Consecuencias:** el esquema queda preparado para v2.0 con migraciones aditivas; algunas entidades (Venta) existen antes de su UI.
+- **Referencias:** `docs/00-alcance-mvp-v1.md`, `src/LaVeloz.Domain/Entities/`, `AppDbContext.cs`.
+
+### ADR-008 — Seed idempotente con subconjunto del prototipo
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** se necesitan datos de demostracion sin duplicar al reiniciar y sin inventar entidades fuera del MVP.
+- **Decision:** `DbSeeder` corre al iniciar si `Usuarios` esta vacia, dentro de una transaccion; usa `PasswordHasher<Usuario>`; carga usuarios demo, clientes/rodados/productos del subconjunto MVP, movimientos iniciales, 3 OT, 1 presupuesto, 1 caja abierta con 3 movimientos. No se siembran datos de entidades diferidas; productos sin precio en `docs/07` quedan en 0; no se siembran ventas. Si la BD no responde, `Program.cs` registra advertencia y la app arranca igual.
+- **Alternativas:** importar el JSON completo de `docs/07` (incluye tablas inexistentes en v1.0); seed manual por SQL (menos reproducible).
+- **Consecuencias:** demo funcional desde el primer arranque; algunos datos quedan incompletos a proposito; el seed se repite automaticamente si se recrea la BD.
+- **Referencias:** `src/LaVeloz.Infrastructure/Persistence/Seed/DbSeeder.cs`, `Program.cs`.
+
+### ADR-009 — Validacion, resultados y DTOs en Application
+
+- **Fecha:** 2026-12-14
+- **Estado:** Aceptada
+- **Contexto:** las validaciones no deben depender solo de la UI y los errores de negocio esperables no deben manejarse con excepciones.
+- **Decision:** DataAnnotations en request DTOs + `Validador` en Application; errores esperables con `Result`/`Result<T>`; servicios de Application orquestan y mapean a DTOs; `Web` nunca recibe entidades de `Domain`. En el MVP, `Email` y `Marca` de producto son opcionales; el formato de email se valida en `ClienteService` solo si viene cargado (DataAnnotations rechazaba string vacio); precios negativos se validan en `ProductoService` (evita problema de cultura del `RangeAttribute` decimal); `StockActual` no se edita en actualizacion de producto.
+- **Alternativas:** lanzar excepciones para reglas de negocio (menos claro); validar solo en la UI (inseguro).
+- **Consecuencias:** reglas consistentes aun sin UI; mensajes de error centralizados; algunas validaciones de formulario se muestran como banner de error del servicio.
+- **Referencias:** `src/LaVeloz.Application/Common/`, `Application/Clientes/`, `Application/Stock/`.
+
+### ADR-010 — Reglas y alcance de stock en v1.0
+
+- **Fecha:** 2026-12-16
+- **Estado:** Aceptada
+- **Contexto:** HU2.1, HU2.3 y HU2.4 entran en Sprint 3; HU2.2 depende de Taller/Venta. `docs/06` pide auditoria de inventario y el prototipo distingue motivo de justificacion.
+- **Decision:** agregar enum `MotivoAjuste` (`Rotura`, `Perdida`, `Balance`) y `MovimientoStock.Motivo` nullable con migracion; alta de producto con stock inicial > 0 crea movimiento `Ajuste`/`Balance`; configurar stock minimo no crea movimiento; ajuste manual requiere motivo y justificacion, rechaza conteo negativo o sin diferencia, actualiza stock y crea movimiento en una transaccion; niveles simples `Agotado`/`Critico`/`EnElLimite`/`Disponible`; `StockActual` bloqueado en edicion; `Marca` opcional; Pag. 10 `/stock/movimientos` diferida a Sprint 4; "Generar OC con criticos" diferida a v2.0.
+- **Alternativas:** permitir editar stock desde el formulario de producto (rompe auditoria); implementar movimientos con motivo embebido en justificacion (menos estructurado); niveles de 4 escalas del prototipo con reglas ambiguas.
+- **Consecuencias:** toda variacion de stock queda auditada; Compras no puede corregir stock directo, solo Dueno via ajuste; la pantalla de movimientos se hara cuando existan movimientos automaticos reales.
+- **Referencias:** `docs/05` Pag. 19/20/29, `MotivoAjuste.cs`, migration `AddMotivoAjusteStock`, `ProductoService.cs`, `StockService.cs`, `InventarioRepository.cs`.
+
+### ADR-011 — RBAC fino y accesos por modulo
+
+- **Fecha:** 2026-12-14 (actualizada 2026-12-16)
+- **Estado:** Aceptada
+- **Contexto:** `docs/04` define matriz de permisos por rol; hay que ocultar menus y bloquear URLs.
+- **Decision:** Clientes y Bicicletas: `Mecanico`, `Vendedor` y `Dueno`; rodados editables solo por `Mecanico` y `Dueno` (Vendedor consulta). Catalogo y Reposicion: `Compras` y `Dueno`. Auditoria/ajustes: solo `Dueno`. El menu solo muestra opciones habilitadas; cada pagina usa `[Authorize(Roles = ...)]`; accesos no autorizados van a `/acceso-denegado`; sin sesion va a `/login`. `Compras` no accede a Clientes; `Mecanico`/`Vendedor` no acceden a Stock.
+- **Alternativas:** controlar permisos solo en la UI (inseguro); mostrar todos los menus con errores al entrar (peor UX).
+- **Consecuencias:** el menu por rol crece con cada sprint; cualquier ruta nueva debe llevar sus atributos `[Authorize]`; los roles se mantienen alineados con `docs/04`.
+- **Referencias:** `docs/04` §5.2-5.4, `MainLayout.razor`, paginas de `Clientes/` y `Stock/`.
+
+### ADR-012 — Documentacion viva, trazabilidad y verificacion de cierre
+
+- **Fecha:** 2026-12-16
+- **Estado:** Aceptada
+- **Contexto:** el proyecto es academico y el desarrollador necesita constancia de que se hizo, que HU se implementaron y por que se decidio cada cosa.
+- **Decision:** mantener `docs/00`-`docs/07` como linea base de requisitos; agregar `docs/08-bitacora-sprints.md` (cronologia por sprint), `docs/09-decisiones-arquitectura.md` (ADRs) y `docs/10-matriz-trazabilidad-hu.md` (HU vs funcionalidad/archivos/verificacion); actualizar `AGENTS.md` con indice y estado actual. Antes de cerrar cada sprint: build limpio, migraciones aplicadas, harness/servicios, pruebas HTTP/SSR por rol, validacion manual en navegador y actualizacion de los tres documentos.
+- **Alternativas:** documentar solo en commits (poco visible para defensa academica); un unico README gigante (dificil de mantener).
+- **Consecuencias:** cada sprint suma actualizaciones documentales; el estado es consultable rapidamente por el desarrollador y por agentes; aun no hay proyecto de tests automatizados, por lo que la evidencia es harness temporal + HTTP/SSR + navegador.
+- **Referencias:** `docs/08`, `docs/09`, `docs/10`, `AGENTS.md`.
