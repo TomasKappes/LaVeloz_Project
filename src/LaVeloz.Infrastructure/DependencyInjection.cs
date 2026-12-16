@@ -1,5 +1,6 @@
 using LaVeloz.Application.Autenticacion;
 using LaVeloz.Application.Clientes;
+using LaVeloz.Application.Stock;
 using LaVeloz.Infrastructure.Autenticacion;
 using LaVeloz.Infrastructure.Persistence;
 using LaVeloz.Infrastructure.Repositories;
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IAutenticacionService, AutenticacionService>();
         services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<IRodadoRepository, RodadoRepository>();
+        services.AddScoped<IInventarioRepository, InventarioRepository>();
 
         return services;
     }

@@ -12,6 +12,7 @@ public class MovimientoStock
     public int ProductoId { get; set; }
     public Producto Producto { get; set; } = null!;
     public TipoMovimientoStock Tipo { get; set; }
+    public MotivoAjuste? Motivo { get; set; }
     public string? OrigenReferencia { get; set; }
     public string? Justificacion { get; set; }
     public int Cantidad { get; set; }

@@ -348,6 +348,7 @@ public static class DbSeeder
         {
             ProductoId = producto.Id,
             Tipo = TipoMovimientoStock.Ajuste,
+            Motivo = MotivoAjuste.Balance,
             Justificacion = "Carga inicial de stock",
             Cantidad = producto.StockActual,
             StockAntes = 0,

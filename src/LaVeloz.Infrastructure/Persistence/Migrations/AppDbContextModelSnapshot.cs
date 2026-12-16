@@ -222,6 +222,11 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("justificacion");
 
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("motivo");
+
                     b.Property<string>("OrigenReferencia")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")

@@ -44,8 +44,15 @@ public sealed class AppDbContext : DbContext
         // del orden numerico del enum en C#.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            foreach (var property in entityType.GetProperties().Where(property => property.ClrType.IsEnum))
+            foreach (var property in entityType.GetProperties())
             {
+                // Considera tanto enums como enums nullable (ej. MotivoAjuste?).
+                var tipoBase = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+                if (!tipoBase.IsEnum)
+                {
+                    continue;
+                }
+
                 modelBuilder.Entity(entityType.ClrType)
                     .Property(property.Name)
                     .HasConversion<string>()
