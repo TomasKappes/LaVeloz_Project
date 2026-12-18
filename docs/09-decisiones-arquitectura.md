@@ -1,7 +1,7 @@
 # 09 - Registro de Decisiones de Arquitectura (ADR)
 
 > Cada decision tecnica relevante queda registrada con contexto, decision, alternativas y consecuencias. Formato inspirado en ADR (Architecture Decision Records).
-> **Ultima actualizacion:** 2026-12-16.
+> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 4).
 
 ---
 
@@ -124,3 +124,20 @@
 - **Alternativas:** documentar solo en commits (poco visible para defensa academica); un unico README gigante (dificil de mantener).
 - **Consecuencias:** cada sprint suma actualizaciones documentales; el estado es consultable rapidamente por el desarrollador y por agentes; aun no hay proyecto de tests automatizados, por lo que la evidencia es harness temporal + HTTP/SSR + navegador.
 - **Referencias:** `docs/08`, `docs/09`, `docs/10`, `AGENTS.md`.
+
+### ADR-013 — Reglas y alcance del Taller en v1.0
+
+- **Fecha:** 2026-12-16
+- **Estado:** Aceptada
+- **Contexto:** HU1.1 a HU1.4 y HU2.2 son el nucleo operativo del MVP. Las entidades del Sprint 1 ya existian, pero habia que definir el flujo de presupuestos, stock y cobro sin sobreconstruir versionado ni integraciones externas.
+- **Decision:**
+  - **Ingreso (HU1.1):** codigo `OT-XXXX` generado en repositorio a partir del maximo existente; fecha de entrega estimada automatica sumando 2 dias habiles; mecanico debe estar activo con rol `Mecanico`; la bicicleta debe pertenecer al cliente.
+  - **Presupuesto (HU1.2):** un presupuesto activo por OT; items Repuesto/Mano de obra/Adicional con subtotales y totales en dominio; modificarlo exige justificacion; enviar requiere al menos un item y estado Pendiente; aprobar pasa OT y presupuesto a Aprobado/EnReparacion; rechazar vuelve la OT a EnDiagnostico y el presupuesto se reabre al editarlo; sin historial de versiones en v1.0.
+  - **Repuestos y stock (HU1.3/HU2.2):** asignar/quitar repuestos solo en `EnReparacion`, con stock suficiente, producto activo y disponible para taller; la asignacion descuenta stock y registra `MovimientoStock` `SalidaOt`; la quita suma stock y registra `Reversa`; todo en el mismo guardado. No se permite repetir el mismo producto en la OT.
+  - **Tareas y finalizacion:** tareas en `EnReparacion`; se permite finalizar con tareas pendientes, mostrando un aviso en UI; no se bloquea la finalizacion.
+  - **Liquidacion (HU1.4):** solo OT `Finalizado`; total = repuestos realmente asignados (snapshot de precio) + mano de obra del presupuesto aprobado; requiere una caja `Abierta`; crea `MovimientoCaja` Ingreso/CobroTaller y pasa la OT a `Entregado`; si el total es 0 se rechaza; garantia de mano de obra 30 dias solo informativa.
+  - **Notificacion al cliente:** simulada con banner/mensaje usando el telefono cargado; sin integracion con WhatsApp.
+  - **Pantallas y permisos:** `/taller`, `/taller/nueva-ot`, `/taller/{id}/presupuesto` y `/taller/{id}/seguimiento` para `Mecanico` y `Dueno`; `/taller/entregas` y `/taller/{id}/entrega` para `Vendedor` y `Dueno`; `/stock/movimientos` para los 4 roles. La logica atomica vive en `TallerRepository` y los servicios de Application validan y mapean a DTOs.
+- **Alternativas:** versionado completo de presupuestos (complejidad extra no requerida por `docs/00`); bloquear finalizacion con tareas pendientes (mas restrictivo); usar siempre el total del presupuesto para liquidar (no reflejaria repuestos reales); integracion real de WhatsApp (fuera de alcance).
+- **Consecuencias:** flujo operativo completo con trazabilidad de stock y caja; el presupuesto conserva un solo registro por OT; la liquidacion depende de que exista una caja abierta (en Sprint 5 se implementa la gestion diaria de caja); el aviso al cliente es informativo.
+- **Referencias:** `docs/00` §2, `docs/05` Pag. 2/6/7/8/10/15, `src/LaVeloz.Application/Taller/`, `src/LaVeloz.Infrastructure/Repositories/TallerRepository.cs`, commits `65122bf`, `61ca17b`, `4851521`.

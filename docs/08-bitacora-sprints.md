@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 3).
+> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 4).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -157,6 +157,49 @@
 - HU2.2 automatica y pantalla Pag. 10 en Sprint 4.
 - Accion de generar orden de compra con criticos: v2.0 (requiere Compras/Proveedores).
 - Proyecto de tests automatizados aun no creado (la verificacion fue con harness temporal + HTTP/SSR + navegador).
+
+---
+
+## Sprint 4 - Taller: Ingreso, Presupuestos, Repuestos, Entregas y Descuento de Stock
+
+**Fechas:** 2026-12-16 | **Estado:** Cerrado en codigo y verificacion tecnica; pendiente validacion manual en navegador
+**Objetivo:** flujo completo de ordenes de trabajo (HU1.1 a HU1.4) con descuento automatico de stock (HU2.2) y cobro en caja.
+
+### Commits
+- `65122bf` - `feat(taller): servicios y repositorio transaccional de taller`
+- `61ca17b` - `feat(web): panel, ingreso, presupuesto y seguimiento de taller`
+- `4851521` - `feat(web): entregas y liquidacion de taller con navegacion por rol`
+
+### HUs y funcionalidades entregadas
+| HU | Estado | Funcionalidad implementada | Pantallas / rutas |
+|---|---|---|---|
+| HU1.1 - Ingreso de rodado | Implementada (MVP) | Seleccion de cliente/bicicleta/mecanico, falla y trabajos solicitados; codigo unico `OT-XXXX`; fecha estimada automatica (2 dias habiles); estado inicial `EnDiagnostico`. | `/taller`, `/taller/nueva-ot` (Pag. 2 y 6) |
+| HU1.2 - Presupuesto | Implementada (MVP) | Presupuesto unico por OT con items Repuesto/Mano de obra/Adicional, subtotales y totales; diagnostico; edicion con justificacion obligatoria; envio a aprobacion; aprobar/rechazar; rechazo vuelve la OT a diagnostico y el presupuesto se reabre al editar. Sin historial de versiones (v1.0). | `/taller/{id}/presupuesto` (Pag. 7) |
+| HU1.3 - Repuestos, tareas y estado | Implementada (MVP) | Asignar/quitar repuestos con validacion de stock y disponibilidad; tareas con estado Pendiente/EnCurso/Hecha; avance de la OT; finalizacion permitida con tareas pendientes mostrando aviso. | `/taller/{id}/seguimiento` (Pag. 8) |
+| HU1.4 - Entrega y liquidacion | Implementada (MVP) | Listado de OT `Finalizado`; liquidacion con total consolidado (repuestos reales + mano de obra aprobada); medio de pago; requiere caja abierta; crea `MovimientoCaja` Ingreso/CobroTaller y pasa la OT a `Entregado`; garantia 30 dias y aviso WhatsApp simulado. | `/taller/entregas`, `/taller/{id}/entrega` (Pag. 15) |
+| HU2.2 - Descuento automatico de stock | Implementada (MVP taller) | Asignar repuesto descuenta `StockActual` y registra `MovimientoStock` `SalidaOt`; quitar repuesto suma stock y registra `Reversa`; operaciones atomicas. La venta de mostrador se integrara en Sprint 5. | `/taller/{id}/seguimiento`, `/stock/movimientos` (Pag. 10) |
+
+### Cambios por capa
+- **Domain:** `Presupuesto.Reabrir()` para reutilizar el presupuesto rechazado; sin entidades nuevas.
+- **Application:** `Taller/` con DTOs/requests, `ITallerRepository`, `IOrdenTrabajoService`/`OrdenTrabajoService` y `IPresupuestoService`/`PresupuestoService` (codigo de OT, validaciones, calculo de totales, maquina de estados, liquidacion).
+- **Infrastructure:** `TallerRepository` con lecturas del agregado OT y operaciones atomicas (crear OT, presupuesto, asignar/quitar repuesto + stock + movimiento, tareas, finalizar, liquidar + caja); registro en DI.
+- **Web:** panel `/taller`, nueva OT, presupuesto, seguimiento, entregas, liquidacion y `/stock/movimientos`; navegacion por rol en `MainLayout` y accesos en `Home`; helpers de formato.
+- **Base de datos:** sin migraciones nuevas; se reutilizan las 14 tablas del Sprint 1.
+
+### Decisiones nuevas
+- ADR-013 (Taller MVP: presupuesto simple, tareas pendientes al finalizar, movimientos y liquidacion en caja abierta).
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- Harness temporal de servicios contra PostgreSQL: **46/46 checks OK** (OT y codigo unico, OT invalida, diagnostico, presupuesto sin items/sin justificacion/con justificacion, recalculo, enviar/aprobar/rechazar, reapertura, asignar/quitar repuesto con stock y movimientos, repuesto duplicado/sin stock/en OT finalizada, tareas, finalizacion con pendiente, liquidacion 400+35000=35400 con `MovimientoCaja` Ingreso/CobroTaller, doble liquidacion rechazada, panel). Datos de prueba eliminados.
+- HTTP/SSR por rol: Mecanico/Dueno acceden a panel, nueva OT, presupuesto y seguimiento; Vendedor/Dueno acceden a entregas; Compras y Mecanico/Vendedor reciben acceso denegado donde corresponde; `/stock/movimientos` responde para los roles permitidos; sin errores en logs.
+- Base quedo sin datos de prueba (`TST-%` = 0; 3 OT y 1 presupuesto del seed).
+- **Pendiente:** validacion manual completa en navegador confirmada por el desarrollador.
+
+### Pendientes
+- Sprint 5: caja diaria (HU6.1), reportes basicos (HU6.2, HU6.3, HU6.6, HU6.7) y venta simple de mostrador (HU3.1 simplificada) si se habilita.
+- Paneles Pag. 3-5 y detalle fino de dashboard de taller.
+- Proyecto de tests automatizados (xUnit/NUnit) aun no creado.
 
 ---
 

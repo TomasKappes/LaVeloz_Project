@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 3).
+> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 4).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -19,17 +19,18 @@
 | **HU2.3** - Alertas y stock minimo | P1 | Implementada (MVP) | Informe de productos con `StockActual <= StockMinimo`; filtros por texto/categoria; banner de criticidad; niveles Agotado/Critico/En el limite; configuracion de stock minimo sin movimiento. Sin generacion de OC (v2.0). | `/stock/reposicion` (Pag. 20) | `Application/Stock/StockService.cs`, `ProductoReposicionDto`, `NivelStock`; `InventarioRepository.ObtenerProductosReposicionAsync`/`ActualizarStockMinimoAsync`; `Web/Components/Pages/Stock/Reposicion.razor` | Harness: niveles Agotado/Critico/EnElLimite y configuracion de minimo OK; HTTP/SSR por rol; navegador confirmado | `22bfb78`, `0e9ecdd` |
 | **HU2.4** - Auditoria y ajustes manuales | P2 | Implementada (MVP) | Ajuste por conteo fisico con motivo (`Rotura`/`Perdida`/`Balance`) y justificacion obligatoria; boton deshabilitado sin justificacion; actualiza stock + `MovimientoStock` en una transaccion; historial con filtros (producto, tipo, periodo) y "Ver detalle". Solo Dueno. | `/stock/auditoria` (Pag. 29) | `Domain/Enums/MotivoAjuste.cs`, `MovimientoStock.Motivo`; migracion `AddMotivoAjusteStock`; `StockService.RegistrarAjusteAsync`/`BuscarMovimientosAsync`; `InventarioRepository.RegistrarAjusteAsync`; `Web/Components/Pages/Stock/Auditoria.razor` | Harness: rechaza sin diferencia/sin justificacion/negativo, ajuste atomico con trazabilidad y filtro por fecha; HTTP/SSR roles; navegador confirmado | `22bfb78`, `0e9ecdd` |
 
+| **HU1.1** - Ingreso de rodado al taller | P1 | Implementada (MVP) | Seleccion de cliente/bicicleta/mecanico; falla y trabajos; codigo unico `OT-XXXX`; fecha estimada automatica (2 dias habiles); estado inicial `EnDiagnostico`. | `/taller`, `/taller/nueva-ot` (Pag. 2, 6) | `Application/Taller/OrdenTrabajoService.cs`; `Infrastructure/Repositories/TallerRepository.cs`; `Web/Components/Pages/Taller/PanelTaller.razor`, `NuevaOt.razor` | Harness 46 checks OK (OT/codigo unico/OT invalida/fecha); HTTP/SSR por rol; navegador pendiente | `65122bf`, `61ca17b` |
+| **HU1.2** - Presupuesto de reparacion | P1 | Implementada (MVP) | Presupuesto unico por OT con items y totales; diagnostico; edicion con justificacion obligatoria; enviar/aprobar/rechazar; rechazo vuelve a EnDiagnostico y reabre al editar. Sin historial de versiones. | `/taller/{id}/presupuesto` (Pag. 7) | `PresupuestoService.cs`; `TallerRepository.GuardarPresupuestoAsync`/`Enviar`/`Aprobar`/`Rechazar`; `Presupuesto.Reabrir()`; `Web/.../Taller/PresupuestoOt.razor` | Harness (sin items, sin justificacion, con justificacion, recalculo, aprobar/rechazar/reabrir); HTTP/SSR; navegador pendiente | `65122bf`, `61ca17b` |
+| **HU1.3** - Repuestos, tareas y seguimiento OT | P1 | Implementada (MVP) | Asignar/quitar repuestos con stock y movimientos atomicos; tareas Pendiente/EnCurso/Hecha; finalizacion permitida con tareas pendientes mostrando aviso. | `/taller/{id}/seguimiento` (Pag. 8) | `OrdenTrabajoService.cs`; `TallerRepository.AsignarRepuesto`/`QuitarRepuesto`/tareas/`Finalizar`; `Web/.../Taller/SeguimientoOt.razor` | Harness (stock, duplicado, sin stock, quita/reversa, tareas, finalizacion); HTTP/SSR; navegador pendiente | `65122bf`, `61ca17b` |
+| **HU1.4** - Entrega y liquidacion de taller | P2 | Implementada (MVP) | Listado de OT `Finalizado`; total consolidado (repuestos reales + mano de obra aprobada); medio de pago; requiere caja abierta; crea `MovimientoCaja` Ingreso/CobroTaller; OT `Entregado`; garantia 30 dias y WhatsApp simulado. | `/taller/entregas`, `/taller/{id}/entrega` (Pag. 15) | `OrdenTrabajoService.LiquidarAsync`; `TallerRepository.LiquidarOrdenAsync`; `Web/.../Taller/EntregasTaller.razor`, `EntregaOt.razor` | Harness (total 35400, MovimientoCaja, doble liquidacion rechazada); HTTP/SSR; navegador pendiente | `65122bf`, `4851521` |
+| **HU2.2** - Descuento automatico de stock | P1 | Implementada (MVP taller) | Asignar repuesto descuenta stock y registra `SalidaOt`; quitar repuesto restaura stock y registra `Reversa`; vista read-only de movimientos y existencias. La venta de mostrador se integra en Sprint 5. | `/taller/{id}/seguimiento`, `/stock/movimientos` (Pag. 10) | `TallerRepository.AsignarRepuestoAsync`/`QuitarRepuestoAsync`; `StockService.BuscarMovimientosAsync`; `Web/.../Stock/Movimientos.razor` | Harness (SalidaOt/Reversa, stock antes/despues); HTTP/SSR por rol; navegador pendiente | `65122bf`, `61ca17b` |
+
 ---
 
 ## 2. HUs pendientes de la v1.0
 
 | HU | Sprint | Funcionalidad pendiente | Base ya preparada | Pantalla prototipo |
 |---|---|---|---|---|
-| **HU2.2** - Descuento automatico de stock | Sprint 4 | Descontar stock al asignar repuestos a una OT y al registrar venta; registrar `MovimientoStock` con origen; pantalla de movimientos en tiempo real. | `MovimientoStock`, `Producto.StockActual`, planes de servicio/repositorio de inventario, seed de movimientos iniciales. | Pag. 10 (diferida a Sprint 4) |
-| **HU1.1** - Ingreso de rodado al taller | Sprint 4 | Busqueda/seleccion de cliente y rodado, falla/trabajos, mecanico, fecha estimada, codigo unico `OT-XXXX`, estado inicial `EnDiagnostico`. | Entidades `OrdenTrabajo`, `Rodado`, `Cliente`, `Usuario`; estado inicial en dominio; seed de OTs. | Pag. 6 |
-| **HU1.2** - Emision y aprobacion de presupuestos | Sprint 4 | Items repuestos/mano de obra/adicionales, totales automaticos, estados Pendiente/Aprobado/Rechazado, justificacion en modificaciones (versionado simplificado). | `Presupuesto`, `PresupuestoItem`, `EstadoPresupuesto`, `TipoItemPresupuesto`, recalculo de totales. | Pag. 7 |
-| **HU1.3** - Repuestos y seguimiento de OT | Sprint 4 | Asignar/quitar repuestos con impacto en stock (HU2.2), tareas con estado y transiciones de la OT. | `OrdenTrabajo.Repuestos`, `OrdenTrabajo.Tareas`, `OrdenTrabajoTarea`, maquina de estados en `OrdenTrabajo`. | Pag. 8 |
-| **HU1.4** - Entrega y liquidacion de taller | Sprint 4 | Validar OT `Finalizado`, calcular total consolidado, registrar medio de pago, generar ingreso en Caja y pasar a `Entregado`. | `OrdenTrabajo.Entregar`, `OrdenTrabajoRepuesto.PrecioUnitario`, `Caja`, `MovimientoCaja`. | Pag. 15 |
 | **HU6.1** - Caja diaria | Sprint 5 | Apertura con monto inicial, ingresos/egresos manuales, integracion con cobros de taller/venta, cierre con arqueo por medio de pago. | `Caja`, `MovimientoCaja`, `EstadoCaja`, `MedioPago`, seed de caja abierta con 3 movimientos. | Pag. 11 |
 | **HU6.2** - Rendimiento Taller vs Mostrador | Sprint 5 | Reporte esencial de recaudacion por sector en periodo. | `MovimientoCaja.OrigenTipo`, `Venta`, `OrdenTrabajo`, `Presupuesto`. | Pag. 25 |
 | **HU6.3** - Rotacion de productos | Sprint 5 | Ranking de mayor rotacion y productos con stock critico. | `MovimientoStock` (origen Venta/OT), `Producto`. | Pag. 26 |
@@ -60,12 +61,18 @@
 | Pagina prototipo | Ruta | Estado | HU |
 |---|---|---|---|
 | Pag. 1 - Login | `/login` | Implementada | RNF1 |
+| Pag. 2 - Panel del taller | `/taller` | Implementada (MVP) | HU1.1-HU1.3 (KPIs y OT activas) |
+| Pag. 6 - Ingreso de rodado | `/taller/nueva-ot` | Implementada (MVP) | HU1.1 |
+| Pag. 7 - Presupuesto de reparacion | `/taller/{id}/presupuesto` | Implementada (MVP, sin historial de versiones) | HU1.2 |
+| Pag. 8 - Seguimiento de la OT | `/taller/{id}/seguimiento` | Implementada (MVP) | HU1.3, HU2.2 |
 | Pag. 9 - Bicicletas del cliente | `/clientes/{id}/bicicletas` | Implementada (MVP) | HU4.2 |
+| Pag. 10 - Movimientos de stock | `/stock/movimientos` | Implementada (MVP) | HU2.2 |
+| Pag. 15 - Entregas de taller / Liquidacion | `/taller/entregas`, `/taller/{id}/entrega` | Implementada (MVP) | HU1.4 |
 | Pag. 16 - Alta y actualizacion de cliente | `/clientes`, `/clientes/nuevo`, `/clientes/{id}/editar` | Implementada (MVP) | HU4.1 |
 | Pag. 19 - Catalogo / Nuevo producto | `/stock/catalogo`, `/stock/catalogo/nuevo`, `/stock/catalogo/{id}/editar` | Implementada (MVP) | HU2.1 |
 | Pag. 20 - Stock minimo e informe de reposicion | `/stock/reposicion` | Implementada (MVP) | HU2.3 |
 | Pag. 29 - Ajustes manuales e historial | `/stock/auditoria` | Implementada (MVP) | HU2.4 |
-| Pag. 2 a 5 - Paneles por rol | `/` | Placeholder | Home generica por rol; se completa en Sprints 4-5 |
+| Pag. 3 a 5 - Paneles Ventas/Compras/Direccion | `/` | Placeholder | Home generica por rol; se completa en Sprint 5 |
 
 ---
 
@@ -75,7 +82,7 @@
 |---|---|---|
 | **RNF1** - Seguridad de acceso | Implementado | Cookie Auth, `PasswordHasher`, RBAC, rutas protegidas, logout. |
 | **RNF2** - Facilidad de uso visual | Parcial | Tema LV, sidebar/topbar, cards, tablas, badges y banners; falta pulir dashboards y algunos componentes. |
-| **RNF3** - Integridad de la informacion | Parcial | Transacciones en seed, alta de producto + movimiento y ajuste de stock; falta atomicidad en venta/OT/caja (Sprint 4-5). |
+| **RNF3** - Integridad de la informacion | Parcial | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos y liquidacion + caja; falta atomicidad de venta simple y caja diaria (Sprint 5). |
 | **RNF4** - Disponibilidad | Parcial | `/health` real y arranque con BD caida; falta despliegue Docker de la app y monitoreo. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas y `AsNoTracking`; sin paginacion avanzada. |
 | **RNF6** - Respaldo / exportacion | Pendiente | No implementado; fuera del alcance actual. |
@@ -93,5 +100,6 @@
 | 1 | Migracion `InitialCreate` aplicada, 15 tablas, seed idempotente, `/health`, hash de prueba | OK |
 | 2 | HTTP/SSR login/RBAC, harness de servicios (15 checks), prueba manual en navegador | OK |
 | 3 | Migracion `AddMotivoAjusteStock` + backfill, harness de servicios (20 checks), HTTP/SSR por rol, prueba manual en navegador | OK |
+| 4 | Harness de servicios de Taller (46 checks: OT, presupuesto, stock, tareas, liquidacion y caja), HTTP/SSR por rol | OK en codigo; validacion manual en navegador pendiente |
 
 **Nota:** no existe todavia un proyecto de tests automatizados (xUnit/NUnit). La evidencia proviene de harness temporales contra PostgreSQL (eliminados al finalizar), pruebas HTTP/SSR con cookies por rol y validacion manual del desarrollador.

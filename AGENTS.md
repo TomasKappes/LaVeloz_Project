@@ -140,8 +140,8 @@ Cada vez que el desarrollador pida avanzar con un paso o modulo, seguir este flu
 
 ## 7. Estado Actual del Proyecto
 
-- **Ultimo sprint cerrado:** Sprint 3 (Stock: HU2.1, HU2.3 y HU2.4 implementadas en el MVP; HU2.2 queda preparada para Sprint 4).
-- **Implementado acumulado (Sprints 0-3):** RNF1 (login/RBAC), HU4.1 (clientes MVP), HU4.2 (rodados MVP parcial), HU2.1, HU2.3 y HU2.4. Base de datos con 14 entidades y seed idempotente.
-- **Proximo sprint:** Sprint 4 (Taller: HU1.1 a HU1.4 + descuento automatico de stock HU2.2).
+- **Ultimo sprint cerrado:** Sprint 4 (Taller: HU1.1 a HU1.4, HU2.2 y vista de movimientos de stock implementadas en el MVP).
+- **Implementado acumulado (Sprints 0-4):** RNF1 (login/RBAC), HU4.1 (clientes MVP), HU4.2 (rodados MVP parcial), HU2.1, HU2.2, HU2.3, HU2.4, HU1.1, HU1.2, HU1.3 y HU1.4. Base de datos con 14 entidades y seed idempotente.
+- **Proximo sprint:** Sprint 5 (Caja diaria HU6.1 + reportes basicos HU6.2, HU6.3, HU6.6, HU6.7 + venta simple de mostrador HU3.1 simplificada si se habilita).
 - **Referencias de estado:** `docs/08-bitacora-sprints.md`, `docs/09-decisiones-arquitectura.md`, `docs/10-matriz-trazabilidad-hu.md`.
-- **Verificacion:** build sin warnings, migraciones aplicadas, harness temporales de servicios, pruebas HTTP/SSR por rol y validacion manual en navegador confirmada por el desarrollador. Todavia no existe proyecto de tests automatizados.
+- **Verificacion:** build sin warnings, migraciones aplicadas, harness temporales de servicios, pruebas HTTP/SSR por rol y validacion manual en navegador. Sprint 4 pendiente de validacion manual completa en navegador. Todavia no existe proyecto de tests automatizados.
