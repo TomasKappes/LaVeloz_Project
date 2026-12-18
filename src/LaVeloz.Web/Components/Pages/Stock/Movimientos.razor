@@ -1,0 +1,185 @@
+@page "/stock/movimientos"
+@attribute [Authorize(Roles = "Mecanico,Vendedor,Compras,Dueno")]
+@inject IStockService StockService
+@inject IProductoService ProductoService
+
+<PageTitle>Movimientos de stock - La Veloz</PageTitle>
+
+<MudText Typo="Typo.h5" Class="lv-page-title">Existencias y descuento automático</MudText>
+<MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Movimientos en tiempo real</MudText>
+
+<MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+    Las existencias se descuentan solas al confirmar una venta o al guardar una OT con repuestos. No se carga nada a mano.
+</MudAlert>
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudText Typo="Typo.h6" Class="mb-3">Movimientos de stock</MudText>
+
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 220px;">
+            <MudTextField T="string"
+                          Label="Buscar producto por código o nombre"
+                          @bind-Value="_filtroProducto"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <div style="min-width: 160px;">
+            <MudSelect T="string"
+                       Label="Origen"
+                       @bind-Value="_tipoFiltro"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.SalidaOt)">Salida OT</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.Venta)">Venta</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.Ajuste)">Ajuste</MudSelectItem>
+                <MudSelectItem Value="@nameof(TipoMovimientoStock.Reversa)">Reversa</MudSelectItem>
+            </MudSelect>
+        </div>
+        <div style="min-width: 190px;">
+            <MudSelect T="string"
+                       Label="Período"
+                       @bind-Value="_periodo"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                <MudSelectItem Value="1">Hoy</MudSelectItem>
+                <MudSelectItem Value="7">Últimos 7 días</MudSelectItem>
+                <MudSelectItem Value="30">Último mes</MudSelectItem>
+            </MudSelect>
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarFiltrosAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="MovimientoStockDto" Items="_movimientos" Hover="true" Elevation="0" Loading="_cargando">
+        <HeaderContent>
+            <MudTh>Fecha / hora</MudTh>
+            <MudTh>Origen</MudTh>
+            <MudTh>Producto</MudTh>
+            <MudTh>Cant.</MudTh>
+            <MudTh>Stock antes → después</MudTh>
+            <MudTh>Usuario</MudTh>
+            <MudTh>Detalle</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="movimiento">
+            <MudTd DataLabel="Fecha">@movimiento.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+            <MudTd DataLabel="Origen">
+                <span class="lv-badge @(movimiento.Tipo is TipoMovimientoStock.SalidaOt or TipoMovimientoStock.Venta ? "lv-badge-info" : "lv-badge-warning")">
+                    @Formato.TipoMovimiento(movimiento.Tipo)
+                </span>
+                @if (!string.IsNullOrWhiteSpace(movimiento.OrigenReferencia))
+                {
+                    <span> @movimiento.OrigenReferencia</span>
+                }
+            </MudTd>
+            <MudTd DataLabel="Producto">@movimiento.ProductoCodigo — @movimiento.ProductoDescripcion</MudTd>
+            <MudTd DataLabel="Cantidad">@CantidadConSigno(movimiento.Cantidad)</MudTd>
+            <MudTd DataLabel="Stock">@movimiento.StockAntes → @movimiento.StockDespues</MudTd>
+            <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
+            <MudTd DataLabel="Detalle">@DetalleMovimiento(movimiento)</MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No se encontraron movimientos con los filtros aplicados.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+<MudPaper Class="lv-card" Elevation="0">
+    <MudText Typo="Typo.h6" Class="mb-3">Existencias disponibles</MudText>
+    <MudTable T="ProductoDto" Items="_productos" Hover="true" Elevation="0">
+        <HeaderContent>
+            <MudTh>Código</MudTh>
+            <MudTh>Producto</MudTh>
+            <MudTh>Disponible</MudTh>
+            <MudTh>Mínimo</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="producto">
+            <MudTd DataLabel="Código">@producto.Codigo</MudTd>
+            <MudTd DataLabel="Producto">@producto.Descripcion</MudTd>
+            <MudTd DataLabel="Disponible">@producto.StockActual</MudTd>
+            <MudTd DataLabel="Mínimo">@producto.StockMinimo</MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No hay productos activos en el catálogo.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private List<MovimientoStockDto> _movimientos = [];
+    private List<ProductoDto> _productos = [];
+    private string _filtroProducto = string.Empty;
+    private string _tipoFiltro = string.Empty;
+    private string _periodo = string.Empty;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductosAsync();
+        await BuscarAsync();
+    }
+
+    private async Task CargarProductosAsync()
+    {
+        _productos = await ProductoService.BuscarAsync(null, null);
+    }
+
+    private async Task BuscarAsync()
+    {
+        _cargando = true;
+        try
+        {
+            TipoMovimientoStock? tipo = null;
+            if (!string.IsNullOrWhiteSpace(_tipoFiltro) &&
+                Enum.TryParse<TipoMovimientoStock>(_tipoFiltro, out var tipoParseado))
+            {
+                tipo = tipoParseado;
+            }
+
+            DateOnly? desde = null;
+            DateOnly? hasta = null;
+            if (int.TryParse(_periodo, out var dias))
+            {
+                var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+                desde = dias == 1 ? hoy : hoy.AddDays(-dias);
+                hasta = hoy;
+            }
+
+            _movimientos = await StockService.BuscarMovimientosAsync(
+                _filtroProducto,
+                tipo,
+                desde,
+                hasta);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private async Task LimpiarFiltrosAsync()
+    {
+        _filtroProducto = string.Empty;
+        _tipoFiltro = string.Empty;
+        _periodo = string.Empty;
+        await BuscarAsync();
+    }
+
+    private static string DetalleMovimiento(MovimientoStockDto movimiento)
+    {
+        if (movimiento.Motivo.HasValue)
+        {
+            return $"{Formato.MotivoAjusteTexto(movimiento.Motivo)}: {movimiento.Justificacion ?? "—"}";
+        }
+
+        return string.IsNullOrWhiteSpace(movimiento.Justificacion) ? "—" : movimiento.Justificacion;
+    }
+
+    private static string CantidadConSigno(int cantidad)
+    {
+        return cantidad > 0 ? $"+{cantidad}" : cantidad.ToString();
+    }
+}

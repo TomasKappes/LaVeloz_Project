@@ -1,0 +1,426 @@
+@page "/taller/{Id:int}/seguimiento"
+@attribute [Authorize(Roles = "Mecanico,Dueno")]
+@inject IOrdenTrabajoService TallerService
+@inject IProductoService ProductoService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Seguimiento de la OT - La Veloz</PageTitle>
+
+@if (_noEncontrado)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        La orden de trabajo no existe.
+    </MudAlert>
+    <MudButton Href="/taller" Variant="Variant.Filled" Color="Color.Primary">Volver al panel</MudButton>
+}
+else if (_detalle is not null)
+{
+    <div class="lv-toolbar">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Seguimiento de la orden de trabajo</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">Taller / Órdenes en curso / @_detalle.Codigo</MudText>
+        </div>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/taller" Variant="Variant.Text">Volver al panel</MudButton>
+        <MudButton Href="@($"/taller/{Id}/presupuesto")" Variant="Variant.Text">Ver presupuesto</MudButton>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_mensajeExito))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_mensajeExito</MudAlert>
+    }
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+    }
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <div class="lv-toolbar" style="margin-bottom: 8px;">
+            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">@_detalle.Codigo</MudText>
+            <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
+        </div>
+        <MudText Typo="Typo.body2"><strong>Cliente:</strong> @_detalle.ClienteNombre · <strong>Teléfono:</strong> @_detalle.ClienteTelefono</MudText>
+        <MudText Typo="Typo.body2"><strong>Bicicleta:</strong> @_detalle.RodadoDescripcion</MudText>
+        <MudText Typo="Typo.body2"><strong>Mecánico:</strong> @_detalle.MecanicoNombre</MudText>
+        <MudText Typo="Typo.body2"><strong>Falla declarada:</strong> @_detalle.FallaDeclarada</MudText>
+        <MudText Typo="Typo.body2"><strong>Diagnóstico:</strong> @(string.IsNullOrWhiteSpace(_detalle.Diagnostico) ? "Sin registrar" : _detalle.Diagnostico)</MudText>
+        <MudText Typo="Typo.body2">
+            <strong>Ingreso:</strong> @_detalle.FechaIngreso.ToString("dd/MM/yyyy HH:mm") ·
+            <strong>Entrega estimada:</strong> @_detalle.FechaEntregaEstimada.ToString("dd/MM/yyyy")
+        </MudText>
+    </MudPaper>
+
+    @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            La OT está en diagnóstico. Completá el diagnóstico y el presupuesto para enviarlo a aprobación.
+        </MudAlert>
+    }
+    else if (_detalle.Estado == EstadoOrdenTrabajo.PorAprobar)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            El presupuesto está pendiente de aprobación del cliente.
+            <a href="@($"/taller/{Id}/presupuesto")">Ir al presupuesto</a>
+        </MudAlert>
+    }
+
+    @if (_detalle.Estado == EstadoOrdenTrabajo.EnReparacion)
+    {
+        @if (_detalle.Tareas.Any(tarea => tarea.Estado != EstadoTarea.Hecha))
+        {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                Hay tareas sin terminar. Podés finalizar la reparación igual; quedarán registradas como pendientes.
+            </MudAlert>
+        }
+
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" Class="mb-3">Repuestos asignados</MudText>
+
+            <MudTable T="RepuestoAsignadoDto" Items="_detalle.Repuestos" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Repuesto</MudTh>
+                    <MudTh>Cant.</MudTh>
+                    <MudTh>Stock restante</MudTh>
+                    <MudTh>Precio unitario</MudTh>
+                    <MudTh>Subtotal</MudTh>
+                    <MudTh Style="text-align: right;">Acción</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="repuesto">
+                    <MudTd DataLabel="Repuesto">@repuesto.ProductoCodigo — @repuesto.ProductoDescripcion</MudTd>
+                    <MudTd DataLabel="Cantidad">@repuesto.Cantidad</MudTd>
+                    <MudTd DataLabel="Stock restante">@repuesto.StockActualProducto u.</MudTd>
+                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(repuesto.PrecioUnitario)</MudTd>
+                    <MudTd DataLabel="Subtotal">@Formato.Moneda(repuesto.Subtotal)</MudTd>
+                    <MudTd DataLabel="Acción" Style="text-align: right;">
+                        <MudButton OnClick="() => QuitarRepuestoAsync(repuesto.Id)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error" Disabled="@_procesando">
+                            Quitar
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4 lv-muted">Esta OT todavía no tiene repuestos asignados.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+
+            <div class="lv-form-grid" style="margin-top: 16px;">
+                <MudSelect T="int"
+                           Label="Repuesto"
+                           @bind-Value="_nuevoRepuestoProductoId"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    @foreach (var producto in _productosDisponibles)
+                    {
+                        <MudSelectItem Value="@producto.Id">
+                            @($"{producto.Codigo} — {producto.Descripcion} (Stock: {producto.StockActual})")
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+                <MudNumericField T="int"
+                                 Label="Cantidad"
+                                 @bind-Value="_nuevoRepuestoCantidad"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+            </div>
+            <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="AsignarRepuestoAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(_procesando || _nuevoRepuestoProductoId == 0)">
+                    Asignar repuesto
+                </MudButton>
+            </div>
+        </MudPaper>
+
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" Class="mb-3">Tareas de la reparación</MudText>
+
+            <MudTable T="TareaDto" Items="_detalle.Tareas" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Tarea</MudTh>
+                    <MudTh>Estado</MudTh>
+                    <MudTh Style="text-align: right;">Acciones</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="tarea">
+                    <MudTd DataLabel="Tarea">@tarea.Tarea</MudTd>
+                    <MudTd DataLabel="Estado">
+                        <span class="lv-badge @Formato.ClaseBadgeEstadoTarea(tarea.Estado)">@Formato.EstadoTareaTexto(tarea.Estado)</span>
+                    </MudTd>
+                    <MudTd DataLabel="Acciones" Style="text-align: right;">
+                        @if (tarea.Estado == EstadoTarea.Pendiente)
+                        {
+                            <MudButton OnClick="() => IniciarTareaAsync(tarea.Id)" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Disabled="@_procesando">
+                                Iniciar
+                            </MudButton>
+                        }
+                        @if (tarea.Estado != EstadoTarea.Hecha)
+                        {
+                            <MudButton OnClick="() => MarcarTareaHechaAsync(tarea.Id)" Size="Size.Small" Variant="Variant.Text" Color="Color.Success" Disabled="@_procesando">
+                                Marcar hecha
+                            </MudButton>
+                        }
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4 lv-muted">Todavía no se registraron tareas.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+
+            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div style="flex: 1; min-width: 240px;">
+                    <MudTextField T="string"
+                                  Label="Nueva tarea"
+                                  @bind-Value="_nuevaTarea"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                </div>
+                <MudButton OnClick="AgregarTareaAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_procesando">
+                    Agregar tarea
+                </MudButton>
+            </div>
+        </MudPaper>
+
+        <MudPaper Class="lv-card" Elevation="0">
+            <div class="lv-cards">
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Repuestos asignados</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Mano de obra aprobada</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Total estimado a liquidar</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
+                </div>
+            </div>
+            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="FinalizarAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
+                    Finalizar reparación y notificar
+                </MudButton>
+            </div>
+        </MudPaper>
+    }
+    else if (_detalle.Estado == EstadoOrdenTrabajo.Finalizado)
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            Reparación finalizada el @_detalle.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm").
+            Notificación simulada al cliente por WhatsApp (@_detalle.ClienteTelefono): "Tu bicicleta está lista para retirar."
+        </MudAlert>
+
+        @if (_detalle.Tareas.Any(tarea => tarea.Estado != EstadoTarea.Hecha))
+        {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                Quedaron tareas sin terminar registradas en esta OT.
+            </MudAlert>
+        }
+
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" class="mb-3">Resumen de la reparación</MudText>
+            <MudText Typo="Typo.body2"><strong>Repuestos asignados:</strong> @_detalle.Repuestos.Count</MudText>
+            <MudText Typo="Typo.body2"><strong>Tareas:</strong> @_detalle.Tareas.Count (@_detalle.Tareas.Count(t => t.Estado == EstadoTarea.Hecha) hechas)</MudText>
+            <MudText Typo="Typo.body2"><strong>Total estimado a liquidar:</strong> @Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
+            <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+                <AuthorizeView Roles="Dueno">
+                    <Authorized>
+                        <MudButton Href="@($"/taller/{Id}/entrega")" Variant="Variant.Filled" Color="Color.Primary">
+                            Ir a liquidación
+                        </MudButton>
+                    </Authorized>
+                    <NotAuthorized>
+                        <MudText Typo="Typo.body2" Class="lv-muted">Lista para entrega y cobro en mostrador.</MudText>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </MudPaper>
+    }
+    else if (_detalle.Estado == EstadoOrdenTrabajo.Entregado)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            OT entregada y liquidada el @_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm"). Garantía de mano de obra: 30 días.
+        </MudAlert>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
+            <MudText Typo="Typo.body2"><strong>Mano de obra:</strong> @Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+            <MudText Typo="Typo.h6" Class="mt-2">Total liquidado: @Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
+        </MudPaper>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private OrdenTrabajoDetalleDto? _detalle;
+    private List<ProductoDto> _productosDisponibles = [];
+    private int _usuarioId;
+    private int _nuevoRepuestoProductoId;
+    private int _nuevoRepuestoCantidad = 1;
+    private string _nuevaTarea = string.Empty;
+    private string? _error;
+    private string? _mensajeExito;
+    private bool _noEncontrado;
+    private bool _procesando;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        var estadoSesion = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _usuarioId = estadoSesion.User.ObtenerUsuarioId();
+
+        _detalle = await TallerService.ObtenerAsync(Id);
+        if (_detalle is null)
+        {
+            _noEncontrado = true;
+            return;
+        }
+
+        _productosDisponibles = (await ProductoService.BuscarAsync(null, null))
+            .Where(producto => producto.Activo && producto.Disponibilidad != DisponibilidadProducto.Venta)
+            .ToList();
+    }
+
+    private async Task AsignarRepuestoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await TallerService.AsignarRepuestoAsync(
+                Id,
+                _usuarioId,
+                new AsignarRepuestoRequest
+                {
+                    ProductoId = _nuevoRepuestoProductoId,
+                    Cantidad = _nuevoRepuestoCantidad
+                });
+
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Repuesto asignado y stock descontado.";
+            _nuevoRepuestoProductoId = 0;
+            _nuevoRepuestoCantidad = 1;
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task QuitarRepuestoAsync(int repuestoId)
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await TallerService.QuitarRepuestoAsync(Id, repuestoId, _usuarioId);
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Repuesto quitado y stock revertido.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task AgregarTareaAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await TallerService.AgregarTareaAsync(
+                Id,
+                new AgregarTareaRequest { Tarea = _nuevaTarea });
+
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Tarea agregada.";
+            _nuevaTarea = string.Empty;
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task IniciarTareaAsync(int tareaId)
+    {
+        await CambiarTareaAsync(tareaId, iniciar: true);
+    }
+
+    private async Task MarcarTareaHechaAsync(int tareaId)
+    {
+        await CambiarTareaAsync(tareaId, iniciar: false);
+    }
+
+    private async Task CambiarTareaAsync(int tareaId, bool iniciar)
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = iniciar
+                ? await TallerService.IniciarTareaAsync(Id, tareaId)
+                : await TallerService.MarcarTareaHechaAsync(Id, tareaId);
+
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = iniciar ? "Tarea iniciada." : "Tarea marcada como hecha.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task FinalizarAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await TallerService.FinalizarAsync(Id);
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            await CargarAsync();
+            _mensajeExito = $"Reparación finalizada. Avisar al cliente por WhatsApp ({_detalle?.ClienteTelefono}): \"Tu bicicleta está lista para retirar.\"";
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+}

@@ -57,4 +57,83 @@ public static class Formato
             _ => tipo.ToString()
         };
     }
+
+    public static string EstadoOt(EstadoOrdenTrabajo estado)
+    {
+        return estado switch
+        {
+            EstadoOrdenTrabajo.EnDiagnostico => "En diagnóstico",
+            EstadoOrdenTrabajo.PorAprobar => "Por aprobar",
+            EstadoOrdenTrabajo.EnReparacion => "En reparación",
+            EstadoOrdenTrabajo.Finalizado => "Finalizado",
+            EstadoOrdenTrabajo.Entregado => "Entregado y liquidado",
+            _ => estado.ToString()
+        };
+    }
+
+    public static string ClaseBadgeEstadoOt(EstadoOrdenTrabajo estado)
+    {
+        return estado switch
+        {
+            EstadoOrdenTrabajo.EnDiagnostico => "lv-badge-info",
+            EstadoOrdenTrabajo.PorAprobar => "lv-badge-warning",
+            EstadoOrdenTrabajo.EnReparacion => "lv-badge-warning",
+            EstadoOrdenTrabajo.Finalizado => "lv-badge-success",
+            _ => "lv-badge-neutral"
+        };
+    }
+
+    public static string TipoItem(TipoItemPresupuesto tipo)
+    {
+        return tipo switch
+        {
+            TipoItemPresupuesto.Repuesto => "Repuesto",
+            TipoItemPresupuesto.ManoObra => "Mano de obra",
+            TipoItemPresupuesto.Adicional => "Adicional",
+            _ => tipo.ToString()
+        };
+    }
+
+    public static string EstadoPresupuestoTexto(EstadoPresupuesto estado)
+    {
+        return estado switch
+        {
+            EstadoPresupuesto.Pendiente => "Pendiente",
+            EstadoPresupuesto.Aprobado => "Aprobado",
+            EstadoPresupuesto.Rechazado => "Rechazado",
+            _ => estado.ToString()
+        };
+    }
+
+    public static string EstadoTareaTexto(EstadoTarea estado)
+    {
+        return estado switch
+        {
+            EstadoTarea.Pendiente => "Pendiente",
+            EstadoTarea.EnCurso => "En curso",
+            EstadoTarea.Hecha => "Hecha",
+            _ => estado.ToString()
+        };
+    }
+
+    public static string ClaseBadgeEstadoTarea(EstadoTarea estado)
+    {
+        return estado switch
+        {
+            EstadoTarea.Pendiente => "lv-badge-neutral",
+            EstadoTarea.EnCurso => "lv-badge-warning",
+            _ => "lv-badge-success"
+        };
+    }
+
+    public static string MedioPagoTexto(MedioPago medioPago)
+    {
+        return medioPago switch
+        {
+            MedioPago.Efectivo => "Efectivo",
+            MedioPago.Tarjeta => "Tarjeta",
+            MedioPago.Transferencia => "Transferencia",
+            _ => medioPago.ToString()
+        };
+    }
 }

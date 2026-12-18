@@ -1,0 +1,210 @@
+@page "/taller/nueva-ot"
+@attribute [Authorize(Roles = "Mecanico,Dueno")]
+@inject IOrdenTrabajoService TallerService
+@inject IClienteService ClienteService
+@inject IRodadoService RodadoService
+@inject NavigationManager Navigation
+
+<PageTitle>Nuevo ingreso al taller - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Ingreso de rodado al taller</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Taller / Nueva orden de trabajo</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/taller" Variant="Variant.Text">Volver al panel</MudButton>
+</div>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        @_error
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0">
+    <MudText Typo="Typo.h6" Class="mb-3">Paso 1 — Cliente y bicicleta</MudText>
+
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 240px;">
+            <MudTextField T="string"
+                          @bind-Value="_filtroCliente"
+                          Label="Buscar cliente por nombre o DNI"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <MudButton OnClick="BuscarClientesAsync"
+                   Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Search">
+            Buscar cliente
+        </MudButton>
+    </div>
+
+    <div class="lv-form-grid">
+        <MudSelect T="int"
+                   Label="Cliente *"
+                   @bind-Value="_request.ClienteId"
+                   @bind-Value:after="OnClienteSeleccionado"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            @foreach (var cliente in _clientes)
+            {
+                <MudSelectItem Value="@cliente.Id">@($"{cliente.Nombre} — {cliente.Dni}")</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="int"
+                   Label="Bicicleta del cliente *"
+                   @bind-Value="_request.RodadoId"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense"
+                   Disabled="@(_request.ClienteId == 0 || _rodados.Count == 0)">
+            @foreach (var rodado in _rodados)
+            {
+                <MudSelectItem Value="@rodado.Id">@DescripcionRodado(rodado)</MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+
+    @if (_request.ClienteId > 0 && _rodados.Count == 0)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+            Este cliente todavía no tiene bicicletas asociadas.
+            <a href="@($"/clientes/{_request.ClienteId}/bicicletas")">Agregar bicicleta</a>
+        </MudAlert>
+    }
+
+    <MudText Typo="Typo.h6" Class="mt-4 mb-3">Paso 2 — Motivo de ingreso</MudText>
+
+    <div class="lv-form-grid">
+        <MudSelect T="int"
+                   Label="Mecánico asignado *"
+                   @bind-Value="_request.MecanicoId"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            @foreach (var mecanico in _mecanicos)
+            {
+                <MudSelectItem Value="@mecanico.Id">@mecanico.Nombre</MudSelectItem>
+            }
+        </MudSelect>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Fecha estimada de entrega</MudText>
+            <MudText Typo="Typo.body2">Se calcula automáticamente: ingreso + 48-72 h hábiles.</MudText>
+        </div>
+        <div class="lv-form-full">
+            <MudTextField T="string"
+                          Label="Falla declarada por el cliente *"
+                          @bind-Value="_request.FallaDeclarada"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Lines="3" />
+        </div>
+        <div class="lv-form-full">
+            <MudTextField T="string"
+                          Label="Trabajos solicitados"
+                          @bind-Value="_request.TrabajosSolicitados"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Lines="2" />
+        </div>
+    </div>
+
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+        Al confirmar se genera automáticamente una OT con código único y estado inicial "En diagnóstico".
+    </MudAlert>
+
+    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+        <MudButton OnClick="LimpiarFormulario" Variant="Variant.Text">Limpiar formulario</MudButton>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/taller" Variant="Variant.Text">Cancelar</MudButton>
+        <MudButton OnClick="GuardarAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@_guardando">
+            Confirmar ingreso y generar OT
+        </MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    private CrearOrdenTrabajoRequest _request = new();
+    private List<ClienteDto> _clientes = [];
+    private List<RodadoDto> _rodados = [];
+    private List<MecanicoDto> _mecanicos = [];
+    private string _filtroCliente = string.Empty;
+    private string? _error;
+    private bool _guardando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mecanicos = await TallerService.ObtenerMecanicosAsync();
+        if (_mecanicos.Count > 0)
+        {
+            _request.MecanicoId = _mecanicos[0].Id;
+        }
+
+        await BuscarClientesAsync();
+    }
+
+    private async Task BuscarClientesAsync()
+    {
+        _clientes = await ClienteService.BuscarAsync(
+            string.IsNullOrWhiteSpace(_filtroCliente) ? null : _filtroCliente);
+    }
+
+    private async Task OnClienteSeleccionado()
+    {
+        _error = null;
+        _rodados = [];
+        _request.RodadoId = 0;
+
+        if (_request.ClienteId <= 0)
+        {
+            return;
+        }
+
+        _rodados = await RodadoService.ObtenerPorClienteAsync(_request.ClienteId);
+        if (_rodados.Count > 0)
+        {
+            _request.RodadoId = _rodados[0].Id;
+        }
+    }
+
+    private void LimpiarFormulario()
+    {
+        var mecanicoId = _request.MecanicoId;
+        _request = new CrearOrdenTrabajoRequest { MecanicoId = mecanicoId };
+        _rodados = [];
+        _error = null;
+    }
+
+    private async Task GuardarAsync()
+    {
+        _error = null;
+        _guardando = true;
+        try
+        {
+            var resultado = await TallerService.CrearAsync(_request);
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            var mensaje = $"{resultado.Valor.Codigo} creada correctamente. Entrega estimada: {resultado.Valor.FechaEntregaEstimada:dd/MM/yyyy}.";
+            Navigation.NavigateTo("/taller?ok=" + Uri.EscapeDataString(mensaje));
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private static string DescripcionRodado(RodadoDto rodado)
+    {
+        var color = string.IsNullOrWhiteSpace(rodado.Color) ? string.Empty : $" {rodado.Color}";
+        var cuadro = string.IsNullOrWhiteSpace(rodado.NumeroCuadro) ? string.Empty : $" (Cuadro {rodado.NumeroCuadro})";
+        return $"{rodado.Marca} {rodado.Modelo}{color}{cuadro}";
+    }
+}

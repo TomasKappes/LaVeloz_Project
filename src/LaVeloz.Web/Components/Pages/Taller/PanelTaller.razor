@@ -1,0 +1,156 @@
+@page "/taller"
+@attribute [Authorize(Roles = "Mecanico,Dueno")]
+@inject IOrdenTrabajoService TallerService
+
+<PageTitle>Panel del taller - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Panel del taller</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Taller</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/taller/nueva-ot"
+               Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Add">
+        Nuevo ingreso
+    </MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Ok))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @Ok
+    </MudAlert>
+}
+
+@if (_panel is not null)
+{
+    <div class="lv-cards" style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">En diagnóstico</MudText>
+            <MudText Typo="Typo.h4">@_panel.EnDiagnostico</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Ingresos a evaluar</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Por aprobar</MudText>
+            <MudText Typo="Typo.h4">@_panel.PorAprobar</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Presupuestos enviados</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">En reparación</MudText>
+            <MudText Typo="Typo.h4">@_panel.EnReparacion</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Plazo 48-72 h hábiles</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Finalizadas</MudText>
+            <MudText Typo="Typo.h4">@_panel.Finalizado</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Listas para entregar</MudText>
+        </MudPaper>
+    </div>
+}
+
+<MudPaper Class="lv-card" Elevation="0">
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 260px;">
+            <MudTextField T="string"
+                          @bind-Value="_filtro"
+                          Label="Buscar OT por número, cliente o bicicleta"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="OrdenTrabajoResumenDto" Items="_panel?.OrdenesActivas ?? []" Hover="true" Elevation="0" Loading="_cargando">
+        <HeaderContent>
+            <MudTh>OT</MudTh>
+            <MudTh>Cliente</MudTh>
+            <MudTh>Bicicleta</MudTh>
+            <MudTh>Mecánico</MudTh>
+            <MudTh>Estado</MudTh>
+            <MudTh>Entrega estimada</MudTh>
+            <MudTh Style="text-align: right;">Acciones</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="orden">
+            <MudTd DataLabel="OT"><strong>@orden.Codigo</strong></MudTd>
+            <MudTd DataLabel="Cliente">@orden.ClienteNombre</MudTd>
+            <MudTd DataLabel="Bicicleta">@orden.RodadoDescripcion</MudTd>
+            <MudTd DataLabel="Mecánico">@orden.MecanicoNombre</MudTd>
+            <MudTd DataLabel="Estado">
+                <span class="lv-badge @Formato.ClaseBadgeEstadoOt(orden.Estado)">@Formato.EstadoOt(orden.Estado)</span>
+            </MudTd>
+            <MudTd DataLabel="Entrega estimada">@orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")</MudTd>
+            <MudTd DataLabel="Acciones" Style="text-align: right;">
+                @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar)
+                {
+                    <MudButton Href="@($"/taller/{orden.Id}/presupuesto")"
+                               Size="Size.Small"
+                               Variant="Variant.Text"
+                               Color="Color.Primary">
+                        Presupuesto
+                    </MudButton>
+                }
+                <MudButton Href="@($"/taller/{orden.Id}/seguimiento")"
+                           Size="Size.Small"
+                           Variant="Variant.Text"
+                           Color="Color.Primary">
+                    Seguimiento
+                </MudButton>
+                @if (orden.Estado == EstadoOrdenTrabajo.Finalizado)
+                {
+                    <AuthorizeView Roles="Dueno">
+                        <Authorized>
+                            <MudButton Href="@($"/taller/{orden.Id}/entrega")"
+                                       Size="Size.Small"
+                                       Variant="Variant.Text"
+                                       Color="Color.Secondary">
+                                Liquidar
+                            </MudButton>
+                        </Authorized>
+                    </AuthorizeView>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No se encontraron órdenes de trabajo activas.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    [SupplyParameterFromQuery(Name = "ok")]
+    public string? Ok { get; set; }
+
+    private TallerPanelDto? _panel;
+    private string _filtro = string.Empty;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _cargando = true;
+        try
+        {
+            _panel = await TallerService.ObtenerPanelAsync(_filtro);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private async Task LimpiarAsync()
+    {
+        _filtro = string.Empty;
+        await BuscarAsync();
+    }
+}

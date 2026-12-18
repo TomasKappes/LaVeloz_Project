@@ -1,0 +1,509 @@
+@page "/taller/{Id:int}/presupuesto"
+@attribute [Authorize(Roles = "Mecanico,Dueno")]
+@inject IOrdenTrabajoService TallerService
+@inject IPresupuestoService PresupuestoService
+@inject IProductoService ProductoService
+
+<PageTitle>Presupuesto de reparación - La Veloz</PageTitle>
+
+@if (_noEncontrado)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        La orden de trabajo no existe.
+    </MudAlert>
+    <MudButton Href="/taller" Variant="Variant.Filled" Color="Color.Primary">Volver al panel</MudButton>
+}
+else if (_detalle is not null)
+{
+    <div class="lv-toolbar">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Presupuesto de reparación</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">Taller / @_detalle.Codigo / Presupuesto</MudText>
+        </div>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/taller" Variant="Variant.Text">Volver al panel</MudButton>
+        <MudButton Href="@($"/taller/{Id}/seguimiento")" Variant="Variant.Text">Ir a seguimiento</MudButton>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Ok))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@Ok</MudAlert>
+    }
+    @if (!string.IsNullOrWhiteSpace(_mensajeExito))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_mensajeExito</MudAlert>
+    }
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+    }
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <div class="lv-toolbar" style="margin-bottom: 8px;">
+            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">@_detalle.Codigo</MudText>
+            <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
+        </div>
+        <MudText Typo="Typo.body2"><strong>Cliente:</strong> @_detalle.ClienteNombre</MudText>
+        <MudText Typo="Typo.body2"><strong>Bicicleta:</strong> @_detalle.RodadoDescripcion</MudText>
+        <MudText Typo="Typo.body2"><strong>Mecánico:</strong> @_detalle.MecanicoNombre</MudText>
+        <MudText Typo="Typo.body2"><strong>Falla declarada:</strong> @_detalle.FallaDeclarada</MudText>
+        @if (!string.IsNullOrWhiteSpace(_detalle.TrabajosSolicitados))
+        {
+            <MudText Typo="Typo.body2"><strong>Trabajos solicitados:</strong> @_detalle.TrabajosSolicitados</MudText>
+        }
+        <MudText Typo="Typo.body2"><strong>Diagnóstico:</strong> @(string.IsNullOrWhiteSpace(_detalle.Diagnostico) ? "Sin registrar" : _detalle.Diagnostico)</MudText>
+    </MudPaper>
+
+    @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" Class="mb-3">Diagnóstico del mecánico</MudText>
+            <MudTextField T="string"
+                          Label="Diagnóstico"
+                          @bind-Value="_diagnostico"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Lines="2" />
+            <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="GuardarDiagnosticoAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_procesando">
+                    Guardar diagnóstico
+                </MudButton>
+            </div>
+        </MudPaper>
+    }
+
+    @if (PuedeEditar)
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" Class="mb-3">Items del presupuesto</MudText>
+
+            <MudTable T="PresupuestoItemRequest" Items="_items" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Tipo</MudTh>
+                    <MudTh>Descripción</MudTh>
+                    <MudTh>Cant.</MudTh>
+                    <MudTh>Precio unitario</MudTh>
+                    <MudTh>Subtotal</MudTh>
+                    <MudTh Style="text-align: right;">Acción</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="item">
+                    <MudTd DataLabel="Tipo">@Formato.TipoItem(item.Tipo)</MudTd>
+                    <MudTd DataLabel="Descripción">@item.Descripcion</MudTd>
+                    <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
+                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
+                    <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Cantidad * item.PrecioUnitario)</MudTd>
+                    <MudTd DataLabel="Acción" Style="text-align: right;">
+                        <MudButton OnClick="() => _items.Remove(item)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error">
+                            Quitar
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4 lv-muted">Todavía no cargaste items en el presupuesto.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+
+            <MudText Typo="Typo.h6" Class="mt-4 mb-3">Agregar item</MudText>
+            <div class="lv-form-grid">
+                <MudSelect T="TipoItemPresupuesto"
+                           Label="Tipo de item"
+                           @bind-Value="_nuevoItem.Tipo"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    <MudSelectItem Value="@TipoItemPresupuesto.Repuesto">Repuesto</MudSelectItem>
+                    <MudSelectItem Value="@TipoItemPresupuesto.ManoObra">Mano de obra</MudSelectItem>
+                    <MudSelectItem Value="@TipoItemPresupuesto.Adicional">Adicional</MudSelectItem>
+                </MudSelect>
+                @if (_nuevoItem.Tipo == TipoItemPresupuesto.Repuesto)
+                {
+                    <MudSelect T="int"
+                               Label="Repuesto del catálogo (opcional)"
+                               @bind-Value="_productoSeleccionadoId"
+                               @bind-Value:after="OnProductoSeleccionado"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense">
+                        <MudSelectItem Value="0">Sin producto del catálogo</MudSelectItem>
+                        @foreach (var producto in _productos)
+                        {
+                            <MudSelectItem Value="@producto.Id">@($"{producto.Codigo} — {producto.Descripcion}")</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                <div class="lv-form-full">
+                    <MudTextField T="string"
+                                  Label="Descripción *"
+                                  @bind-Value="_nuevoItem.Descripcion"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                </div>
+                <MudNumericField T="int"
+                                 Label="Cantidad"
+                                 @bind-Value="_nuevoItem.Cantidad"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+                <MudNumericField T="decimal"
+                                 Label="Precio unitario"
+                                 @bind-Value="_nuevoItem.PrecioUnitario"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+            </div>
+            <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="AgregarItem" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+                    Agregar item
+                </MudButton>
+            </div>
+        </MudPaper>
+
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <div class="lv-cards" style="margin-bottom: 16px;">
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Repuestos</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(TotalRepuestos)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Mano de obra</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(TotalManoObra)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Total presupuestado</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(Total)</MudText>
+                </div>
+            </div>
+
+            <MudTextField T="string"
+                          Label="@(_detalle.Presupuesto is not null ? "Justificación del cambio (obligatoria)" : "Justificación (opcional)")"
+                          @bind-Value="_justificacion"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Lines="2" />
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                Sin justificación el sistema no permite guardar una modificación de un presupuesto ya guardado.
+            </MudAlert>
+
+            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <MudButton OnClick="GuardarPresupuestoAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
+                    Guardar presupuesto
+                </MudButton>
+                @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
+                {
+                    <MudButton OnClick="EnviarPresupuestoAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_procesando">
+                        Enviar presupuesto al cliente
+                    </MudButton>
+                }
+            </div>
+        </MudPaper>
+
+        @if (_detalle.Estado == EstadoOrdenTrabajo.PorAprobar)
+        {
+            <MudPaper Class="lv-card" Elevation="0">
+                <MudText Typo="Typo.h6" Class="mb-2">Aprobación del cliente</MudText>
+                <MudText Typo="Typo.body2" Class="lv-muted mb-3">
+                    El presupuesto está pendiente de aprobación. Al aprobarlo, la OT pasa a "En reparación".
+                </MudText>
+                <div class="lv-toolbar" style="margin-bottom: 0;">
+                    <MudButton OnClick="AprobarPresupuestoAsync" Variant="Variant.Filled" Color="Color.Success" Disabled="@_procesando">
+                        Aprobar presupuesto
+                    </MudButton>
+                    <MudButton OnClick="RechazarPresupuestoAsync" Variant="Variant.Outlined" Color="Color.Error" Disabled="@_procesando">
+                        Rechazar presupuesto
+                    </MudButton>
+                </div>
+            </MudPaper>
+        }
+    }
+    else if (_detalle.Presupuesto is not null)
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <div class="lv-toolbar" style="margin-bottom: 8px;">
+                <MudText Typo="Typo.h6" Style="margin-bottom: 0;">Presupuesto</MudText>
+                <span class="lv-badge @ClaseBadgePresupuesto(_detalle.Presupuesto.Estado)">@Formato.EstadoPresupuestoTexto(_detalle.Presupuesto.Estado)</span>
+            </div>
+            <MudTable T="PresupuestoItemDto" Items="_detalle.Presupuesto.Items" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Tipo</MudTh>
+                    <MudTh>Descripción</MudTh>
+                    <MudTh>Cant.</MudTh>
+                    <MudTh>Precio unitario</MudTh>
+                    <MudTh>Subtotal</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="item">
+                    <MudTd DataLabel="Tipo">@Formato.TipoItem(item.Tipo)</MudTd>
+                    <MudTd DataLabel="Descripción">@item.Descripcion</MudTd>
+                    <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
+                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
+                    <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Subtotal)</MudTd>
+                </RowTemplate>
+            </MudTable>
+            <MudText Typo="Typo.body2" Class="mt-3">
+                <strong>Repuestos:</strong> @Formato.Moneda(_detalle.Presupuesto.TotalRepuestos) ·
+                <strong>Mano de obra:</strong> @Formato.Moneda(_detalle.Presupuesto.TotalManoObra) ·
+                <strong>Total:</strong> @Formato.Moneda(_detalle.Presupuesto.Total)
+            </MudText>
+            @if (!string.IsNullOrWhiteSpace(_detalle.Presupuesto.Justificacion))
+            {
+                <MudText Typo="Typo.body2"><strong>Justificación:</strong> @_detalle.Presupuesto.Justificacion</MudText>
+            }
+        </MudPaper>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "ok")]
+    public string? Ok { get; set; }
+
+    private OrdenTrabajoDetalleDto? _detalle;
+    private List<PresupuestoItemRequest> _items = [];
+    private List<ProductoDto> _productos = [];
+    private string _diagnostico = string.Empty;
+    private string _justificacion = string.Empty;
+    private PresupuestoItemRequest _nuevoItem = new();
+    private int _productoSeleccionadoId;
+    private string? _error;
+    private string? _mensajeExito;
+    private bool _noEncontrado;
+    private bool _procesando;
+
+    private decimal TotalRepuestos =>
+        _items.Where(item => item.Tipo != TipoItemPresupuesto.ManoObra).Sum(item => item.Cantidad * item.PrecioUnitario);
+
+    private decimal TotalManoObra =>
+        _items.Where(item => item.Tipo == TipoItemPresupuesto.ManoObra).Sum(item => item.Cantidad * item.PrecioUnitario);
+
+    private decimal Total => TotalRepuestos + TotalManoObra;
+
+    private bool PuedeEditar =>
+        _detalle is not null &&
+        _detalle.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar &&
+        _detalle.Presupuesto?.Estado != EstadoPresupuesto.Aprobado;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _detalle = await TallerService.ObtenerAsync(Id);
+        if (_detalle is null)
+        {
+            _noEncontrado = true;
+            return;
+        }
+
+        _productos = (await ProductoService.BuscarAsync(null, null))
+            .Where(producto => producto.Activo && producto.Disponibilidad != DisponibilidadProducto.Venta)
+            .ToList();
+
+        _diagnostico = _detalle.Diagnostico ?? string.Empty;
+        _justificacion = _detalle.Presupuesto?.Justificacion ?? string.Empty;
+        _items = _detalle.Presupuesto?.Items
+            .Select(item => new PresupuestoItemRequest
+            {
+                Tipo = item.Tipo,
+                ProductoId = item.ProductoId,
+                Descripcion = item.Descripcion,
+                Cantidad = item.Cantidad,
+                PrecioUnitario = item.PrecioUnitario
+            })
+            .ToList() ?? [];
+    }
+
+    private void OnProductoSeleccionado()
+    {
+        if (_productoSeleccionadoId <= 0)
+        {
+            _nuevoItem.ProductoId = null;
+            return;
+        }
+
+        var producto = _productos.FirstOrDefault(candidato => candidato.Id == _productoSeleccionadoId);
+        if (producto is null)
+        {
+            return;
+        }
+
+        _nuevoItem.Tipo = TipoItemPresupuesto.Repuesto;
+        _nuevoItem.ProductoId = producto.Id;
+        _nuevoItem.Descripcion = producto.Descripcion;
+        _nuevoItem.PrecioUnitario = producto.PrecioVenta;
+    }
+
+    private void AgregarItem()
+    {
+        _error = null;
+
+        if (string.IsNullOrWhiteSpace(_nuevoItem.Descripcion))
+        {
+            _error = "La descripción del item es obligatoria.";
+            return;
+        }
+
+        if (_nuevoItem.Cantidad < 1)
+        {
+            _error = "La cantidad debe ser al menos 1.";
+            return;
+        }
+
+        if (_nuevoItem.PrecioUnitario < 0)
+        {
+            _error = "El precio unitario no puede ser negativo.";
+            return;
+        }
+
+        _items.Add(new PresupuestoItemRequest
+        {
+            Tipo = _nuevoItem.Tipo,
+            ProductoId = _nuevoItem.Tipo == TipoItemPresupuesto.Repuesto ? _nuevoItem.ProductoId : null,
+            Descripcion = _nuevoItem.Descripcion.Trim(),
+            Cantidad = _nuevoItem.Cantidad,
+            PrecioUnitario = _nuevoItem.PrecioUnitario
+        });
+
+        _nuevoItem = new PresupuestoItemRequest();
+        _productoSeleccionadoId = 0;
+    }
+
+    private async Task GuardarDiagnosticoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await TallerService.RegistrarDiagnosticoAsync(
+                Id,
+                new RegistrarDiagnosticoRequest { Diagnostico = _diagnostico });
+
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Diagnóstico guardado correctamente.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task GuardarPresupuestoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+
+        if (_items.Count == 0)
+        {
+            _error = "Agregá al menos un item al presupuesto.";
+            return;
+        }
+
+        _procesando = true;
+        try
+        {
+            var resultado = await PresupuestoService.GuardarAsync(Id, new GuardarPresupuestoRequest
+            {
+                Justificacion = _justificacion,
+                Items = _items
+            });
+
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Presupuesto guardado correctamente.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task EnviarPresupuestoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await PresupuestoService.EnviarAsync(Id);
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Presupuesto enviado. La OT quedó pendiente de aprobación.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task AprobarPresupuestoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await PresupuestoService.AprobarAsync(Id);
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Presupuesto aprobado. La OT pasó a En reparación.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task RechazarPresupuestoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await PresupuestoService.RechazarAsync(Id);
+            if (!resultado.Exito)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _mensajeExito = "Presupuesto rechazado. La OT volvió a En diagnóstico para ajustar el presupuesto.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private static string ClaseBadgePresupuesto(EstadoPresupuesto estado)
+    {
+        return estado switch
+        {
+            EstadoPresupuesto.Aprobado => "lv-badge-success",
+            EstadoPresupuesto.Rechazado => "lv-badge-danger",
+            _ => "lv-badge-warning"
+        };
+    }
+}
