@@ -201,6 +201,11 @@
 - Paneles Pag. 3-5 y detalle fino de dashboard de taller.
 - Proyecto de tests automatizados (xUnit/NUnit) aun no creado.
 
+### Ajuste posterior al cierre (2026-12-16)
+- `a7505e0` - `feat(taller): alta rapida de cliente y bicicleta en nueva OT`.
+- En `/taller/nueva-ot` se agregaron paneles inline para **registrar un cliente nuevo** (crea ficha con `ClienteService`, lo selecciona y abre el alta de bicicleta) y **agregar una bicicleta nueva a un cliente existente** (crea rodado con `RodadoService`, lo recarga y lo selecciona). Sin cambios de backend ni migraciones.
+- Verificacion: build sin errores ni advertencias; SSR de la pantalla muestra ambos botones y ya no usa el enlace que navegaba a `/clientes/{id}/bicicletas`; validacion manual en navegador pendiente.
+
 ---
 
 ## Plantilla para Proximos Sprints
