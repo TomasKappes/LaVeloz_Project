@@ -25,6 +25,41 @@
                     </MudButton>
                 </MudPaper>
             }
+            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Dueno"))
+            {
+                <MudPaper Class="lv-card" Elevation="0">
+                    <MudText Typo="Typo.h6">Taller</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-muted">
+                        Ingreso de rodados, presupuestos, repuestos, tareas y entregas.
+                    </MudText>
+                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
+                        <MudButton Href="/taller" Variant="Variant.Filled" Color="Color.Primary">
+                            Panel del taller
+                        </MudButton>
+                        <MudButton Href="/taller/nueva-ot" Variant="Variant.Outlined" Color="Color.Primary">
+                            Nuevo ingreso
+                        </MudButton>
+                        @if (context.User.IsInRole("Dueno"))
+                        {
+                            <MudButton Href="/taller/entregas" Variant="Variant.Outlined" Color="Color.Secondary">
+                                Entregas
+                            </MudButton>
+                        }
+                    </div>
+                </MudPaper>
+            }
+            @if (context.User.IsInRole("Vendedor"))
+            {
+                <MudPaper Class="lv-card" Elevation="0">
+                    <MudText Typo="Typo.h6">Entregas de taller</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-muted">
+                        Órdenes finalizadas pendientes de entrega y cobro.
+                    </MudText>
+                    <MudButton Href="/taller/entregas" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
+                        Ir a entregas
+                    </MudButton>
+                </MudPaper>
+            }
             @if (context.User.IsInRole("Compras") || context.User.IsInRole("Dueno"))
             {
                 <MudPaper Class="lv-card" Elevation="0">
@@ -38,6 +73,9 @@
                         </MudButton>
                         <MudButton Href="/stock/reposicion" Variant="Variant.Outlined" Color="Color.Primary">
                             Reposición y alertas
+                        </MudButton>
+                        <MudButton Href="/stock/movimientos" Variant="Variant.Outlined" Color="Color.Secondary">
+                            Movimientos
                         </MudButton>
                         @if (context.User.IsInRole("Dueno"))
                         {

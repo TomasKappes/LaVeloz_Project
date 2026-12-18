@@ -1,0 +1,200 @@
+@page "/taller/{Id:int}/entrega"
+@attribute [Authorize(Roles = "Vendedor,Dueno")]
+@inject IOrdenTrabajoService TallerService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Entrega y liquidación - La Veloz</PageTitle>
+
+@if (_noEncontrado)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+        La orden de trabajo no existe.
+    </MudAlert>
+    <MudButton Href="/taller/entregas" Variant="Variant.Filled" Color="Color.Primary">Volver a entregas</MudButton>
+}
+else if (_detalle is not null)
+{
+    <div class="lv-toolbar">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Entrega y liquidación de taller</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">Taller / Entregas de taller / @_detalle.Codigo</MudText>
+        </div>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/taller/entregas" Variant="Variant.Text">Volver a entregas</MudButton>
+    </div>
+
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+    }
+
+    @if (_liquidacion is not null)
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            @_liquidacion.Codigo entregada y liquidada. Ingreso registrado en caja por @Formato.Moneda(_liquidacion.Total) (@Formato.MedioPagoTexto(_liquidacion.MedioPago)).
+        </MudAlert>
+    }
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <div class="lv-toolbar" style="margin-bottom: 8px;">
+            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">@_detalle.Codigo</MudText>
+            <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
+        </div>
+        <MudText Typo="Typo.body2"><strong>Cliente:</strong> @_detalle.ClienteNombre · <strong>Teléfono:</strong> @_detalle.ClienteTelefono</MudText>
+        <MudText Typo="Typo.body2"><strong>Bicicleta:</strong> @_detalle.RodadoDescripcion</MudText>
+        <MudText Typo="Typo.body2"><strong>Mecánico:</strong> @_detalle.MecanicoNombre</MudText>
+        <MudText Typo="Typo.body2"><strong>Finalizada:</strong> @(_detalle.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudText>
+    </MudPaper>
+
+    @if (_detalle.Estado == EstadoOrdenTrabajo.Entregado)
+    {
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.h6" Class="mb-2">OT ya entregada y liquidada</MudText>
+            <MudText Typo="Typo.body2"><strong>Fecha de entrega:</strong> @(_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudText>
+            <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
+            <MudText Typo="Typo.body2"><strong>Mano de obra:</strong> @Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+            <MudText Typo="Typo.h6" Class="mt-2">Total: @Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                Garantía de mano de obra: 30 días desde la entrega.
+            </MudAlert>
+        </MudPaper>
+    }
+    else if (_detalle.Estado != EstadoOrdenTrabajo.Finalizado)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            Solo se puede entregar y liquidar una OT en estado Finalizado. Esta OT está en estado @Formato.EstadoOt(_detalle.Estado).
+        </MudAlert>
+    }
+    else
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" Class="mb-3">Detalle de la liquidación</MudText>
+
+            <MudText Typo="Typo.subtitle2" Class="mb-2">Repuestos asignados</MudText>
+            <MudTable T="RepuestoAsignadoDto" Items="_detalle.Repuestos" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Repuesto</MudTh>
+                    <MudTh>Cant.</MudTh>
+                    <MudTh>Precio unitario</MudTh>
+                    <MudTh>Subtotal</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="repuesto">
+                    <MudTd DataLabel="Repuesto">@repuesto.ProductoCodigo — @repuesto.ProductoDescripcion</MudTd>
+                    <MudTd DataLabel="Cantidad">@repuesto.Cantidad</MudTd>
+                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(repuesto.PrecioUnitario)</MudTd>
+                    <MudTd DataLabel="Subtotal">@Formato.Moneda(repuesto.Subtotal)</MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4 lv-muted">La OT no tiene repuestos asignados.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+
+            <div class="lv-cards" style="margin-top: 16px; margin-bottom: 16px;">
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Repuestos</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Mano de obra aprobada</MudText>
+                    <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Total a cobrar</MudText>
+                    <MudText Typo="Typo.h5">@Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
+                </div>
+            </div>
+
+            @if (_detalle.TotalLiquidacion <= 0)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                    La OT no tiene importes a cobrar. Asigná repuestos o registrá mano de obra en el presupuesto.
+                </MudAlert>
+            }
+
+            <div class="lv-form-grid">
+                <MudSelect T="MedioPago"
+                           Label="Medio de pago *"
+                           @bind-Value="_request.MedioPago"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    <MudSelectItem Value="@MedioPago.Efectivo">Efectivo</MudSelectItem>
+                    <MudSelectItem Value="@MedioPago.Tarjeta">Tarjeta</MudSelectItem>
+                    <MudSelectItem Value="@MedioPago.Transferencia">Transferencia</MudSelectItem>
+                </MudSelect>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Caja</MudText>
+                    <MudText Typo="Typo.body2">El ingreso se registra en la caja abierta del día.</MudText>
+                </div>
+            </div>
+
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                Al confirmar se registra el ingreso en caja y la OT pasa a "Entregado y liquidado". Garantía de mano de obra: 30 días.
+            </MudAlert>
+
+            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="LiquidarAsync"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Disabled="@(_procesando || _detalle.TotalLiquidacion <= 0)">
+                    Confirmar entrega y cobro
+                </MudButton>
+            </div>
+        </MudPaper>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private OrdenTrabajoDetalleDto? _detalle;
+    private LiquidarOrdenRequest _request = new() { MedioPago = MedioPago.Efectivo };
+    private LiquidacionDto? _liquidacion;
+    private string? _error;
+    private bool _noEncontrado;
+    private bool _procesando;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _detalle = await TallerService.ObtenerAsync(Id);
+        if (_detalle is null)
+        {
+            _noEncontrado = true;
+        }
+    }
+
+    private async Task LiquidarAsync()
+    {
+        _error = null;
+        _procesando = true;
+        try
+        {
+            var estado = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var usuarioId = estado.User.ObtenerUsuarioId();
+            if (usuarioId <= 0)
+            {
+                _error = "No se pudo identificar al usuario de la sesión.";
+                return;
+            }
+
+            var resultado = await TallerService.LiquidarAsync(Id, usuarioId, _request);
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error;
+                return;
+            }
+
+            _liquidacion = resultado.Valor;
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+}

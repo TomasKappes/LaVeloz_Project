@@ -1,0 +1,99 @@
+@page "/taller/entregas"
+@attribute [Authorize(Roles = "Vendedor,Dueno")]
+@inject IOrdenTrabajoService TallerService
+
+<PageTitle>Entregas de taller - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Entregas de taller</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Taller / Entregas y liquidación</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Ok))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @Ok
+    </MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0">
+    <div class="lv-toolbar">
+        <div style="flex: 1; min-width: 260px;">
+            <MudTextField T="string"
+                          @bind-Value="_filtro"
+                          Label="Buscar OT por número, cliente o bicicleta"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
+            Buscar
+        </MudButton>
+        <MudButton OnClick="LimpiarAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
+    </div>
+
+    <MudTable T="OrdenTrabajoResumenDto" Items="_ordenes" Hover="true" Elevation="0" Loading="_cargando">
+        <HeaderContent>
+            <MudTh>OT</MudTh>
+            <MudTh>Cliente</MudTh>
+            <MudTh>Bicicleta</MudTh>
+            <MudTh>Mecánico</MudTh>
+            <MudTh>Finalizada</MudTh>
+            <MudTh Style="text-align: right;">Acción</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="orden">
+            <MudTd DataLabel="OT"><strong>@orden.Codigo</strong></MudTd>
+            <MudTd DataLabel="Cliente">@orden.ClienteNombre</MudTd>
+            <MudTd DataLabel="Bicicleta">@orden.RodadoDescripcion</MudTd>
+            <MudTd DataLabel="Mecánico">@orden.MecanicoNombre</MudTd>
+            <MudTd DataLabel="Finalizada">@(orden.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudTd>
+            <MudTd DataLabel="Acción" Style="text-align: right;">
+                <MudButton Href="@($"/taller/{orden.Id}/entrega")"
+                           Size="Size.Small"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary">
+                    Entregar y cobrar
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">No hay órdenes de trabajo finalizadas pendientes de entrega.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+@code {
+    [SupplyParameterFromQuery(Name = "ok")]
+    public string? Ok { get; set; }
+
+    private List<OrdenTrabajoResumenDto> _ordenes = [];
+    private string _filtro = string.Empty;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _cargando = true;
+        try
+        {
+            _ordenes = await TallerService.ObtenerEntregasPendientesAsync(_filtro);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private async Task LimpiarAsync()
+    {
+        _filtro = string.Empty;
+        await BuscarAsync();
+    }
+}

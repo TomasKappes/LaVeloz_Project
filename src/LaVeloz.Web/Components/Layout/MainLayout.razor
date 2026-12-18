@@ -42,6 +42,26 @@
             <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">
                 Inicio
             </MudNavLink>
+            <AuthorizeView Roles="Mecanico,Dueno">
+                <Authorized>
+                    <MudNavLink Href="/taller" Icon="@Icons.Material.Filled.Build">
+                        Panel del taller
+                    </MudNavLink>
+                    <MudNavLink Href="/taller/nueva-ot" Icon="@Icons.Material.Filled.Add">
+                        Ingreso de rodado
+                    </MudNavLink>
+                    <MudNavLink Href="/stock/movimientos" Icon="@Icons.Material.Filled.List">
+                        Movimientos de stock
+                    </MudNavLink>
+                </Authorized>
+            </AuthorizeView>
+            <AuthorizeView Roles="Vendedor,Dueno">
+                <Authorized>
+                    <MudNavLink Href="/taller/entregas" Icon="@Icons.Material.Filled.List">
+                        Entregas de taller
+                    </MudNavLink>
+                </Authorized>
+            </AuthorizeView>
             <AuthorizeView Roles="Mecanico,Vendedor,Dueno">
                 <Authorized>
                     <MudNavLink Href="/clientes" Icon="@Icons.Material.Filled.People">
