@@ -83,12 +83,24 @@
                     <MudNavLink Href="/stock/reposicion" Icon="@Icons.Material.Filled.WarningAmber">
                         Stock mínimo y alertas
                     </MudNavLink>
+                    <MudNavLink Href="/informes/rotacion" Icon="@Icons.Material.Filled.BarChart">
+                        Rotación de productos
+                    </MudNavLink>
                 </Authorized>
             </AuthorizeView>
             <AuthorizeView Roles="Dueno">
                 <Authorized>
                     <MudNavLink Href="/stock/auditoria" Icon="@Icons.Material.Filled.History">
                         Auditoría de inventario
+                    </MudNavLink>
+                    <MudNavLink Href="/informes/por-sector" Icon="@Icons.Material.Filled.BarChart">
+                        Reporte por sector
+                    </MudNavLink>
+                    <MudNavLink Href="/informes/ingresos" Icon="@Icons.Material.Filled.BarChart">
+                        Reporte de ingresos
+                    </MudNavLink>
+                    <MudNavLink Href="/informes/egresos" Icon="@Icons.Material.Filled.BarChart">
+                        Reporte de egresos
                     </MudNavLink>
                 </Authorized>
             </AuthorizeView>

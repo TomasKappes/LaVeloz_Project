@@ -1,6 +1,7 @@
 using System.Globalization;
 using LaVeloz.Application.Caja;
 using LaVeloz.Application.Clientes;
+using LaVeloz.Application.Reportes;
 using LaVeloz.Application.Stock;
 using LaVeloz.Application.Taller;
 using LaVeloz.Application.Ventas;
@@ -42,6 +43,7 @@ builder.Services.AddScoped<IOrdenTrabajoService, OrdenTrabajoService>();
 builder.Services.AddScoped<IPresupuestoService, PresupuestoService>();
 builder.Services.AddScoped<ICajaService, CajaService>();
 builder.Services.AddScoped<IVentaService, VentaService>();
+builder.Services.AddScoped<IReporteService, ReporteService>();
 
 // Autenticacion por cookie + RBAC. La cookie se emite en /auth/* (formularios
 // SSR) y AuthorizeRouteView protege rutas y componentes en el resto de la app.

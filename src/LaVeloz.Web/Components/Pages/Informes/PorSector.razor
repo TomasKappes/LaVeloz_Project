@@ -1,0 +1,127 @@
+@page "/informes/por-sector"
+@attribute [Authorize(Roles = "Dueno")]
+@inject IReporteService ReporteService
+
+<PageTitle>Reporte por sector - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Reporte de facturación por sector</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Informes / Rendimiento por unidad de negocio</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <div class="lv-toolbar" style="margin-bottom: 0;">
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="sector-desde">Desde</label>
+            <input id="sector-desde" type="date" class="lv-input" @bind="_desde" />
+        </div>
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="sector-hasta">Hasta</label>
+            <input id="sector-hasta" type="date" class="lv-input" @bind="_hasta" />
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_cargando">
+            Generar informe
+        </MudButton>
+    </div>
+</MudPaper>
+
+@if (_reporte is not null)
+{
+    <div class="lv-cards" style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Total recaudado</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.Total)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Mano de obra (@_reporte.PorcentajeManoObra.ToString("0.#")%)</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.ManoObraTaller)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Repuestos en taller (@_reporte.PorcentajeRepuestos.ToString("0.#")%)</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.RepuestosTaller)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Ventas mostrador (@_reporte.PorcentajeMostrador.ToString("0.#")%)</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.VentasMostrador)</MudText>
+        </MudPaper>
+    </div>
+
+    <MudPaper Class="lv-card" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Resumen por rubro</MudText>
+        <MudTable T="FilaRubro" Items="FilasRubro" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Rubro</MudTh>
+                <MudTh>Monto</MudTh>
+                <MudTh>% del total</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="fila">
+                <MudTd DataLabel="Rubro">@fila.Rubro</MudTd>
+                <MudTd DataLabel="Monto">@Formato.Moneda(fila.Monto)</MudTd>
+                <MudTd DataLabel="Porcentaje">@fila.Porcentaje.ToString("0.#")%</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudPaper>
+}
+
+@code {
+    private sealed record FilaRubro(string Rubro, decimal Monto, decimal Porcentaje);
+
+    private ReporteSectorDto? _reporte;
+    private DateOnly? _desde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private string? _error;
+    private bool _cargando;
+
+    private List<FilaRubro> FilasRubro =>
+        _reporte is null
+            ? []
+            :
+            [
+                new FilaRubro("Mano de obra taller", _reporte.ManoObraTaller, _reporte.PorcentajeManoObra),
+                new FilaRubro("Repuestos en taller", _reporte.RepuestosTaller, _reporte.PorcentajeRepuestos),
+                new FilaRubro("Ventas en mostrador", _reporte.VentasMostrador, _reporte.PorcentajeMostrador),
+                new FilaRubro("Total", _reporte.Total, _reporte.Total > 0 ? 100m : 0m)
+            ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _error = null;
+        if (_desde is null || _hasta is null)
+        {
+            _error = "Seleccioná las fechas Desde y Hasta.";
+            return;
+        }
+
+        var desde = _desde.Value;
+        var hasta = _hasta.Value;
+        if (desde > hasta)
+        {
+            _error = "La fecha Desde no puede ser posterior a la fecha Hasta.";
+            return;
+        }
+
+        _cargando = true;
+        try
+        {
+            _reporte = await ReporteService.ObtenerPorSectorAsync(desde, hasta);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+}

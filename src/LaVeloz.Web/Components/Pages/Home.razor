@@ -94,12 +94,35 @@
                         <MudButton Href="/stock/movimientos" Variant="Variant.Outlined" Color="Color.Secondary">
                             Movimientos
                         </MudButton>
+                        <MudButton Href="/informes/rotacion" Variant="Variant.Outlined" Color="Color.Secondary">
+                            Rotación
+                        </MudButton>
                         @if (context.User.IsInRole("Dueno"))
                         {
                             <MudButton Href="/stock/auditoria" Variant="Variant.Outlined" Color="Color.Secondary">
                                 Auditoría
                             </MudButton>
                         }
+                    </div>
+                </MudPaper>
+            }
+            @if (context.User.IsInRole("Dueno"))
+            {
+                <MudPaper Class="lv-card" Elevation="0">
+                    <MudText Typo="Typo.h6">Informes directivos</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-muted">
+                        Rendimiento por sector, ingresos y egresos consolidados.
+                    </MudText>
+                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
+                        <MudButton Href="/informes/por-sector" Variant="Variant.Filled" Color="Color.Primary">
+                            Por sector
+                        </MudButton>
+                        <MudButton Href="/informes/ingresos" Variant="Variant.Outlined" Color="Color.Primary">
+                            Ingresos
+                        </MudButton>
+                        <MudButton Href="/informes/egresos" Variant="Variant.Outlined" Color="Color.Primary">
+                            Egresos
+                        </MudButton>
                     </div>
                 </MudPaper>
             }

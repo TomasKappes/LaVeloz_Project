@@ -1,0 +1,147 @@
+@page "/informes/rotacion"
+@attribute [Authorize(Roles = "Compras,Dueno")]
+@inject IReporteService ReporteService
+@inject IProductoService ProductoService
+
+<PageTitle>Rotación de productos - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Ranking de rotación de productos</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Informes / Rotación de inventario</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/stock/catalogo" Variant="Variant.Text">Ir al catálogo</MudButton>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <div class="lv-toolbar" style="margin-bottom: 0;">
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="rotacion-desde">Desde</label>
+            <input id="rotacion-desde" type="date" class="lv-input" @bind="_desde" />
+        </div>
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="rotacion-hasta">Hasta</label>
+            <input id="rotacion-hasta" type="date" class="lv-input" @bind="_hasta" />
+        </div>
+        <div style="min-width: 220px;">
+            <MudSelect T="string" Label="Categoría" @bind-Value="_categoria" Variant="Variant.Outlined" Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todas</MudSelectItem>
+                @foreach (var item in _categorias)
+                {
+                    <MudSelectItem Value="@item">@item</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_cargando">
+            Consultar rotación
+        </MudButton>
+    </div>
+</MudPaper>
+
+@if (_reporte is not null)
+{
+    <div class="lv-cards" style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Productos con movimiento</MudText>
+            <MudText Typo="Typo.h5">@_reporte.Ranking.Count</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Productos sin movimiento</MudText>
+            <MudText Typo="Typo.h5">@_reporte.SinMovimiento.Count</MudText>
+        </MudPaper>
+    </div>
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudText Typo="Typo.h6" Class="mb-3">Ranking de mayor salida</MudText>
+        <MudTable T="RotacionProductoDto" Items="_reporte.Ranking" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Producto</MudTh>
+                <MudTh>Categoría</MudTh>
+                <MudTh>Unidades</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="fila">
+                <MudTd DataLabel="Producto">@fila.Codigo — @fila.Descripcion</MudTd>
+                <MudTd DataLabel="Categoría">@fila.Categoria</MudTd>
+                <MudTd DataLabel="Unidades">@fila.Unidades</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Class="pa-4 lv-muted">No hubo movimientos de productos en el período seleccionado.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+
+    <MudPaper Class="lv-card" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Sin movimiento en el período</MudText>
+        <MudTable T="ProductoSinMovimientoDto" Items="_reporte.SinMovimiento" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Producto</MudTh>
+                <MudTh>Categoría</MudTh>
+                <MudTh>Stock</MudTh>
+                <MudTh>Capital inmovilizado</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="fila">
+                <MudTd DataLabel="Producto">@fila.Codigo — @fila.Descripcion</MudTd>
+                <MudTd DataLabel="Categoría">@fila.Categoria</MudTd>
+                <MudTd DataLabel="Stock">@fila.StockActual</MudTd>
+                <MudTd DataLabel="Capital inmovilizado">@Formato.Moneda(fila.CapitalInmovilizado)</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Class="pa-4 lv-muted">Todos los productos tuvieron movimiento en el período.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+}
+
+@code {
+    private ReporteRotacionDto? _reporte;
+    private List<string> _categorias = [];
+    private DateOnly? _desde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private string _categoria = string.Empty;
+    private string? _error;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categorias = await ProductoService.ObtenerCategoriasAsync();
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _error = null;
+        if (_desde is null || _hasta is null)
+        {
+            _error = "Seleccioná las fechas Desde y Hasta.";
+            return;
+        }
+
+        var desde = _desde.Value;
+        var hasta = _hasta.Value;
+        if (desde > hasta)
+        {
+            _error = "La fecha Desde no puede ser posterior a la fecha Hasta.";
+            return;
+        }
+
+        _cargando = true;
+        try
+        {
+            _reporte = await ReporteService.ObtenerRotacionAsync(
+                desde,
+                hasta,
+                string.IsNullOrWhiteSpace(_categoria) ? null : _categoria);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+}

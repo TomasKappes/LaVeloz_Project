@@ -1,0 +1,141 @@
+@page "/informes/ingresos"
+@attribute [Authorize(Roles = "Dueno")]
+@inject IReporteService ReporteService
+
+<PageTitle>Reporte de ingresos - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Reporte consolidado de ingresos</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Informes / Ingresos</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <div class="lv-toolbar" style="margin-bottom: 0;">
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="ingresos-desde">Desde</label>
+            <input id="ingresos-desde" type="date" class="lv-input" @bind="_desde" />
+        </div>
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="ingresos-hasta">Hasta</label>
+            <input id="ingresos-hasta" type="date" class="lv-input" @bind="_hasta" />
+        </div>
+        <div style="min-width: 170px;">
+            <MudSelect T="string" Label="Medio de pago" @bind-Value="_filtroMedio" Variant="Variant.Outlined" Margin="Margin.Dense">
+                <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                <MudSelectItem Value="@nameof(MedioPago.Efectivo)">Efectivo</MudSelectItem>
+                <MudSelectItem Value="@nameof(MedioPago.Tarjeta)">Tarjeta</MudSelectItem>
+                <MudSelectItem Value="@nameof(MedioPago.Transferencia)">Transferencia</MudSelectItem>
+            </MudSelect>
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_cargando">
+            Generar reporte
+        </MudButton>
+    </div>
+</MudPaper>
+
+@if (_reporte is not null)
+{
+    <div class="lv-cards" style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Efectivo</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalEfectivo)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Transferencia</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalTransferencia)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Tarjeta</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalTarjeta)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Total general</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.Total)</MudText>
+        </MudPaper>
+    </div>
+
+    <MudPaper Class="lv-card" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Detalle de ingresos</MudText>
+        <MudTable T="IngresoReporteFilaDto" Items="_reporte.Filas" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Fecha</MudTh>
+                <MudTh>Origen</MudTh>
+                <MudTh>Comprobante</MudTh>
+                <MudTh>Concepto</MudTh>
+                <MudTh>Medio</MudTh>
+                <MudTh>Importe</MudTh>
+                <MudTh>Usuario</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="fila">
+                <MudTd DataLabel="Fecha">@fila.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+                <MudTd DataLabel="Origen">@Formato.OrigenMovimientoCajaTexto(fila.OrigenTipo)</MudTd>
+                <MudTd DataLabel="Comprobante">@(fila.OrigenReferencia ?? "—")</MudTd>
+                <MudTd DataLabel="Concepto">@fila.Concepto</MudTd>
+                <MudTd DataLabel="Medio">@Formato.MedioPagoTexto(fila.MedioPago)</MudTd>
+                <MudTd DataLabel="Importe">@Formato.Moneda(fila.Importe)</MudTd>
+                <MudTd DataLabel="Usuario">@fila.UsuarioNombre</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Class="pa-4 lv-muted">No hay ingresos registrados en el período seleccionado.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+}
+
+@code {
+    private ReporteIngresosDto? _reporte;
+    private DateOnly? _desde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private string _filtroMedio = string.Empty;
+    private string? _error;
+    private bool _cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _error = null;
+        if (_desde is null || _hasta is null)
+        {
+            _error = "Seleccioná las fechas Desde y Hasta.";
+            return;
+        }
+
+        var desde = _desde.Value;
+        var hasta = _hasta.Value;
+        if (desde > hasta)
+        {
+            _error = "La fecha Desde no puede ser posterior a la fecha Hasta.";
+            return;
+        }
+
+        MedioPago? medio = null;
+        if (!string.IsNullOrWhiteSpace(_filtroMedio) &&
+            Enum.TryParse<MedioPago>(_filtroMedio, out var medioParseado))
+        {
+            medio = medioParseado;
+        }
+
+        _cargando = true;
+        try
+        {
+            _reporte = await ReporteService.ObtenerIngresosAsync(desde, hasta, medio);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+}
