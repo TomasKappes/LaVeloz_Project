@@ -19,4 +19,8 @@ public sealed class CrearOrdenTrabajoRequest
 
     [StringLength(1000, ErrorMessage = "Los trabajos solicitados no pueden superar los 1000 caracteres.")]
     public string TrabajosSolicitados { get; set; } = string.Empty;
+
+    // Desmarcado (false) = el cliente no pide presupuesto previo:
+    // la OT se crea directamente en EnReparacion.
+    public bool RequierePresupuesto { get; set; }
 }

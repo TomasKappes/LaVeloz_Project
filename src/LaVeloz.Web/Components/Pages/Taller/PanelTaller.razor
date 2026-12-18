@@ -77,7 +77,13 @@
             <MudTh Style="text-align: right;">Acciones</MudTh>
         </HeaderContent>
         <RowTemplate Context="orden">
-            <MudTd DataLabel="OT"><strong>@orden.Codigo</strong></MudTd>
+            <MudTd DataLabel="OT">
+                <strong>@orden.Codigo</strong>
+                @if (!orden.RequierePresupuesto)
+                {
+                    <span class="lv-badge lv-badge-neutral">Sin presupuesto previo</span>
+                }
+            </MudTd>
             <MudTd DataLabel="Cliente">@orden.ClienteNombre</MudTd>
             <MudTd DataLabel="Bicicleta">@orden.RodadoDescripcion</MudTd>
             <MudTd DataLabel="Mecánico">@orden.MecanicoNombre</MudTd>
@@ -86,7 +92,8 @@
             </MudTd>
             <MudTd DataLabel="Entrega estimada">@orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")</MudTd>
             <MudTd DataLabel="Acciones" Style="text-align: right;">
-                @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar)
+                @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar ||
+                     (!orden.RequierePresupuesto && orden.Estado == EstadoOrdenTrabajo.EnReparacion))
                 {
                     <MudButton Href="@($"/taller/{orden.Id}/presupuesto")"
                                Size="Size.Small"

@@ -50,6 +50,13 @@ else if (_detalle is not null)
         </MudText>
     </MudPaper>
 
+    @if (!_detalle.RequierePresupuesto)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            Esta OT no requiere presupuesto previo. Podés cargar mano de obra y repuestos en el presupuesto de referencia opcional.
+        </MudAlert>
+    }
+
     @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
     {
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
@@ -184,7 +191,7 @@ else if (_detalle is not null)
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
                 </div>
                 <div>
-                    <MudText Typo="Typo.caption" Class="lv-muted">Mano de obra aprobada</MudText>
+                    <MudText Typo="Typo.caption" Class="lv-muted">@(_detalle.RequierePresupuesto ? "Mano de obra aprobada" : "Mano de obra registrada")</MudText>
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
                 </div>
                 <div>

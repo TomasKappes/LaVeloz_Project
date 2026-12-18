@@ -110,9 +110,17 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             MecanicoId = request.MecanicoId,
             FallaDeclarada = request.FallaDeclarada.Trim(),
             TrabajosSolicitados = LimpiarOpcional(request.TrabajosSolicitados),
+            RequierePresupuesto = request.RequierePresupuesto,
             FechaIngreso = ahora,
             FechaEntregaEstimada = CalcularEntregaEstimada(ahora)
         };
+
+        if (!request.RequierePresupuesto)
+        {
+            // El cliente no pidio presupuesto previo: la OT arranca
+            // directamente en reparacion (se saltea diagnostico/PorAprobar).
+            orden.IniciarReparacionSinPresupuesto();
+        }
 
         var creada = await _taller.CrearOrdenAsync(orden, cancellationToken);
         return Result<OrdenTrabajoCreadaDto>.Ok(
@@ -430,6 +438,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             orden.Cliente.Nombre,
             $"{orden.Rodado.Marca} {orden.Rodado.Modelo}",
             orden.Mecanico.Nombre,
+            orden.RequierePresupuesto,
             orden.Estado,
             orden.FechaIngreso,
             orden.FechaEntregaEstimada,
@@ -501,6 +510,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             orden.FallaDeclarada,
             orden.TrabajosSolicitados,
             orden.Diagnostico,
+            orden.RequierePresupuesto,
             orden.Estado,
             orden.FechaIngreso,
             orden.FechaEntregaEstimada,
@@ -518,13 +528,21 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
     {
         var repuestos = orden.Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
 
-        var presupuestoAprobado = orden.Presupuestos
-            .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
-            .OrderByDescending(presupuesto => presupuesto.Version)
-            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-            .FirstOrDefault();
+        // Con presupuesto previo solo cuenta la mano de obra aprobada.
+        // Sin presupuesto previo, el presupuesto es una referencia interna
+        // opcional y su mano de obra cuenta aunque quede Pendiente.
+        var presupuestoReferencia = orden.RequierePresupuesto
+            ? orden.Presupuestos
+                .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
+                .OrderByDescending(presupuesto => presupuesto.Version)
+                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                .FirstOrDefault()
+            : orden.Presupuestos
+                .OrderByDescending(presupuesto => presupuesto.Version)
+                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                .FirstOrDefault();
 
-        var manoObra = presupuestoAprobado?.Items
+        var manoObra = presupuestoReferencia?.Items
             .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
             .Sum(item => item.Cantidad * item.PrecioUnitario) ?? 0m;
 

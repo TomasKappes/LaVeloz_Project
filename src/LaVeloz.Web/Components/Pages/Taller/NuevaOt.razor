@@ -249,6 +249,17 @@
     <MudText Typo="Typo.h6" Class="mt-4 mb-3">Paso 2 — Motivo de ingreso</MudText>
 
     <div class="lv-form-grid">
+        <div class="lv-form-full">
+            <MudCheckBox T="bool"
+                         Label="El cliente solicita presupuesto previo"
+                         @bind-Value="_request.RequierePresupuesto"
+                         Color="Color.Primary"
+                         Dense="true" />
+            <MudText Typo="Typo.caption" Class="lv-muted">
+                Si lo marcás, la OT nace en "En diagnóstico" y requiere presupuesto aprobado.
+                Si no lo marcás, se crea directamente en "En reparación" y podés cargar un presupuesto interno opcional para la mano de obra.
+            </MudText>
+        </div>
         <MudSelect T="int"
                    Label="Mecánico asignado *"
                    @bind-Value="_request.MecanicoId"
@@ -282,7 +293,14 @@
     </div>
 
     <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="mt-3">
-        Al confirmar se genera automáticamente una OT con código único y estado inicial "En diagnóstico".
+        @if (_request.RequierePresupuesto)
+        {
+            <span>Al confirmar se genera una OT con código único en estado <strong>En diagnóstico</strong>. El cliente solicitó presupuesto previo.</span>
+        }
+        else
+        {
+            <span>Al confirmar se genera una OT con código único directamente en estado <strong>En reparación</strong> (sin presupuesto previo).</span>
+        }
     </MudAlert>
 
     <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">

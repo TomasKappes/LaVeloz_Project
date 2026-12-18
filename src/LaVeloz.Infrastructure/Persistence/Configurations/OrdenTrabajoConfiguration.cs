@@ -17,6 +17,7 @@ public sealed class OrdenTrabajoConfiguration : IEntityTypeConfiguration<OrdenTr
         builder.Property(orden => orden.FallaDeclarada).HasMaxLength(1000).IsRequired();
         builder.Property(orden => orden.TrabajosSolicitados).HasMaxLength(1000);
         builder.Property(orden => orden.Diagnostico).HasMaxLength(1000);
+        builder.Property(orden => orden.RequierePresupuesto).HasDefaultValue(true);
 
         builder.HasOne(orden => orden.Cliente)
             .WithMany(cliente => cliente.OrdenesTrabajo)

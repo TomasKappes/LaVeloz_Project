@@ -66,7 +66,11 @@ public sealed class PresupuestoService : IPresupuestoService
             return Result.Fallo("La orden de trabajo no existe.");
         }
 
-        if (orden.Estado is not (EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar))
+        var estadoPermitido = orden.RequierePresupuesto
+            ? orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar
+            : orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.EnReparacion;
+
+        if (!estadoPermitido)
         {
             return Result.Fallo("El presupuesto ya no se puede editar en el estado actual de la OT.");
         }
@@ -82,7 +86,7 @@ public sealed class PresupuestoService : IPresupuestoService
                 return Result.Fallo("El presupuesto ya fue aprobado y no se puede modificar.");
             }
 
-            if (string.IsNullOrWhiteSpace(request.Justificacion))
+            if (orden.RequierePresupuesto && string.IsNullOrWhiteSpace(request.Justificacion))
             {
                 return Result.Fallo("La justificacion es obligatoria para modificar un presupuesto.");
             }
@@ -129,6 +133,11 @@ public sealed class PresupuestoService : IPresupuestoService
         if (orden is null)
         {
             return Result.Fallo("La orden de trabajo no existe.");
+        }
+
+        if (!orden.RequierePresupuesto)
+        {
+            return Result.Fallo("Esta OT no requiere presupuesto previo.");
         }
 
         if (orden.Estado != EstadoOrdenTrabajo.EnDiagnostico)
@@ -182,6 +191,11 @@ public sealed class PresupuestoService : IPresupuestoService
         if (orden is null)
         {
             return Result.Fallo("La orden de trabajo no existe.");
+        }
+
+        if (!orden.RequierePresupuesto)
+        {
+            return Result.Fallo("Esta OT no requiere presupuesto previo.");
         }
 
         if (orden.Estado != EstadoOrdenTrabajo.PorAprobar)

@@ -52,7 +52,7 @@ else if (_detalle is not null)
             <MudText Typo="Typo.h6" Class="mb-2">OT ya entregada y liquidada</MudText>
             <MudText Typo="Typo.body2"><strong>Fecha de entrega:</strong> @(_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudText>
             <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
-            <MudText Typo="Typo.body2"><strong>Mano de obra:</strong> @Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+            <MudText Typo="Typo.body2"><strong>@(_detalle.RequierePresupuesto ? "Mano de obra aprobada" : "Mano de obra registrada"):</strong> @Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
             <MudText Typo="Typo.h6" Class="mt-2">Total: @Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
                 Garantía de mano de obra: 30 días desde la entrega.
@@ -95,7 +95,7 @@ else if (_detalle is not null)
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
                 </div>
                 <div>
-                    <MudText Typo="Typo.caption" Class="lv-muted">Mano de obra aprobada</MudText>
+                    <MudText Typo="Typo.caption" Class="lv-muted">@(_detalle.RequierePresupuesto ? "Mano de obra aprobada" : "Mano de obra registrada")</MudText>
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
                 </div>
                 <div>

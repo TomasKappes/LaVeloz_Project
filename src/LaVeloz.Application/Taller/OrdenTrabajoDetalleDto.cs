@@ -16,6 +16,7 @@ public sealed record OrdenTrabajoDetalleDto(
     string FallaDeclarada,
     string? TrabajosSolicitados,
     string? Diagnostico,
+    bool RequierePresupuesto,
     EstadoOrdenTrabajo Estado,
     DateTime FechaIngreso,
     DateTime FechaEntregaEstimada,

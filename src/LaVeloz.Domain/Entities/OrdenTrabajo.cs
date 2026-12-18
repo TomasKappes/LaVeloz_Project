@@ -19,6 +19,7 @@ public class OrdenTrabajo
     public string FallaDeclarada { get; set; } = string.Empty;
     public string? TrabajosSolicitados { get; set; }
     public string? Diagnostico { get; set; }
+    public bool RequierePresupuesto { get; set; } = true;
     public EstadoOrdenTrabajo Estado { get; private set; } = EstadoOrdenTrabajo.EnDiagnostico;
     public DateTime FechaIngreso { get; set; } = DateTime.UtcNow;
     public DateTime FechaEntregaEstimada { get; set; }
@@ -72,6 +73,21 @@ public class OrdenTrabajo
         }
 
         Estado = EstadoOrdenTrabajo.EnDiagnostico;
+    }
+
+    public void IniciarReparacionSinPresupuesto()
+    {
+        if (RequierePresupuesto)
+        {
+            throw new InvalidOperationException("Esta OT requiere presupuesto previo; no puede pasar directo a reparacion.");
+        }
+
+        if (Estado != EstadoOrdenTrabajo.EnDiagnostico)
+        {
+            throw new InvalidOperationException("Solo una OT en diagnostico puede pasar directamente a reparacion.");
+        }
+
+        Estado = EstadoOrdenTrabajo.EnReparacion;
     }
 
     public void Finalizar(DateTime? fecha = null)

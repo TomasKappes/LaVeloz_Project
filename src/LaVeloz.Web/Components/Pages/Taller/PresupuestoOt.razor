@@ -54,6 +54,13 @@ else if (_detalle is not null)
         <MudText Typo="Typo.body2"><strong>Diagnóstico:</strong> @(string.IsNullOrWhiteSpace(_detalle.Diagnostico) ? "Sin registrar" : _detalle.Diagnostico)</MudText>
     </MudPaper>
 
+    @if (!_detalle.RequierePresupuesto)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            Esta OT no requiere presupuesto previo. El presupuesto es opcional y se usa como referencia para la mano de obra en la liquidación.
+        </MudAlert>
+    }
+
     @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
     {
         <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
@@ -76,7 +83,9 @@ else if (_detalle is not null)
     @if (PuedeEditar)
     {
         <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-            <MudText Typo="Typo.h6" Class="mb-3">Items del presupuesto</MudText>
+            <MudText Typo="Typo.h6" Class="mb-3">
+                @(_detalle.RequierePresupuesto ? "Items del presupuesto" : "Items del presupuesto de referencia (opcional)")
+            </MudText>
 
             <MudTable T="PresupuestoItemRequest" Items="_items" Hover="true" Elevation="0">
                 <HeaderContent>
@@ -173,20 +182,29 @@ else if (_detalle is not null)
             </div>
 
             <MudTextField T="string"
-                          Label="@(_detalle.Presupuesto is not null ? "Justificación del cambio (obligatoria)" : "Justificación (opcional)")"
+                          Label="@(_detalle.Presupuesto is not null && _detalle.RequierePresupuesto ? "Justificación del cambio (obligatoria)" : "Justificación (opcional)")"
                           @bind-Value="_justificacion"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense"
                           Lines="2" />
-            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
-                Sin justificación el sistema no permite guardar una modificación de un presupuesto ya guardado.
-            </MudAlert>
+            @if (_detalle.RequierePresupuesto)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                    Sin justificación el sistema no permite guardar una modificación de un presupuesto ya guardado.
+                </MudAlert>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                    El presupuesto de referencia no requiere aprobación del cliente; su mano de obra se toma para la liquidación.
+                </MudAlert>
+            }
 
             <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
                 <MudButton OnClick="GuardarPresupuestoAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
                     Guardar presupuesto
                 </MudButton>
-                @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
+                @if (_detalle.RequierePresupuesto && _detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
                 {
                     <MudButton OnClick="EnviarPresupuestoAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_procesando">
                         Enviar presupuesto al cliente
@@ -195,7 +213,7 @@ else if (_detalle is not null)
             </div>
         </MudPaper>
 
-        @if (_detalle.Estado == EstadoOrdenTrabajo.PorAprobar)
+        @if (_detalle.RequierePresupuesto && _detalle.Estado == EstadoOrdenTrabajo.PorAprobar)
         {
             <MudPaper Class="lv-card" Elevation="0">
                 <MudText Typo="Typo.h6" Class="mb-2">Aprobación del cliente</MudText>
@@ -277,7 +295,9 @@ else if (_detalle is not null)
 
     private bool PuedeEditar =>
         _detalle is not null &&
-        _detalle.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar &&
+        (_detalle.RequierePresupuesto
+            ? _detalle.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar
+            : _detalle.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.EnReparacion) &&
         _detalle.Presupuesto?.Estado != EstadoPresupuesto.Aprobado;
 
     protected override async Task OnParametersSetAsync()

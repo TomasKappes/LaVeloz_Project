@@ -502,13 +502,21 @@ public sealed class TallerRepository : ITallerRepository
 
         var totalRepuestos = orden.Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
 
-        var presupuestoAprobado = orden.Presupuestos
-            .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
-            .OrderByDescending(presupuesto => presupuesto.Version)
-            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-            .FirstOrDefault();
+        // Con presupuesto previo se usa solo la mano de obra del presupuesto
+        // Aprobado. Sin presupuesto previo, el presupuesto interno opcional
+        // (normalmente Pendiente) tambien define la mano de obra a cobrar.
+        var presupuestoReferencia = orden.RequierePresupuesto
+            ? orden.Presupuestos
+                .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
+                .OrderByDescending(presupuesto => presupuesto.Version)
+                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                .FirstOrDefault()
+            : orden.Presupuestos
+                .OrderByDescending(presupuesto => presupuesto.Version)
+                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                .FirstOrDefault();
 
-        var totalManoObra = presupuestoAprobado?.Items
+        var totalManoObra = presupuestoReferencia?.Items
             .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
             .Sum(item => item.Cantidad * item.PrecioUnitario) ?? 0m;
 

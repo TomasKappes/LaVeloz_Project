@@ -8,6 +8,7 @@ public sealed record OrdenTrabajoResumenDto(
     string ClienteNombre,
     string RodadoDescripcion,
     string MecanicoNombre,
+    bool RequierePresupuesto,
     EstadoOrdenTrabajo Estado,
     DateTime FechaIngreso,
     DateTime FechaEntregaEstimada,

@@ -322,6 +322,12 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("mecanico_id");
 
+                    b.Property<bool>("RequierePresupuesto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("requiere_presupuesto");
+
                     b.Property<int>("RodadoId")
                         .HasColumnType("integer")
                         .HasColumnName("rodado_id");
