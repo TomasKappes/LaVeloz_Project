@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-18 (cierre Sprint 4 + ajustes de alta rapida y presupuesto previo opcional).
+> **Ultima actualizacion:** 2026-12-18 (cierre Sprint 5 — MVP funcional completo).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -25,18 +25,18 @@
 | **HU1.4** - Entrega y liquidacion de taller | P2 | Implementada (MVP) | Listado de OT `Finalizado`; total consolidado (repuestos reales + mano de obra aprobada); medio de pago; requiere caja abierta; crea `MovimientoCaja` Ingreso/CobroTaller; OT `Entregado`; garantia 30 dias y WhatsApp simulado. Si la OT no requiere presupuesto previo, la mano de obra se toma del presupuesto interno opcional aunque quede Pendiente. | `/taller/entregas`, `/taller/{id}/entrega` (Pag. 15) | `OrdenTrabajoService.LiquidarAsync`; `TallerRepository.LiquidarOrdenAsync`; `Web/.../Taller/EntregasTaller.razor`, `EntregaOt.razor` | Harness (total 35400, MovimientoCaja, doble liquidacion rechazada); HTTP/SSR; navegador pendiente | `65122bf`, `4851521` |
 | **HU2.2** - Descuento automatico de stock | P1 | Implementada (MVP taller) | Asignar repuesto descuenta stock y registra `SalidaOt`; quitar repuesto restaura stock y registra `Reversa`; vista read-only de movimientos y existencias. La venta de mostrador se integra en Sprint 5. | `/taller/{id}/seguimiento`, `/stock/movimientos` (Pag. 10) | `TallerRepository.AsignarRepuestoAsync`/`QuitarRepuestoAsync`; `StockService.BuscarMovimientosAsync`; `Web/.../Stock/Movimientos.razor` | Harness (SalidaOt/Reversa, stock antes/despues); HTTP/SSR por rol; navegador pendiente | `65122bf`, `61ca17b` |
 
+| **HU6.1** - Caja diaria | P3 | Implementada (MVP) | Apertura con monto inicial (una abierta/una por fecha), movimientos manuales ingreso/egreso, filtros, saldos esperados, arqueo por medio con diferencias y cierre con declarados persistidos. Sin export PDF. | `/caja` (Pag. 11) | `Application/Caja/`; `Infrastructure/Repositories/CajaRepository.cs`; `Web/Components/Pages/Caja/CajaDiaria.razor` | Harness 13 checks OK; HTTP/SSR por rol; navegador pendiente | `ef5ab57` |
+| **HU3.1 simplificada** - Venta simple de mostrador | P3 | Implementada (MVP) | Venta minima sin descuentos/recargos/fiscal: cliente opcional, productos con stock, agrupacion de repetidos, codigo `V-XXXX`, snapshot de precio, descuento de stock (`MovimientoStock` Venta), `MovimientoCaja` Ingreso/VentaMostrador en caja abierta, atomico. | `/ventas/nueva` (Pag. 12 simplificada) | `Application/Ventas/`; `Infrastructure/Repositories/VentaRepository.cs`; `Web/Components/Pages/Ventas/NuevaVenta.razor` | Harness 12 checks OK; HTTP/SSR por rol; navegador pendiente | `fe437ca` |
+| **HU6.6** - Reporte de ingresos | P3 | Implementada (MVP) | Filtros de fecha y medio; detalle de ingresos (origen, comprobante, concepto, medio, importe, usuario); subtotales por medio y total general. Solo Dueno. | `/informes/ingresos` (Pag. 31) | `Application/Reportes/`; `ReporteRepository.cs`; `Web/Components/Pages/Informes/Ingresos.razor` | Harness 7 checks de reportes OK; HTTP/SSR por rol; navegador pendiente | `fbe33b4` |
+| **HU6.7** - Reporte de egresos | P3 | Implementada (MVP) | Filtros de fecha y categoria/origen; detalle de egresos; subtotales por categoria y total. Solo Dueno. | `/informes/egresos` (Pag. 32) | `Application/Reportes/`; `ReporteRepository.cs`; `Web/Components/Pages/Informes/Egresos.razor` | Harness 7 checks de reportes OK; HTTP/SSR por rol; navegador pendiente | `fbe33b4` |
+| **HU6.2 esencial** - Rendimiento por sector | P3 | Implementada (MVP) | Rango de fechas; total recaudado y desglose en mano de obra taller, repuestos taller y ventas mostrador con porcentajes. Sin graficos; solo Dueno. | `/informes/por-sector` (Pag. 25) | `ReporteService.ObtenerPorSectorAsync`; `ReporteRepository`; `Web/Components/Pages/Informes/PorSector.razor` | Harness 7 checks (500+200+600=1300, porcentajes); HTTP/SSR; navegador pendiente | `fbe33b4` |
+| **HU6.3 esencial** - Rotacion de productos | P3 | Implementada (MVP) | Rango de fechas y categoria; ranking de mayor salida (`VentaItem` + `OrdenTrabajoRepuesto`); productos sin movimiento con stock y capital inmovilizado. Compras y Dueno. | `/informes/rotacion` (Pag. 26) | `ReporteService.ObtenerRotacionAsync`; `ReporteRepository`; `Web/Components/Pages/Informes/Rotacion.razor` | Harness 7 checks (5 unidades y sin movimiento capital 400); HTTP/SSR; navegador pendiente | `fbe33b4` |
+
 ---
 
 ## 2. HUs pendientes de la v1.0
 
-| HU | Sprint | Funcionalidad pendiente | Base ya preparada | Pantalla prototipo |
-|---|---|---|---|---|
-| **HU6.1** - Caja diaria | Sprint 5 | Apertura con monto inicial, ingresos/egresos manuales, integracion con cobros de taller/venta, cierre con arqueo por medio de pago. | `Caja`, `MovimientoCaja`, `EstadoCaja`, `MedioPago`, seed de caja abierta con 3 movimientos. | Pag. 11 |
-| **HU6.2** - Rendimiento Taller vs Mostrador | Sprint 5 | Reporte esencial de recaudacion por sector en periodo. | `MovimientoCaja.OrigenTipo`, `Venta`, `OrdenTrabajo`, `Presupuesto`. | Pag. 25 |
-| **HU6.3** - Rotacion de productos | Sprint 5 | Ranking de mayor rotacion y productos con stock critico. | `MovimientoStock` (origen Venta/OT), `Producto`. | Pag. 26 |
-| **HU6.6** - Reporte de ingresos | Sprint 5 | Ingresos por rango de fechas, origen y medio de pago. | `MovimientoCaja` (`Tipo`, `OrigenTipo`, `MedioPago`, `Importe`, `FechaHora`). | Pag. 31 |
-| **HU6.7** - Reporte de egresos | Sprint 5 | Egresos por rango de fechas y categoria. | `MovimientoCaja` (`Tipo = Egreso`, `OrigenTipo = Gasto/Retiro/Otro`). | Pag. 32 |
-| **HU3.1 (simplificada)** - Venta simple de mostrador | Sprint 5 (si se habilita) | Venta basica con items, descuento/recargo simple, medio de pago, descuento de stock y movimiento de caja. Sin logica fiscal compleja. | `Venta`, `VentaItem`, recalculo de totales, `MovimientoStock`, `MovimientoCaja`. | Pag. 12 (simplificada) |
+Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en el MVP. Lo pendiente es el **pulido UI/UX (Sprint 6)**, dashboards Pag. 3-5, graficos/exportaciones y tests automatizados.
 
 ---
 
@@ -72,7 +72,13 @@
 | Pag. 19 - Catalogo / Nuevo producto | `/stock/catalogo`, `/stock/catalogo/nuevo`, `/stock/catalogo/{id}/editar` | Implementada (MVP) | HU2.1 |
 | Pag. 20 - Stock minimo e informe de reposicion | `/stock/reposicion` | Implementada (MVP) | HU2.3 |
 | Pag. 29 - Ajustes manuales e historial | `/stock/auditoria` | Implementada (MVP) | HU2.4 |
-| Pag. 3 a 5 - Paneles Ventas/Compras/Direccion | `/` | Placeholder | Home generica por rol; se completa en Sprint 5 |
+| Pag. 11 - Caja diaria | `/caja` | Implementada (MVP, sin export) | HU6.1 |
+| Pag. 12 - Nueva venta | `/ventas/nueva` | Implementada (MVP simplificada, sin descuentos/fiscal) | HU3.1 simplificada |
+| Pag. 25 - Reporte por sector | `/informes/por-sector` | Implementada (MVP, sin graficos) | HU6.2 |
+| Pag. 26 - Rotacion de inventario | `/informes/rotacion` | Implementada (MVP, sin graficos) | HU6.3 |
+| Pag. 31 - Reporte de ingresos | `/informes/ingresos` | Implementada (MVP) | HU6.6 |
+| Pag. 32 - Reporte de egresos | `/informes/egresos` | Implementada (MVP) | HU6.7 |
+| Pag. 3 a 5 - Paneles Ventas/Compras/Direccion | `/` | Placeholder | Home generica por rol; pulido/dashboards pendiente (Sprint 6) |
 
 ---
 
@@ -82,7 +88,7 @@
 |---|---|---|
 | **RNF1** - Seguridad de acceso | Implementado | Cookie Auth, `PasswordHasher`, RBAC, rutas protegidas, logout. |
 | **RNF2** - Facilidad de uso visual | Parcial | Tema LV, sidebar/topbar, cards, tablas, badges y banners; falta pulir dashboards y algunos componentes. |
-| **RNF3** - Integridad de la informacion | Parcial | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos y liquidacion + caja; falta atomicidad de venta simple y caja diaria (Sprint 5). |
+| **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple (stock + caja en una transaccion). Falta cobertura de tests automatizados. |
 | **RNF4** - Disponibilidad | Parcial | `/health` real y arranque con BD caida; falta despliegue Docker de la app y monitoreo. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas y `AsNoTracking`; sin paginacion avanzada. |
 | **RNF6** - Respaldo / exportacion | Pendiente | No implementado; fuera del alcance actual. |
@@ -101,5 +107,6 @@
 | 2 | HTTP/SSR login/RBAC, harness de servicios (15 checks), prueba manual en navegador | OK |
 | 3 | Migracion `AddMotivoAjusteStock` + backfill, harness de servicios (20 checks), HTTP/SSR por rol, prueba manual en navegador | OK |
 | 4 | Harness de servicios de Taller (46 checks: OT, presupuesto, stock, tareas, liquidacion y caja), HTTP/SSR por rol; ajustes posteriores `a7505e0` (alta rapida cliente/bicicleta inline), `203d677` (presupuesto previo opcional, harness 23 checks: ambos flujos y liquidaciones) y `5a496cc` (mano de obra y presupuesto dentro de Seguimiento, harness 24 checks) verificados por build/SSR | OK en codigo; validacion manual en navegador pendiente |
+| 5 | Harness Caja (13 checks), Venta simple (12 checks), Reportes (7 checks con datos controlados); HTTP/SSR de `/caja`, `/ventas/nueva` y los 4 informes por rol; sin migraciones nuevas | OK en codigo; validacion manual en navegador pendiente |
 
 **Nota:** no existe todavia un proyecto de tests automatizados (xUnit/NUnit). La evidencia proviene de harness temporales contra PostgreSQL (eliminados al finalizar), pruebas HTTP/SSR con cookies por rol y validacion manual del desarrollador.

@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 4).
+> **Ultima actualizacion:** 2026-12-18 (cierre Sprint 5).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -219,6 +219,51 @@
 - En `/taller/{id}/seguimiento` la tarjeta pasa a llamarse **"Realizar presupuesto"** con secciones "Repuestos utilizados" (tabla/alta actual con stock) y "Mano de obra" (descripcion, cantidad, precio unitario, subtotal). Para OT sin presupuesto previo se agrega/quita mano de obra y se guarda al instante en el presupuesto interno opcional sin pisar otros items; para OT con presupuesto aprobado la mano de obra es solo lectura.
 - `PresupuestoService`/`TallerRepository` suman `AgregarManoObraAsync` y `QuitarManoObraAsync`; `PresupuestoOt.razor` redirige a Seguimiento si la OT no requiere presupuesto previo y esta en `EnReparacion`. Sin migraciones nuevas.
 - Verificacion: build sin errores ni advertencias; harness temporal **24/24 checks OK** (alta/baja de mano de obra, presupuesto interno, preservacion de adicionales, liquidacion 3.400, bloqueo en OT formal); SSR de una OT temporal en `EnReparacion` sin presupuesto previo verifico "Realizar presupuesto", "Repuestos utilizados" y "Agregar mano de obra", y se limpio el dato temporal. Validacion manual en navegador pendiente (incluida redireccion de URL).
+
+---
+
+## Sprint 5 - Caja Diaria, Venta Simple y Reportes Basicos
+
+**Fechas:** 2026-12-18 | **Estado:** Cerrado en codigo y verificacion tecnica; pendiente validacion manual en navegador
+**Objetivo:** cerrar la funcionalidad de la v1.0 con control diario de caja, venta simple de mostrador y reportes basicos.
+
+### Commits
+- `ef5ab57` - `feat(caja): caja diaria con apertura, movimientos, arqueo y cierre`
+- `fe437ca` - `feat(ventas): venta simple de mostrador con stock y caja`
+- `fbe33b4` - `feat(reportes): informes de ingresos, egresos, sector y rotacion`
+
+### HUs y funcionalidades entregadas
+| HU | Estado | Funcionalidad implementada | Pantallas / rutas |
+|---|---|---|---|
+| HU6.1 - Caja diaria | Implementada (MVP) | Apertura con monto inicial (una caja abierta/una por fecha), movimientos manuales ingreso/egreso con concepto, medio y origen, filtros, saldos esperados, arqueo por medio con diferencias y cierre con declarados persistidos. Sin export PDF/Excel. | `/caja` (Pag. 11) |
+| HU3.1 simplificada - Venta simple | Implementada (MVP) | Venta de mostrador: cliente opcional, productos con stock, agrupacion de lineas repetidas, codigo `V-XXXX`, precio snapshot, descuento de stock (`MovimientoStock` Venta), `MovimientoCaja` Ingreso/VentaMostrador en caja abierta, todo atomico. Sin descuentos/recargos/fiscal. | `/ventas/nueva` (Pag. 12 simplificada) |
+| HU6.6 - Reporte de ingresos | Implementada (MVP) | Filtros de fecha y medio de pago; detalle de ingresos con origen, comprobante, concepto, medio, importe y usuario; subtotales por medio y total general. Solo Dueno. | `/informes/ingresos` (Pag. 31) |
+| HU6.7 - Reporte de egresos | Implementada (MVP) | Filtros de fecha y categoria/origen; detalle de egresos; subtotales por categoria y total. Solo Dueno. | `/informes/egresos` (Pag. 32) |
+| HU6.2 esencial - Rendimiento por sector | Implementada (MVP) | Rango de fechas; total recaudado y desglose en mano de obra taller, repuestos taller y ventas mostrador con porcentajes. Sin graficos. Solo Dueno. | `/informes/por-sector` (Pag. 25) |
+| HU6.3 esencial - Rotacion | Implementada (MVP) | Rango de fechas y categoria; ranking de mayor salida (`VentaItem` + `OrdenTrabajoRepuesto`); productos sin movimiento con stock y capital inmovilizado. | `/informes/rotacion` (Pag. 26) |
+
+### Cambios por capa
+- **Domain:** sin cambios de entidades ni migraciones nuevas (se reutilizan `Caja`, `MovimientoCaja`, `Venta`, `VentaItem`, `MovimientoStock`, `OrdenTrabajo`, `Presupuesto`).
+- **Application:** `Caja/` (`CajaService`, `ICajaRepository`, DTOs/requests), `Ventas/` (`VentaService`, `IVentaRepository`, DTOs/requests) y `Reportes/` (`ReporteService`, `IReporteRepository`, DTOs).
+- **Infrastructure:** `CajaRepository`, `VentaRepository` (operacion atomica venta+stock+caja), `ReporteRepository`; registro en DI.
+- **Web:** `/caja` (`CajaDiaria.razor`), `/ventas/nueva` (`NuevaVenta.razor`), `/informes/ingresos`, `/informes/egresos`, `/informes/por-sector`, `/informes/rotacion`; enlaces en sidebar/Home; helpers en `Formato`; inputs `date` nativos para evitar warnings del analizador de MudDatePicker.
+- **Base de datos:** sin migraciones nuevas; la caja seed del `11/11/2026` sigue abierta y la UI avisa que debe cerrarse antes de abrir la del dia.
+
+### Decisiones nuevas
+- ADR-016 (reglas de caja, alcance minimo de venta simple, reportes sin graficos/exportacion y RBAC de informes).
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- Harness temporal de Caja contra PostgreSQL: **13/13 checks OK** (rechazo de apertura con caja abierta, egreso/ingresos con saldos por medio, validaciones de importe/concepto, cierre con arqueo, bloqueo post-cierre, doble cierre rechazado).
+- Harness temporal de Venta simple: **12/12 checks OK** (codigo V-, total, descuento de stock, `MovimientoCaja` VentaMostrador, agrupacion de items repetidos, rechazo sin stock/producto solo taller/sin items/cliente inexistente, trazabilidad `MovimientoStock`).
+- Harness temporal de Reportes con datos de prueba controlados: **7/7 checks OK** (ingresos 1000 por medio y filtro, egresos 150 por categoria y filtro, sector 500+200+600=1300 con porcentajes, rotacion 5 unidades y sin movimiento con capital 400). Datos de prueba limpiados.
+- HTTP/SSR: Vendedor accede a `/caja` y `/ventas/nueva`; Mecanico recibe acceso denegado; Dueno accede a los 4 informes; Compras accede a rotacion pero no a ingresos; sin errores en logs.
+- Validacion manual en navegador pendiente.
+
+### Pendientes
+- Sprint 6: pulido UI/UX, dashboards Pag. 3-5, graficos y exportacion PDF/Excel.
+- Validacion manual integral de los 4 roles en navegador.
+- Proyecto de tests automatizados (xUnit/NUnit) aun no creado.
 
 ---
 
