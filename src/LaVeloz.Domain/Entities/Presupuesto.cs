@@ -50,4 +50,14 @@ public class Presupuesto
 
         Estado = EstadoPresupuesto.Rechazado;
     }
+
+    public void Reabrir()
+    {
+        if (Estado != EstadoPresupuesto.Rechazado)
+        {
+            throw new InvalidOperationException("Solo un presupuesto rechazado puede reabrirse para edicion.");
+        }
+
+        Estado = EstadoPresupuesto.Pendiente;
+    }
 }
