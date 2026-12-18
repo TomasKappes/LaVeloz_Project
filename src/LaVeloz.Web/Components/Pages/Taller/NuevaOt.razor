@@ -23,6 +23,13 @@
     </MudAlert>
 }
 
+@if (!string.IsNullOrWhiteSpace(_mensajeExito))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+        @_mensajeExito
+    </MudAlert>
+}
+
 <MudPaper Class="lv-card" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Paso 1 — Cliente y bicicleta</MudText>
 
@@ -67,12 +74,176 @@
         </MudSelect>
     </div>
 
+    <div class="lv-toolbar" style="margin-top: 8px; margin-bottom: 0; gap: 8px;">
+        <MudButton OnClick="ToggleNuevoCliente"
+                   Variant="Variant.Text"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add">
+            @(_mostrarNuevoCliente ? "Cerrar alta de cliente" : "Registrar cliente nuevo")
+        </MudButton>
+        <MudButton OnClick="ToggleNuevoRodado"
+                   Variant="Variant.Text"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   Disabled="@(_request.ClienteId == 0)">
+            @(_mostrarNuevoRodado ? "Cerrar alta de bicicleta" : "Agregar bicicleta nueva")
+        </MudButton>
+        @if (_request.ClienteId > 0)
+        {
+            <MudText Typo="Typo.caption" Class="lv-muted">
+                Cliente seleccionado: @(ClienteSeleccionado?.Nombre ?? "—")
+            </MudText>
+        }
+    </div>
+
     @if (_request.ClienteId > 0 && _rodados.Count == 0)
     {
         <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
-            Este cliente todavía no tiene bicicletas asociadas.
-            <a href="@($"/clientes/{_request.ClienteId}/bicicletas")">Agregar bicicleta</a>
+            Este cliente todavía no tiene bicicletas asociadas. Usá "Agregar bicicleta nueva" para crearle una sin salir de esta pantalla.
         </MudAlert>
+    }
+
+    @if (_mostrarNuevoCliente)
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-top: 16px; border: 1px solid #F97316;">
+            <MudText Typo="Typo.h6" Class="mb-3">Registrar cliente nuevo</MudText>
+
+            @if (_errorCliente is not null)
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                    @_errorCliente
+                </MudAlert>
+            }
+
+            <EditForm Model="_nuevoCliente" OnValidSubmit="GuardarNuevoClienteAsync" FormName="nuevoClienteOtForm">
+                <DataAnnotationsValidator />
+                <div class="lv-form-grid">
+                    <div class="lv-form-full">
+                        <MudTextField T="string"
+                                      Label="Nombre y apellido *"
+                                      @bind-Value="_nuevoCliente.Nombre"
+                                      For="@(() => _nuevoCliente.Nombre)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" />
+                    </div>
+                    <MudTextField T="string"
+                                  Label="DNI / CUIT *"
+                                  @bind-Value="_nuevoCliente.Dni"
+                                  For="@(() => _nuevoCliente.Dni)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudTextField T="string"
+                                  Label="Teléfono / WhatsApp *"
+                                  @bind-Value="_nuevoCliente.Telefono"
+                                  For="@(() => _nuevoCliente.Telefono)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudTextField T="string"
+                                  Label="Correo electrónico"
+                                  @bind-Value="_nuevoCliente.Email"
+                                  For="@(() => _nuevoCliente.Email)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudTextField T="string"
+                                  Label="Domicilio"
+                                  @bind-Value="_nuevoCliente.Domicilio"
+                                  For="@(() => _nuevoCliente.Domicilio)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudTextField T="string"
+                                  Label="Localidad"
+                                  @bind-Value="_nuevoCliente.Localidad"
+                                  For="@(() => _nuevoCliente.Localidad)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                </div>
+                <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                    <MudButton OnClick="CancelarNuevoCliente" Variant="Variant.Text">Cancelar</MudButton>
+                    <div class="lv-toolbar-spacer"></div>
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Disabled="@_guardandoCliente">
+                        Guardar cliente
+                    </MudButton>
+                </div>
+            </EditForm>
+        </MudPaper>
+    }
+
+    @if (_mostrarNuevoRodado)
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-top: 16px; border: 1px solid #F97316;">
+            <MudText Typo="Typo.h6" Class="mb-3">
+                Agregar bicicleta nueva @(ClienteSeleccionado is not null ? $"para {ClienteSeleccionado.Nombre}" : string.Empty)
+            </MudText>
+
+            @if (_errorRodado is not null)
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                    @_errorRodado
+                </MudAlert>
+            }
+
+            <EditForm Model="_nuevoRodado" OnValidSubmit="GuardarNuevoRodadoAsync" FormName="nuevoRodadoOtForm">
+                <DataAnnotationsValidator />
+                <div class="lv-form-grid">
+                    <MudTextField T="string"
+                                  Label="Marca *"
+                                  @bind-Value="_nuevoRodado.Marca"
+                                  For="@(() => _nuevoRodado.Marca)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudTextField T="string"
+                                  Label="Modelo *"
+                                  @bind-Value="_nuevoRodado.Modelo"
+                                  For="@(() => _nuevoRodado.Modelo)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudSelect T="string"
+                               Label="Tipo / rodado"
+                               @bind-Value="_nuevoRodado.Tipo"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense">
+                        @foreach (var tipo in TiposRodado)
+                        {
+                            <MudSelectItem Value="@tipo">@(string.IsNullOrEmpty(tipo) ? "Sin especificar" : tipo)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudTextField T="string"
+                                  Label="Color"
+                                  @bind-Value="_nuevoRodado.Color"
+                                  For="@(() => _nuevoRodado.Color)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <MudTextField T="string"
+                                  Label="N° de cuadro"
+                                  @bind-Value="_nuevoRodado.NumeroCuadro"
+                                  For="@(() => _nuevoRodado.NumeroCuadro)"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                    <div class="lv-form-full">
+                        <MudTextField T="string"
+                                      Label="Observaciones"
+                                      @bind-Value="_nuevoRodado.Observaciones"
+                                      For="@(() => _nuevoRodado.Observaciones)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Lines="2" />
+                    </div>
+                </div>
+                <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                    <MudButton OnClick="CancelarNuevoRodado" Variant="Variant.Text">Cancelar</MudButton>
+                    <div class="lv-toolbar-spacer"></div>
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Disabled="@_guardandoRodado">
+                        Asociar bicicleta al cliente
+                    </MudButton>
+                </div>
+            </EditForm>
+        </MudPaper>
     }
 
     <MudText Typo="Typo.h6" Class="mt-4 mb-3">Paso 2 — Motivo de ingreso</MudText>
@@ -134,7 +305,23 @@
     private List<MecanicoDto> _mecanicos = [];
     private string _filtroCliente = string.Empty;
     private string? _error;
+    private string? _mensajeExito;
     private bool _guardando;
+
+    private GuardarClienteRequest _nuevoCliente = new();
+    private GuardarRodadoRequest _nuevoRodado = new();
+    private bool _mostrarNuevoCliente;
+    private bool _mostrarNuevoRodado;
+    private bool _guardandoCliente;
+    private bool _guardandoRodado;
+    private string? _errorCliente;
+    private string? _errorRodado;
+
+    private static readonly string[] TiposRodado =
+        ["", "MTB", "Ruta", "Urbana", "Infantil", "BMX", "Gravel", "Otro"];
+
+    private ClienteDto? ClienteSeleccionado =>
+        _clientes.FirstOrDefault(cliente => cliente.Id == _request.ClienteId);
 
     protected override async Task OnInitializedAsync()
     {
@@ -156,6 +343,10 @@
     private async Task OnClienteSeleccionado()
     {
         _error = null;
+        _mensajeExito = null;
+        _mostrarNuevoRodado = false;
+        _nuevoRodado = new GuardarRodadoRequest();
+        _errorRodado = null;
         _rodados = [];
         _request.RodadoId = 0;
 
@@ -171,12 +362,137 @@
         }
     }
 
+    private void ToggleNuevoCliente()
+    {
+        _errorCliente = null;
+        _mostrarNuevoCliente = !_mostrarNuevoCliente;
+        if (_mostrarNuevoCliente)
+        {
+            _nuevoCliente = new GuardarClienteRequest();
+        }
+    }
+
+    private void CancelarNuevoCliente()
+    {
+        _mostrarNuevoCliente = false;
+        _errorCliente = null;
+        _nuevoCliente = new GuardarClienteRequest();
+    }
+
+    private void ToggleNuevoRodado()
+    {
+        if (_request.ClienteId <= 0)
+        {
+            _error = "Seleccioná un cliente antes de agregar una bicicleta.";
+            return;
+        }
+
+        _errorRodado = null;
+        _mostrarNuevoRodado = !_mostrarNuevoRodado;
+        if (_mostrarNuevoRodado)
+        {
+            _nuevoRodado = new GuardarRodadoRequest();
+        }
+    }
+
+    private void CancelarNuevoRodado()
+    {
+        _mostrarNuevoRodado = false;
+        _errorRodado = null;
+        _nuevoRodado = new GuardarRodadoRequest();
+    }
+
+    private async Task GuardarNuevoClienteAsync(EditContext editContext)
+    {
+        _errorCliente = null;
+        _mensajeExito = null;
+        _guardandoCliente = true;
+
+        try
+        {
+            var resultado = await ClienteService.CrearAsync(_nuevoCliente);
+            if (!resultado.Exito || resultado.Valor <= 0)
+            {
+                _errorCliente = resultado.Error;
+                return;
+            }
+
+            var nuevoClienteId = resultado.Valor;
+
+            // Limpiamos el filtro para que el cliente nuevo quede en la lista
+            // y lo seleccionamos automaticamente en la OT.
+            _filtroCliente = string.Empty;
+            await BuscarClientesAsync();
+
+            _request.ClienteId = nuevoClienteId;
+            _rodados = await RodadoService.ObtenerPorClienteAsync(nuevoClienteId);
+            _request.RodadoId = _rodados.Count > 0 ? _rodados[0].Id : 0;
+
+            _nuevoCliente = new GuardarClienteRequest();
+            _mostrarNuevoCliente = false;
+            _error = null;
+            _mensajeExito = "Cliente creado y seleccionado. Ahora agregá una bicicleta para continuar.";
+
+            // Un cliente nuevo no tiene rodados: abrimos el alta de bicicleta.
+            _mostrarNuevoRodado = true;
+            _nuevoRodado = new GuardarRodadoRequest();
+            _errorRodado = null;
+        }
+        finally
+        {
+            _guardandoCliente = false;
+        }
+    }
+
+    private async Task GuardarNuevoRodadoAsync(EditContext editContext)
+    {
+        if (_request.ClienteId <= 0)
+        {
+            _errorRodado = "Seleccioná un cliente antes de agregar una bicicleta.";
+            return;
+        }
+
+        _errorRodado = null;
+        _mensajeExito = null;
+        _guardandoRodado = true;
+
+        try
+        {
+            var resultado = await RodadoService.CrearAsync(_request.ClienteId, _nuevoRodado);
+            if (!resultado.Exito || resultado.Valor <= 0)
+            {
+                _errorRodado = resultado.Error;
+                return;
+            }
+
+            var nuevoRodadoId = resultado.Valor;
+            _rodados = await RodadoService.ObtenerPorClienteAsync(_request.ClienteId);
+            _request.RodadoId = nuevoRodadoId;
+
+            _nuevoRodado = new GuardarRodadoRequest();
+            _mostrarNuevoRodado = false;
+            _error = null;
+            _mensajeExito = "Bicicleta asociada y seleccionada para la OT.";
+        }
+        finally
+        {
+            _guardandoRodado = false;
+        }
+    }
+
     private void LimpiarFormulario()
     {
         var mecanicoId = _request.MecanicoId;
         _request = new CrearOrdenTrabajoRequest { MecanicoId = mecanicoId };
         _rodados = [];
         _error = null;
+        _mensajeExito = null;
+        _mostrarNuevoCliente = false;
+        _nuevoCliente = new GuardarClienteRequest();
+        _errorCliente = null;
+        _mostrarNuevoRodado = false;
+        _nuevoRodado = new GuardarRodadoRequest();
+        _errorRodado = null;
     }
 
     private async Task GuardarAsync()
