@@ -54,13 +54,18 @@
             @if (context.User.IsInRole("Vendedor"))
             {
                 <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Caja diaria</MudText>
+                    <MudText Typo="Typo.h6">Caja diaria y ventas</MudText>
                     <MudText Typo="Typo.body2" Class="lv-muted">
-                        Apertura, movimientos, arqueo y cierre de caja.
+                        Apertura, movimientos, arqueo, cierre de caja y venta simple de mostrador.
                     </MudText>
-                    <MudButton Href="/caja" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
-                        Ir a caja
-                    </MudButton>
+                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
+                        <MudButton Href="/caja" Variant="Variant.Filled" Color="Color.Primary">
+                            Ir a caja
+                        </MudButton>
+                        <MudButton Href="/ventas/nueva" Variant="Variant.Outlined" Color="Color.Primary">
+                            Nueva venta
+                        </MudButton>
+                    </div>
                 </MudPaper>
                 <MudPaper Class="lv-card" Elevation="0">
                     <MudText Typo="Typo.h6">Entregas de taller</MudText>

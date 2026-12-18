@@ -1,0 +1,296 @@
+@page "/ventas/nueva"
+@attribute [Authorize(Roles = "Vendedor,Dueno")]
+@inject IVentaService VentaService
+@inject IProductoService ProductoService
+@inject IClienteService ClienteService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Nueva venta - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Registrar venta en mostrador</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Ventas / Nueva venta</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/caja" Variant="Variant.Text">Ir a caja diaria</MudButton>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_mensajeExito))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_mensajeExito</MudAlert>
+}
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+}
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudText Typo="Typo.h6" Class="mb-3">Datos de la venta</MudText>
+    <div class="lv-form-grid">
+        <MudSelect T="int"
+                   Label="Cliente (opcional)"
+                   @bind-Value="_clienteId"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            <MudSelectItem Value="0">Consumidor final</MudSelectItem>
+            @foreach (var cliente in _clientes)
+            {
+                <MudSelectItem Value="@cliente.Id">@($"{cliente.Nombre} — {cliente.Dni}")</MudSelectItem>
+            }
+        </MudSelect>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Comprobante</MudText>
+            <MudText Typo="Typo.body2">Ticket interno con código automático (V-XXXX).</MudText>
+        </div>
+    </div>
+
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+        Al confirmar la venta se descuenta el stock y se registra el ingreso en la caja abierta. Si no hay caja abierta, abrila primero en
+        <a href="/caja">Caja diaria</a>.
+    </MudAlert>
+
+    <MudText Typo="Typo.h6" Class="mt-4 mb-3">Agregar artículo</MudText>
+    <div class="lv-form-grid">
+        <MudSelect T="int"
+                   Label="Producto"
+                   @bind-Value="_productoSeleccionadoId"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            @foreach (var producto in _productos)
+            {
+                <MudSelectItem Value="@producto.Id">
+                    @($"{producto.Codigo} — {producto.Descripcion} (Stock: {producto.StockActual}) — {Formato.Moneda(producto.PrecioVenta)}")
+                </MudSelectItem>
+            }
+        </MudSelect>
+        <MudNumericField T="int"
+                         Label="Cantidad"
+                         @bind-Value="_cantidad"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense" />
+    </div>
+    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton OnClick="AgregarItem" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(_productoSeleccionadoId == 0)">
+            Agregar a la venta
+        </MudButton>
+    </div>
+</MudPaper>
+
+<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudText Typo="Typo.h6" Class="mb-3">Detalle de la venta</MudText>
+
+    <MudTable T="ItemCarrito" Items="_carrito" Hover="true" Elevation="0">
+        <HeaderContent>
+            <MudTh>Producto</MudTh>
+            <MudTh>Cant.</MudTh>
+            <MudTh>Precio unitario</MudTh>
+            <MudTh>Subtotal</MudTh>
+            <MudTh Style="text-align: right;">Acción</MudTh>
+        </HeaderContent>
+        <RowTemplate Context="item">
+            <MudTd DataLabel="Producto">@item.Codigo — @item.Descripcion</MudTd>
+            <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
+            <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
+            <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Subtotal)</MudTd>
+            <MudTd DataLabel="Acción" Style="text-align: right;">
+                <MudButton OnClick="() => _carrito.Remove(item)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error">
+                    Quitar
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Class="pa-4 lv-muted">Todavía no agregaste artículos a la venta.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudPaper>
+
+<MudPaper Class="lv-card" Elevation="0">
+    <div class="lv-cards" style="margin-bottom: 16px;">
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Cantidad de artículos</MudText>
+            <MudText Typo="Typo.h6">@_carrito.Sum(item => item.Cantidad)</MudText>
+        </div>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Subtotal</MudText>
+            <MudText Typo="Typo.h6">@Formato.Moneda(Total)</MudText>
+        </div>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Total a cobrar</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(Total)</MudText>
+        </div>
+    </div>
+
+    <div class="lv-form-grid">
+        <MudSelect T="MedioPago"
+                   Label="Medio de pago *"
+                   @bind-Value="_medioPago"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            <MudSelectItem Value="@MedioPago.Efectivo">Efectivo</MudSelectItem>
+            <MudSelectItem Value="@MedioPago.Tarjeta">Tarjeta</MudSelectItem>
+            <MudSelectItem Value="@MedioPago.Transferencia">Transferencia</MudSelectItem>
+        </MudSelect>
+        <div>
+            <MudText Typo="Typo.caption" Class="lv-muted">Caja</MudText>
+            <MudText Typo="Typo.body2">El ingreso se registra en la caja abierta actual.</MudText>
+        </div>
+    </div>
+
+    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+        <MudButton OnClick="LimpiarVenta" Variant="Variant.Text" Disabled="@_procesando">Cancelar venta</MudButton>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton OnClick="ConfirmarVentaAsync"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(_procesando || _carrito.Count == 0)">
+            Confirmar cobro y registrar venta
+        </MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    private sealed class ItemCarrito
+    {
+        public int ProductoId { get; init; }
+        public string Codigo { get; init; } = string.Empty;
+        public string Descripcion { get; init; } = string.Empty;
+        public int Cantidad { get; set; }
+        public decimal PrecioUnitario { get; init; }
+        public int StockDisponible { get; init; }
+        public decimal Subtotal => Cantidad * PrecioUnitario;
+    }
+
+    private List<ProductoDto> _productos = [];
+    private List<ClienteDto> _clientes = [];
+    private List<ItemCarrito> _carrito = [];
+    private int _clienteId;
+    private int _productoSeleccionadoId;
+    private int _cantidad = 1;
+    private MedioPago _medioPago = MedioPago.Efectivo;
+    private string? _error;
+    private string? _mensajeExito;
+    private bool _procesando;
+
+    private decimal Total => _carrito.Sum(item => item.Subtotal);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatosAsync();
+    }
+
+    private async Task CargarDatosAsync()
+    {
+        _productos = (await ProductoService.BuscarAsync(null, null))
+            .Where(producto => producto.Activo && producto.Disponibilidad != DisponibilidadProducto.Taller)
+            .ToList();
+        _clientes = await ClienteService.BuscarAsync(null);
+    }
+
+    private void AgregarItem()
+    {
+        _error = null;
+        _mensajeExito = null;
+
+        var producto = _productos.FirstOrDefault(candidato => candidato.Id == _productoSeleccionadoId);
+        if (producto is null)
+        {
+            _error = "Seleccioná un producto válido.";
+            return;
+        }
+
+        if (_cantidad < 1)
+        {
+            _error = "La cantidad debe ser al menos 1.";
+            return;
+        }
+
+        var existente = _carrito.FirstOrDefault(item => item.ProductoId == producto.Id);
+        var nuevaCantidad = (existente?.Cantidad ?? 0) + _cantidad;
+        if (nuevaCantidad > producto.StockActual)
+        {
+            _error = $"Stock insuficiente para {producto.Descripcion}. Disponible: {producto.StockActual}.";
+            return;
+        }
+
+        if (existente is not null)
+        {
+            existente.Cantidad = nuevaCantidad;
+        }
+        else
+        {
+            _carrito.Add(new ItemCarrito
+            {
+                ProductoId = producto.Id,
+                Codigo = producto.Codigo,
+                Descripcion = producto.Descripcion,
+                Cantidad = _cantidad,
+                PrecioUnitario = producto.PrecioVenta,
+                StockDisponible = producto.StockActual
+            });
+        }
+
+        _productoSeleccionadoId = 0;
+        _cantidad = 1;
+    }
+
+    private void LimpiarVenta()
+    {
+        _carrito = [];
+        _clienteId = 0;
+        _medioPago = MedioPago.Efectivo;
+        _error = null;
+        _mensajeExito = null;
+    }
+
+    private async Task ConfirmarVentaAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+
+        if (_carrito.Count == 0)
+        {
+            _error = "Agregá al menos un producto a la venta.";
+            return;
+        }
+
+        _procesando = true;
+        try
+        {
+            var estado = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var usuarioId = estado.User.ObtenerUsuarioId();
+
+            var resultado = await VentaService.RegistrarAsync(usuarioId, new RegistrarVentaRequest
+            {
+                ClienteId = _clienteId == 0 ? null : _clienteId,
+                MedioPago = _medioPago,
+                Items = _carrito
+                    .Select(item => new VentaItemSolicitado
+                    {
+                        ProductoId = item.ProductoId,
+                        Cantidad = item.Cantidad
+                    })
+                    .ToList()
+            });
+
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error ?? "No se pudo registrar la venta.";
+                return;
+            }
+
+            var venta = resultado.Valor;
+            _mensajeExito = $"Venta {venta.Codigo} registrada por {Formato.Moneda(venta.Total)} ({Formato.MedioPagoTexto(venta.MedioPago)}).";
+            _carrito = [];
+            _clienteId = 0;
+            _medioPago = MedioPago.Efectivo;
+            await CargarDatosAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+}
