@@ -1,0 +1,235 @@
+using LaVeloz.Application.Common;
+using LaVeloz.Domain.Entities;
+using LaVeloz.Domain.Enums;
+
+namespace LaVeloz.Application.Caja;
+
+public sealed class CajaService : ICajaService
+{
+    private readonly ICajaRepository _caja;
+
+    public CajaService(ICajaRepository caja)
+    {
+        _caja = caja;
+    }
+
+    public async Task<CajaActualDto?> ObtenerCajaActualAsync(CancellationToken cancellationToken = default)
+    {
+        var abierta = await _caja.ObtenerAbiertaAsync(cancellationToken);
+        if (abierta is not null)
+        {
+            return Mapear(abierta);
+        }
+
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        var cajaHoy = await _caja.ObtenerPorFechaAsync(hoy, cancellationToken);
+        return cajaHoy is null ? null : Mapear(cajaHoy);
+    }
+
+    public async Task<Result<CajaActualDto>> AbrirAsync(
+        AbrirCajaRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request.MontoInicial < 0)
+        {
+            return Result<CajaActualDto>.Fallo("El monto inicial no puede ser negativo.");
+        }
+
+        if (await _caja.ExisteAbiertaAsync(cancellationToken))
+        {
+            return Result<CajaActualDto>.Fallo("Ya hay una caja abierta. Cerrala antes de abrir una nueva.");
+        }
+
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        if (await _caja.ExisteFechaAsync(hoy, cancellationToken))
+        {
+            return Result<CajaActualDto>.Fallo("Ya existe una caja registrada para la fecha de hoy.");
+        }
+
+        var nueva = new Domain.Entities.Caja
+        {
+            Fecha = DateTime.UtcNow,
+            MontoInicial = request.MontoInicial
+        };
+
+        try
+        {
+            var creada = await _caja.AbrirAsync(nueva, cancellationToken);
+            return Result<CajaActualDto>.Ok(Mapear(creada));
+        }
+        catch (Exception)
+        {
+            return Result<CajaActualDto>.Fallo("No se pudo abrir la caja. Verifica si ya existe una caja para hoy.");
+        }
+    }
+
+    public async Task<Result<CajaActualDto>> RegistrarMovimientoAsync(
+        int usuarioId,
+        RegistrarMovimientoCajaRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var error = Validador.Validar(request);
+        if (error is not null)
+        {
+            return Result<CajaActualDto>.Fallo(error);
+        }
+
+        if (request.Importe <= 0)
+        {
+            return Result<CajaActualDto>.Fallo("El importe debe ser mayor a cero.");
+        }
+
+        if (usuarioId <= 0)
+        {
+            return Result<CajaActualDto>.Fallo("No se pudo identificar al usuario de la sesion.");
+        }
+
+        var caja = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
+        if (caja is null)
+        {
+            return Result<CajaActualDto>.Fallo("La caja seleccionada no existe.");
+        }
+
+        if (caja.Estado != EstadoCaja.Abierta)
+        {
+            return Result<CajaActualDto>.Fallo("La caja ya esta cerrada; no se pueden registrar movimientos.");
+        }
+
+        var movimiento = new MovimientoCaja
+        {
+            CajaId = request.CajaId,
+            FechaHora = DateTime.UtcNow,
+            Concepto = request.Concepto.Trim(),
+            OrigenReferencia = string.IsNullOrWhiteSpace(request.OrigenReferencia)
+                ? null
+                : request.OrigenReferencia.Trim(),
+            Tipo = request.Tipo,
+            OrigenTipo = request.OrigenTipo,
+            MedioPago = request.MedioPago,
+            Importe = request.Importe,
+            UsuarioId = usuarioId
+        };
+
+        try
+        {
+            var registrado = await _caja.RegistrarMovimientoAsync(request.CajaId, movimiento, cancellationToken);
+            if (!registrado)
+            {
+                return Result<CajaActualDto>.Fallo("La caja seleccionada ya no existe.");
+            }
+
+            var actualizada = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
+            return actualizada is null
+                ? Result<CajaActualDto>.Fallo("La caja seleccionada ya no existe.")
+                : Result<CajaActualDto>.Ok(Mapear(actualizada));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result<CajaActualDto>.Fallo(ex.Message);
+        }
+    }
+
+    public async Task<Result<CajaActualDto>> CerrarAsync(
+        CerrarCajaRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var error = Validador.Validar(request);
+        if (error is not null)
+        {
+            return Result<CajaActualDto>.Fallo(error);
+        }
+
+        if (request.DeclaradoEfectivo < 0 ||
+            request.DeclaradoTarjeta < 0 ||
+            request.DeclaradoTransferencia < 0)
+        {
+            return Result<CajaActualDto>.Fallo("Los montos declarados no pueden ser negativos.");
+        }
+
+        var caja = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
+        if (caja is null)
+        {
+            return Result<CajaActualDto>.Fallo("La caja seleccionada no existe.");
+        }
+
+        if (caja.Estado != EstadoCaja.Abierta)
+        {
+            return Result<CajaActualDto>.Fallo("La caja ya esta cerrada.");
+        }
+
+        try
+        {
+            var cerrada = await _caja.CerrarAsync(
+                request.CajaId,
+                request.DeclaradoEfectivo,
+                request.DeclaradoTarjeta,
+                request.DeclaradoTransferencia,
+                cancellationToken);
+
+            if (!cerrada)
+            {
+                return Result<CajaActualDto>.Fallo("La caja seleccionada ya no existe.");
+            }
+
+            var actualizada = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
+            return actualizada is null
+                ? Result<CajaActualDto>.Fallo("La caja seleccionada ya no existe.")
+                : Result<CajaActualDto>.Ok(Mapear(actualizada));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result<CajaActualDto>.Fallo(ex.Message);
+        }
+    }
+
+    private static CajaActualDto Mapear(LaVeloz.Domain.Entities.Caja caja)
+    {
+        var movimientos = caja.Movimientos
+            .OrderBy(movimiento => movimiento.FechaHora)
+            .ThenBy(movimiento => movimiento.Id)
+            .ToList();
+
+        var totalIngresos = movimientos.Where(m => m.Tipo == TipoMovimientoCaja.Ingreso).Sum(m => m.Importe);
+        var totalEgresos = movimientos.Where(m => m.Tipo == TipoMovimientoCaja.Egreso).Sum(m => m.Importe);
+
+        var efectivoRegistrado = caja.MontoInicial
+            + movimientos.Where(m => m.MedioPago == MedioPago.Efectivo && m.Tipo == TipoMovimientoCaja.Ingreso).Sum(m => m.Importe)
+            - movimientos.Where(m => m.MedioPago == MedioPago.Efectivo && m.Tipo == TipoMovimientoCaja.Egreso).Sum(m => m.Importe);
+
+        var tarjetaRegistrado =
+            movimientos.Where(m => m.MedioPago == MedioPago.Tarjeta && m.Tipo == TipoMovimientoCaja.Ingreso).Sum(m => m.Importe)
+            - movimientos.Where(m => m.MedioPago == MedioPago.Tarjeta && m.Tipo == TipoMovimientoCaja.Egreso).Sum(m => m.Importe);
+
+        var transferenciaRegistrado =
+            movimientos.Where(m => m.MedioPago == MedioPago.Transferencia && m.Tipo == TipoMovimientoCaja.Ingreso).Sum(m => m.Importe)
+            - movimientos.Where(m => m.MedioPago == MedioPago.Transferencia && m.Tipo == TipoMovimientoCaja.Egreso).Sum(m => m.Importe);
+
+        return new CajaActualDto(
+            caja.Id,
+            caja.Fecha,
+            caja.MontoInicial,
+            caja.Estado,
+            caja.FechaCierre,
+            caja.DeclaradoEfectivo,
+            caja.DeclaradoTarjeta,
+            caja.DeclaradoTransferencia,
+            totalIngresos,
+            totalEgresos,
+            caja.MontoInicial + totalIngresos - totalEgresos,
+            efectivoRegistrado,
+            tarjetaRegistrado,
+            transferenciaRegistrado,
+            movimientos
+                .Select(movimiento => new MovimientoCajaDto(
+                    movimiento.Id,
+                    movimiento.FechaHora,
+                    movimiento.Concepto,
+                    movimiento.OrigenReferencia,
+                    movimiento.Tipo,
+                    movimiento.OrigenTipo,
+                    movimiento.MedioPago,
+                    movimiento.Importe,
+                    movimiento.Usuario.Nombre))
+                .ToList());
+    }
+}

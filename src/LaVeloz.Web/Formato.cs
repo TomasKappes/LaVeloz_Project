@@ -136,4 +136,37 @@ public static class Formato
             _ => medioPago.ToString()
         };
     }
+
+    public static string TipoMovimientoCajaTexto(TipoMovimientoCaja tipo)
+    {
+        return tipo switch
+        {
+            TipoMovimientoCaja.Ingreso => "Ingreso",
+            TipoMovimientoCaja.Egreso => "Egreso",
+            _ => tipo.ToString()
+        };
+    }
+
+    public static string OrigenMovimientoCajaTexto(OrigenMovimientoCaja origen)
+    {
+        return origen switch
+        {
+            OrigenMovimientoCaja.CobroTaller => "Cobro de taller",
+            OrigenMovimientoCaja.VentaMostrador => "Venta mostrador",
+            OrigenMovimientoCaja.Gasto => "Gasto",
+            OrigenMovimientoCaja.Retiro => "Retiro",
+            OrigenMovimientoCaja.Otro => "Otro",
+            _ => origen.ToString()
+        };
+    }
+
+    public static string EstadoCajaTexto(EstadoCaja estado)
+    {
+        return estado switch
+        {
+            EstadoCaja.Abierta => "Abierta",
+            EstadoCaja.Cerrada => "Cerrada",
+            _ => estado.ToString()
+        };
+    }
 }

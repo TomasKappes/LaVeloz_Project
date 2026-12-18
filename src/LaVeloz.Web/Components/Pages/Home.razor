@@ -44,12 +44,24 @@
                             <MudButton Href="/taller/entregas" Variant="Variant.Outlined" Color="Color.Secondary">
                                 Entregas
                             </MudButton>
+                            <MudButton Href="/caja" Variant="Variant.Outlined" Color="Color.Secondary">
+                                Caja diaria
+                            </MudButton>
                         }
                     </div>
                 </MudPaper>
             }
             @if (context.User.IsInRole("Vendedor"))
             {
+                <MudPaper Class="lv-card" Elevation="0">
+                    <MudText Typo="Typo.h6">Caja diaria</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-muted">
+                        Apertura, movimientos, arqueo y cierre de caja.
+                    </MudText>
+                    <MudButton Href="/caja" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
+                        Ir a caja
+                    </MudButton>
+                </MudPaper>
                 <MudPaper Class="lv-card" Elevation="0">
                     <MudText Typo="Typo.h6">Entregas de taller</MudText>
                     <MudText Typo="Typo.body2" Class="lv-muted">

@@ -1,0 +1,481 @@
+@page "/caja"
+@attribute [Authorize(Roles = "Vendedor,Dueno")]
+@inject ICajaService CajaService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Caja diaria - La Veloz</PageTitle>
+
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Caja diaria: apertura, movimientos y cierre</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">
+            @(_caja is null
+                ? $"Caja / Jornada {DateTime.Now:dd/MM/yyyy}"
+                : $"Caja / Jornada {_caja.Fecha:dd/MM/yyyy}")
+        </MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_mensajeExito))
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_mensajeExito</MudAlert>
+}
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+}
+
+@if (_caja is null)
+{
+    <MudPaper Class="lv-card" Elevation="0" Style="max-width: 560px;">
+        <MudText Typo="Typo.h6" Class="mb-2">Apertura de caja</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted mb-3">
+            No hay una caja abierta. Ingresá el monto inicial en efectivo para comenzar la jornada.
+        </MudText>
+        <MudNumericField T="decimal"
+                         Label="Monto inicial en efectivo"
+                         @bind-Value="_nuevaCaja.MontoInicial"
+                         Variant="Variant.Outlined"
+                         Margin="Margin.Dense" />
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+            Solo puede existir una caja abierta a la vez. Al cerrarla se calcula el arqueo por medio de pago.
+        </MudAlert>
+        <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+            <div class="lv-toolbar-spacer"></div>
+            <MudButton OnClick="AbrirCajaAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
+                Abrir caja
+            </MudButton>
+        </div>
+    </MudPaper>
+}
+else
+{
+    <div class="lv-toolbar" style="margin-bottom: 16px;">
+        <span class="lv-badge @(_caja.Estado == EstadoCaja.Abierta ? "lv-badge-success" : "lv-badge-neutral")">
+            Caja @Formato.EstadoCajaTexto(_caja.Estado)
+        </span>
+        @if (_caja.FechaCierre.HasValue)
+        {
+            <MudText Typo="Typo.caption" Class="lv-muted">Cerrada el @_caja.FechaCierre.Value.ToString("dd/MM/yyyy HH:mm")</MudText>
+        }
+    </div>
+
+    @if (_caja.Estado == EstadoCaja.Abierta && _caja.Fecha.Date != DateTime.UtcNow.Date)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            La caja abierta corresponde a la jornada @_caja.Fecha.ToString("dd/MM/yyyy"). Cerrala para poder abrir la caja de hoy.
+        </MudAlert>
+    }
+
+    <div class="lv-cards" style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Monto inicial</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_caja.MontoInicial)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Ingresos</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_caja.TotalIngresos)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Egresos</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_caja.TotalEgresos)</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Saldo esperado</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_caja.SaldoEsperado)</MudText>
+        </MudPaper>
+    </div>
+
+    @if (_caja.Estado == EstadoCaja.Abierta)
+    {
+        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+            <MudText Typo="Typo.h6" Class="mb-3">Registrar movimiento</MudText>
+            <div class="lv-form-grid">
+                <MudSelect T="TipoMovimientoCaja"
+                           Label="Tipo *"
+                           @bind-Value="_nuevoMovimiento.Tipo"
+                           @bind-Value:after="OnTipoMovimientoChanged"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    <MudSelectItem Value="@TipoMovimientoCaja.Egreso">Egreso</MudSelectItem>
+                    <MudSelectItem Value="@TipoMovimientoCaja.Ingreso">Ingreso</MudSelectItem>
+                </MudSelect>
+                <MudSelect T="MedioPago"
+                           Label="Medio de pago *"
+                           @bind-Value="_nuevoMovimiento.MedioPago"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    <MudSelectItem Value="@MedioPago.Efectivo">Efectivo</MudSelectItem>
+                    <MudSelectItem Value="@MedioPago.Tarjeta">Tarjeta</MudSelectItem>
+                    <MudSelectItem Value="@MedioPago.Transferencia">Transferencia</MudSelectItem>
+                </MudSelect>
+                @if (_nuevoMovimiento.Tipo == TipoMovimientoCaja.Egreso)
+                {
+                    <MudSelect T="OrigenMovimientoCaja"
+                               Label="Categoría del egreso *"
+                               @bind-Value="_nuevoMovimiento.OrigenTipo"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense">
+                        <MudSelectItem Value="@OrigenMovimientoCaja.Gasto">Gasto</MudSelectItem>
+                        <MudSelectItem Value="@OrigenMovimientoCaja.Retiro">Retiro</MudSelectItem>
+                        <MudSelectItem Value="@OrigenMovimientoCaja.Otro">Otro</MudSelectItem>
+                    </MudSelect>
+                }
+                <div class="lv-form-full">
+                    <MudTextField T="string"
+                                  Label="Concepto *"
+                                  @bind-Value="_nuevoMovimiento.Concepto"
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" />
+                </div>
+                <MudNumericField T="decimal"
+                                 Label="Importe *"
+                                 @bind-Value="_nuevoMovimiento.Importe"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+            </div>
+            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="RegistrarMovimientoAsync"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Disabled="@_procesando">
+                    Registrar movimiento
+                </MudButton>
+            </div>
+        </MudPaper>
+    }
+
+    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudText Typo="Typo.h6" Class="mb-3">Movimientos de la jornada</MudText>
+
+        <div class="lv-toolbar">
+            <div style="flex: 1; min-width: 200px;">
+                <MudTextField T="string"
+                              Label="Buscar movimiento por concepto"
+                              @bind-Value="_filtroConcepto"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense" />
+            </div>
+            <div style="min-width: 150px;">
+                <MudSelect T="string"
+                           Label="Tipo"
+                           @bind-Value="_filtroTipo"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                    <MudSelectItem Value="@nameof(TipoMovimientoCaja.Ingreso)">Ingreso</MudSelectItem>
+                    <MudSelectItem Value="@nameof(TipoMovimientoCaja.Egreso)">Egreso</MudSelectItem>
+                </MudSelect>
+            </div>
+            <div style="min-width: 160px;">
+                <MudSelect T="string"
+                           Label="Medio"
+                           @bind-Value="_filtroMedio"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
+                    <MudSelectItem Value="@nameof(MedioPago.Efectivo)">Efectivo</MudSelectItem>
+                    <MudSelectItem Value="@nameof(MedioPago.Tarjeta)">Tarjeta</MudSelectItem>
+                    <MudSelectItem Value="@nameof(MedioPago.Transferencia)">Transferencia</MudSelectItem>
+                </MudSelect>
+            </div>
+            <MudButton OnClick="LimpiarFiltros" Variant="Variant.Text">Limpiar filtros</MudButton>
+        </div>
+
+        <MudTable T="MovimientoCajaDto" Items="MovimientosFiltrados" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Hora</MudTh>
+                <MudTh>Concepto</MudTh>
+                <MudTh>Origen</MudTh>
+                <MudTh>Medio</MudTh>
+                <MudTh>Tipo</MudTh>
+                <MudTh>Importe</MudTh>
+                <MudTh>Usuario</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="movimiento">
+                <MudTd DataLabel="Hora">@movimiento.FechaHora.ToString("HH:mm")</MudTd>
+                <MudTd DataLabel="Concepto">
+                    @movimiento.Concepto
+                    @if (!string.IsNullOrWhiteSpace(movimiento.OrigenReferencia))
+                    {
+                        <MudText Typo="Typo.caption" Class="lv-muted">@movimiento.OrigenReferencia</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="Origen">@Formato.OrigenMovimientoCajaTexto(movimiento.OrigenTipo)</MudTd>
+                <MudTd DataLabel="Medio">@Formato.MedioPagoTexto(movimiento.MedioPago)</MudTd>
+                <MudTd DataLabel="Tipo">
+                    <span class="lv-badge @(movimiento.Tipo == TipoMovimientoCaja.Ingreso ? "lv-badge-success" : "lv-badge-danger")">
+                        @Formato.TipoMovimientoCajaTexto(movimiento.Tipo)
+                    </span>
+                </MudTd>
+                <MudTd DataLabel="Importe">@Formato.Moneda(movimiento.Importe)</MudTd>
+                <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Class="pa-4 lv-muted">No hay movimientos para mostrar.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+
+    <MudPaper Class="lv-card" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">@(_caja.Estado == EstadoCaja.Abierta ? "Arqueo y cierre" : "Resultado del arqueo")</MudText>
+
+        @if (_caja.Estado == EstadoCaja.Abierta)
+        {
+            <div class="lv-form-grid">
+                <MudNumericField T="decimal"
+                                 Label="Efectivo contado"
+                                 @bind-Value="_cierre.DeclaradoEfectivo"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+                <MudNumericField T="decimal"
+                                 Label="Tarjeta (lote)"
+                                 @bind-Value="_cierre.DeclaradoTarjeta"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+                <MudNumericField T="decimal"
+                                 Label="Transferencias"
+                                 @bind-Value="_cierre.DeclaradoTransferencia"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+            </div>
+        }
+
+        <MudTable T="ResultadoArqueo" Items="ResultadosArqueo" Hover="true" Elevation="0" Style="margin-top: 16px;">
+            <HeaderContent>
+                <MudTh>Medio</MudTh>
+                <MudTh>Registrado</MudTh>
+                <MudTh>Declarado</MudTh>
+                <MudTh>Diferencia</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="resultado">
+                <MudTd DataLabel="Medio">@resultado.Medio</MudTd>
+                <MudTd DataLabel="Registrado">@Formato.Moneda(resultado.Registrado)</MudTd>
+                <MudTd DataLabel="Declarado">@Formato.Moneda(resultado.Declarado)</MudTd>
+                <MudTd DataLabel="Diferencia">
+                    <span style="@(resultado.Diferencia != 0 ? "color:#DC2626;font-weight:700;" : string.Empty)">
+                        @Formato.Moneda(resultado.Diferencia)
+                    </span>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+
+        @if (_caja.Estado == EstadoCaja.Abierta)
+        {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                Al cerrar la caja no se podrán registrar más movimientos para esta jornada.
+            </MudAlert>
+            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="CerrarCajaAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
+                    Cerrar caja y generar planilla
+                </MudButton>
+            </div>
+        }
+    </MudPaper>
+}
+
+@code {
+    private sealed record ResultadoArqueo(string Medio, decimal Registrado, decimal Declarado)
+    {
+        public decimal Diferencia => Declarado - Registrado;
+    }
+
+    private CajaActualDto? _caja;
+    private AbrirCajaRequest _nuevaCaja = new();
+    private RegistrarMovimientoCajaRequest _nuevoMovimiento = new()
+    {
+        Tipo = TipoMovimientoCaja.Egreso,
+        OrigenTipo = OrigenMovimientoCaja.Gasto,
+        MedioPago = MedioPago.Efectivo
+    };
+    private CerrarCajaRequest _cierre = new();
+    private string? _error;
+    private string? _mensajeExito;
+    private bool _procesando;
+    private string _filtroConcepto = string.Empty;
+    private string _filtroTipo = string.Empty;
+    private string _filtroMedio = string.Empty;
+
+    private List<MovimientoCajaDto> MovimientosFiltrados
+    {
+        get
+        {
+            if (_caja is null)
+            {
+                return [];
+            }
+
+            var concepto = _filtroConcepto.Trim().ToLowerInvariant();
+            return _caja.Movimientos
+                .Where(movimiento =>
+                    (string.IsNullOrWhiteSpace(concepto) ||
+                     movimiento.Concepto.ToLower().Contains(concepto)) &&
+                    (string.IsNullOrWhiteSpace(_filtroTipo) ||
+                     movimiento.Tipo.ToString() == _filtroTipo) &&
+                    (string.IsNullOrWhiteSpace(_filtroMedio) ||
+                     movimiento.MedioPago.ToString() == _filtroMedio))
+                .ToList();
+        }
+    }
+
+    private List<ResultadoArqueo> ResultadosArqueo
+    {
+        get
+        {
+            if (_caja is null)
+            {
+                return [];
+            }
+
+            var efectivoDeclarado = _caja.Estado == EstadoCaja.Abierta
+                ? _cierre.DeclaradoEfectivo
+                : _caja.DeclaradoEfectivo ?? 0m;
+            var tarjetaDeclarada = _caja.Estado == EstadoCaja.Abierta
+                ? _cierre.DeclaradoTarjeta
+                : _caja.DeclaradoTarjeta ?? 0m;
+            var transferenciaDeclarada = _caja.Estado == EstadoCaja.Abierta
+                ? _cierre.DeclaradoTransferencia
+                : _caja.DeclaradoTransferencia ?? 0m;
+
+            return
+            [
+                new ResultadoArqueo("Efectivo", _caja.EfectivoRegistrado, efectivoDeclarado),
+                new ResultadoArqueo("Tarjeta", _caja.TarjetaRegistrado, tarjetaDeclarada),
+                new ResultadoArqueo("Transferencia", _caja.TransferenciaRegistrado, transferenciaDeclarada)
+            ];
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _caja = await CajaService.ObtenerCajaActualAsync();
+
+        if (_caja is not null)
+        {
+            _nuevoMovimiento = new RegistrarMovimientoCajaRequest
+            {
+                CajaId = _caja.Id,
+                Tipo = TipoMovimientoCaja.Egreso,
+                OrigenTipo = OrigenMovimientoCaja.Gasto,
+                MedioPago = MedioPago.Efectivo
+            };
+
+            _cierre = new CerrarCajaRequest
+            {
+                CajaId = _caja.Id,
+                DeclaradoEfectivo = _caja.DeclaradoEfectivo ?? _caja.EfectivoRegistrado,
+                DeclaradoTarjeta = _caja.DeclaradoTarjeta ?? _caja.TarjetaRegistrado,
+                DeclaradoTransferencia = _caja.DeclaradoTransferencia ?? _caja.TransferenciaRegistrado
+            };
+        }
+    }
+
+    private void OnTipoMovimientoChanged()
+    {
+        _nuevoMovimiento.OrigenTipo = _nuevoMovimiento.Tipo == TipoMovimientoCaja.Ingreso
+            ? OrigenMovimientoCaja.Otro
+            : OrigenMovimientoCaja.Gasto;
+        _error = null;
+    }
+
+    private void LimpiarFiltros()
+    {
+        _filtroConcepto = string.Empty;
+        _filtroTipo = string.Empty;
+        _filtroMedio = string.Empty;
+    }
+
+    private async Task AbrirCajaAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        _procesando = true;
+        try
+        {
+            var resultado = await CajaService.AbrirAsync(_nuevaCaja);
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error ?? "No se pudo abrir la caja.";
+                return;
+            }
+
+            _nuevaCaja = new AbrirCajaRequest();
+            _mensajeExito = "Caja abierta correctamente.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task RegistrarMovimientoAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        if (_caja is null)
+        {
+            return;
+        }
+
+        _procesando = true;
+        try
+        {
+            var estado = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var usuarioId = estado.User.ObtenerUsuarioId();
+            _nuevoMovimiento.CajaId = _caja.Id;
+
+            var resultado = await CajaService.RegistrarMovimientoAsync(usuarioId, _nuevoMovimiento);
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error ?? "No se pudo registrar el movimiento.";
+                return;
+            }
+
+            _mensajeExito = "Movimiento registrado correctamente.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task CerrarCajaAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        if (_caja is null)
+        {
+            return;
+        }
+
+        _procesando = true;
+        try
+        {
+            _cierre.CajaId = _caja.Id;
+            var resultado = await CajaService.CerrarAsync(_cierre);
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error ?? "No se pudo cerrar la caja.";
+                return;
+            }
+
+            _caja = resultado.Valor;
+            _mensajeExito = "Caja cerrada correctamente. La planilla de cierre está disponible en pantalla.";
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+}
