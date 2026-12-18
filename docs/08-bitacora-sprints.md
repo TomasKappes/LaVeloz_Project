@@ -206,6 +206,13 @@
 - En `/taller/nueva-ot` se agregaron paneles inline para **registrar un cliente nuevo** (crea ficha con `ClienteService`, lo selecciona y abre el alta de bicicleta) y **agregar una bicicleta nueva a un cliente existente** (crea rodado con `RodadoService`, lo recarga y lo selecciona). Sin cambios de backend ni migraciones.
 - Verificacion: build sin errores ni advertencias; SSR de la pantalla muestra ambos botones y ya no usa el enlace que navegaba a `/clientes/{id}/bicicletas`; validacion manual en navegador pendiente.
 
+### Ajuste posterior al cierre (2026-12-18) — presupuesto previo opcional
+- `203d677` - `feat(taller): presupuesto previo opcional al crear OT`.
+- Se agrego `OrdenTrabajo.RequierePresupuesto` + migracion `AddRequierePresupuestoOrdenTrabajo` (columna `requiere_presupuesto`, default `true` para OT existentes). En Nueva OT hay un checkbox "El cliente solicita presupuesto previo" **desmarcado por defecto**.
+- Marcado: flujo actual (`EnDiagnostico` -> presupuesto -> enviar -> aprobar/rechazar -> `EnReparacion`). Desmarcado: la OT se crea directamente en `EnReparacion` (`IniciarReparacionSinPresupuesto`) y el presupuesto pasa a ser una referencia interna opcional, editable en `EnReparacion` sin justificacion obligatoria ni aprobacion.
+- Liquidacion: con presupuesto previo usa solo mano de obra `Aprobada`; sin presupuesto previo usa la mano de obra del presupuesto interno aunque quede `Pendiente` (o solo repuestos si no hay presupuesto) y la UI ajusta etiquetas/avisos.
+- Verificacion: build sin errores ni advertencias; migracion aplicada; harness temporal con **23/23 checks OK** (ambos flujos, presupuesto opcional, envio/aprobacion/rechazo bloqueados sin presupuesto, liquidaciones 25.400 con presupuesto interno, 200 solo repuestos y 1.200 con presupuesto aprobado); SSR de Nueva OT y pantallas de Taller sin errores en logs. Validacion manual en navegador pendiente.
+
 ---
 
 ## Plantilla para Proximos Sprints

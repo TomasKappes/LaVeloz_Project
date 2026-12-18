@@ -141,3 +141,19 @@
 - **Alternativas:** versionado completo de presupuestos (complejidad extra no requerida por `docs/00`); bloquear finalizacion con tareas pendientes (mas restrictivo); usar siempre el total del presupuesto para liquidar (no reflejaria repuestos reales); integracion real de WhatsApp (fuera de alcance).
 - **Consecuencias:** flujo operativo completo con trazabilidad de stock y caja; el presupuesto conserva un solo registro por OT; la liquidacion depende de que exista una caja abierta (en Sprint 5 se implementa la gestion diaria de caja); el aviso al cliente es informativo.
 - **Referencias:** `docs/00` §2, `docs/05` Pag. 2/6/7/8/10/15, `src/LaVeloz.Application/Taller/`, `src/LaVeloz.Infrastructure/Repositories/TallerRepository.cs`, commits `65122bf`, `61ca17b`, `4851521`.
+
+### ADR-014 — Presupuesto previo opcional al crear la OT
+
+- **Fecha:** 2026-12-18
+- **Estado:** Aceptada
+- **Contexto:** exigir siempre un presupuesto enviado y aprobado antes de reparar resultaba demasiado rigido para trabajos donde el cliente autoriza verbalmente. Se necesita distinguir ambos casos desde el ingreso sin romper el flujo formal de presupuestos.
+- **Decision:**
+  - Agregar `OrdenTrabajo.RequierePresupuesto` (default de entidad/migracion `true` para preservar las OT existentes) y columna `requiere_presupuesto` (`boolean NOT NULL DEFAULT true`).
+  - En el request/UI de Nueva OT el checkbox "El cliente solicita presupuesto previo" queda **desmarcado por defecto** (`RequierePresupuesto = false`).
+  - **Marcado (true):** flujo actual sin cambios: la OT nace `EnDiagnostico`, requiere presupuesto con items, enviar a `PorAprobar`, aprobar o rechazar; la liquidacion usa solo la mano de obra del presupuesto `Aprobado`.
+  - **Desmarcado (false):** el servicio llama a `OrdenTrabajo.IniciarReparacionSinPresupuesto()` y la OT se persiste directamente en `EnReparacion` (no pasa por diagnostico ni aprobacion; el diagnostico queda opcional/no cargado en este flujo).
+  - Para OT sin presupuesto previo, el presupuesto es **opcional y de referencia interna**: editable en `EnDiagnostico`/`EnReparacion`, sin justificacion obligatoria, sin enviar/aprobar/rechazar. La liquidacion toma la mano de obra del ultimo presupuesto aunque quede `Pendiente`; si no hay presupuesto, solo se cobran repuestos y la UI lo advierte.
+  - `PresupuestoService` rechaza enviar/aprobar/rechazar presupuestos de OT que no requieren presupuesto previo. La UI muestra badges/avisos "Sin presupuesto previo" y etiquetas "Mano de obra registrada" vs "aprobada".
+- **Alternativas:** mantener `EnDiagnostico` y agregar un boton manual de transicion directa (descartado: el desarrollador prefirio menos clics creando directo en `EnReparacion`); agregar un campo manual de mano de obra en la OT (mas modelo y UI); cobrar solo repuestos sin posibilidad de mano de obra (limitado para el negocio).
+- **Consecuencias:** las OT nuevas sin check arrancan en `EnReparacion`, lo que flexibiliza HU1.1 respecto de "toda OT nace EnDiagnostico"; las OT existentes conservan `RequierePresupuesto = true`. Requiere nueva migracion `AddRequierePresupuestoOrdenTrabajo`. La formula de liquidacion queda condicionada por el flag en `OrdenTrabajoService` y `TallerRepository`.
+- **Referencias:** `docs/00` §2, `docs/03` HU1.1/HU1.2, migration `AddRequierePresupuestoOrdenTrabajo`, `OrdenTrabajo.cs`, `OrdenTrabajoService.cs`, `PresupuestoService.cs`, `TallerRepository.cs`, `NuevaOt.razor`, `PresupuestoOt.razor`, commit `203d677`.
