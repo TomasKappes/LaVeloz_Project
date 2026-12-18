@@ -157,3 +157,21 @@
 - **Alternativas:** mantener `EnDiagnostico` y agregar un boton manual de transicion directa (descartado: el desarrollador prefirio menos clics creando directo en `EnReparacion`); agregar un campo manual de mano de obra en la OT (mas modelo y UI); cobrar solo repuestos sin posibilidad de mano de obra (limitado para el negocio).
 - **Consecuencias:** las OT nuevas sin check arrancan en `EnReparacion`, lo que flexibiliza HU1.1 respecto de "toda OT nace EnDiagnostico"; las OT existentes conservan `RequierePresupuesto = true`. Requiere nueva migracion `AddRequierePresupuestoOrdenTrabajo`. La formula de liquidacion queda condicionada por el flag en `OrdenTrabajoService` y `TallerRepository`.
 - **Referencias:** `docs/00` §2, `docs/03` HU1.1/HU1.2, migration `AddRequierePresupuestoOrdenTrabajo`, `OrdenTrabajo.cs`, `OrdenTrabajoService.cs`, `PresupuestoService.cs`, `TallerRepository.cs`, `NuevaOt.razor`, `PresupuestoOt.razor`, commit `203d677`.
+
+### ADR-015 — Presupuesto y mano de obra dentro de Seguimiento en reparacion
+
+- **Fecha:** 2026-12-18
+- **Estado:** Aceptada
+- **Contexto:** en estado `EnReparacion` habia dos pantallas relacionadas (Presupuesto y Seguimiento) y el mecanico debia saltar entre ellas para cargar repuestos/matizar la mano de obra. Se busca reducir pantallas y concentrar la carga en un solo lugar.
+- **Decision:**
+  - En el panel `/taller`, las OT `EnReparacion` muestran **solo la accion Seguimiento** (se quita el boton Presupuesto para ese estado). `EnDiagnostico` y `PorAprobar` quedan sin cambios.
+  - En `/taller/{id}/seguimiento` (solo `EnReparacion`) la tarjeta "Repuestos asignados" pasa a llamarse **"Realizar presupuesto"** y agrupa:
+    - **Repuestos utilizados**: la tabla/alta actual, que descuenta stock y genera `SalidaOt`/`Reversa`.
+    - **Mano de obra**: tabla de items (descripcion, cantidad, precio unitario, subtotal).
+  - Para OT **sin presupuesto previo** (`RequierePresupuesto = false`): agregar/quitar mano de obra se **persiste al instante** en el presupuesto interno opcional (`Pendiente`) mediante metodos especificos que no reemplazan los demas items del presupuesto. Si se quita el ultimo item, se elimina el presupuesto vacio. La liquidacion ya usa la mano de obra del presupuesto interno.
+  - Para OT **con presupuesto previo aprobado** (`RequierePresupuesto = true`): la mano de obra se muestra **solo lectura** en Seguimiento; `PresupuestoService` rechaza agregar/quitar mano de obra en ese flujo.
+  - El enlace "Ver presupuesto" de la cabecera se oculta para OT sin presupuesto previo en `EnReparacion`. Si se accede por URL a `/taller/{id}/presupuesto` en ese caso, `PresupuestoOt` redirige a Seguimiento.
+  - No hay cambios de entidades ni migraciones nuevas: se reutilizan `Presupuesto` y `PresupuestoItem` con `Tipo = ManoObra`.
+- **Alternativas:** mantener la pantalla separada de presupuesto (mas pantallas); editar localmente y guardar con un boton extra (mas pasos); permitir editar mano de obra despues de la aprobacion del cliente (rompe el acuerdo comercial aprobado).
+- **Consecuencias:** menos pantallas y flujo mas directo para reparacion; la mano de obra de OT formales mantiene integridad respecto del presupuesto aprobado; la logica de items individuales queda en `PresupuestoService`/`TallerRepository` (`AgregarManoObraAsync`/`QuitarManoObraAsync`).
+- **Referencias:** `docs/05` Pag. 8 y 15, `AgregarManoObraRequest.cs`, `PresupuestoService.cs`, `TallerRepository.cs`, `PanelTaller.razor`, `SeguimientoOt.razor`, `PresupuestoOt.razor`, commit `5a496cc`.

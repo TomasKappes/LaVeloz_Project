@@ -213,6 +213,13 @@
 - Liquidacion: con presupuesto previo usa solo mano de obra `Aprobada`; sin presupuesto previo usa la mano de obra del presupuesto interno aunque quede `Pendiente` (o solo repuestos si no hay presupuesto) y la UI ajusta etiquetas/avisos.
 - Verificacion: build sin errores ni advertencias; migracion aplicada; harness temporal con **23/23 checks OK** (ambos flujos, presupuesto opcional, envio/aprobacion/rechazo bloqueados sin presupuesto, liquidaciones 25.400 con presupuesto interno, 200 solo repuestos y 1.200 con presupuesto aprobado); SSR de Nueva OT y pantallas de Taller sin errores en logs. Validacion manual en navegador pendiente.
 
+### Ajuste posterior al cierre (2026-12-18) — presupuesto y mano de obra en Seguimiento
+- `5a496cc` - `feat(taller): presupuesto y mano de obra dentro de seguimiento`.
+- En panel `/taller`, Estado `EnReparacion` muestra solo Seguimiento; se quita el boton Presupuesto para ese estado. `EnDiagnostico`/`PorAprobar` sin cambios.
+- En `/taller/{id}/seguimiento` la tarjeta pasa a llamarse **"Realizar presupuesto"** con secciones "Repuestos utilizados" (tabla/alta actual con stock) y "Mano de obra" (descripcion, cantidad, precio unitario, subtotal). Para OT sin presupuesto previo se agrega/quita mano de obra y se guarda al instante en el presupuesto interno opcional sin pisar otros items; para OT con presupuesto aprobado la mano de obra es solo lectura.
+- `PresupuestoService`/`TallerRepository` suman `AgregarManoObraAsync` y `QuitarManoObraAsync`; `PresupuestoOt.razor` redirige a Seguimiento si la OT no requiere presupuesto previo y esta en `EnReparacion`. Sin migraciones nuevas.
+- Verificacion: build sin errores ni advertencias; harness temporal **24/24 checks OK** (alta/baja de mano de obra, presupuesto interno, preservacion de adicionales, liquidacion 3.400, bloqueo en OT formal); SSR de una OT temporal en `EnReparacion` sin presupuesto previo verifico "Realizar presupuesto", "Repuestos utilizados" y "Agregar mano de obra", y se limpio el dato temporal. Validacion manual en navegador pendiente (incluida redireccion de URL).
+
 ---
 
 ## Plantilla para Proximos Sprints
