@@ -182,6 +182,96 @@ public sealed class PresupuestoService : IPresupuestoService
         return await ResolverAprobacionAsync(ordenId, aprobar: false, cancellationToken);
     }
 
+    public async Task<Result<int>> AgregarManoObraAsync(
+        int ordenId,
+        AgregarManoObraRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var error = Validador.Validar(request);
+        if (error is not null)
+        {
+            return Result<int>.Fallo(error);
+        }
+
+        if (request.PrecioUnitario < 0)
+        {
+            return Result<int>.Fallo("El precio unitario de la mano de obra no puede ser negativo.");
+        }
+
+        var orden = await _taller.ObtenerOrdenAsync(ordenId, cancellationToken);
+        if (orden is null)
+        {
+            return Result<int>.Fallo("La orden de trabajo no existe.");
+        }
+
+        if (orden.RequierePresupuesto)
+        {
+            return Result<int>.Fallo("La mano de obra de esta OT se define en el presupuesto previo y no se edita desde seguimiento.");
+        }
+
+        if (orden.Estado is not (EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.EnReparacion))
+        {
+            return Result<int>.Fallo("La mano de obra solo se puede cargar mientras la OT esta en diagnostico o reparacion.");
+        }
+
+        if (orden.Presupuestos.Any(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado))
+        {
+            return Result<int>.Fallo("El presupuesto ya fue aprobado y no se puede modificar.");
+        }
+
+        try
+        {
+            var id = await _taller.AgregarManoObraAsync(
+                ordenId,
+                request.Descripcion.Trim(),
+                request.Cantidad,
+                request.PrecioUnitario,
+                cancellationToken);
+
+            return id is null
+                ? Result<int>.Fallo("La orden de trabajo ya no existe.")
+                : Result<int>.Ok(id.Value);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result<int>.Fallo(ex.Message);
+        }
+    }
+
+    public async Task<Result> QuitarManoObraAsync(
+        int ordenId,
+        int itemId,
+        CancellationToken cancellationToken = default)
+    {
+        var orden = await _taller.ObtenerOrdenAsync(ordenId, cancellationToken);
+        if (orden is null)
+        {
+            return Result.Fallo("La orden de trabajo no existe.");
+        }
+
+        if (orden.RequierePresupuesto)
+        {
+            return Result.Fallo("La mano de obra de esta OT se define en el presupuesto previo y no se edita desde seguimiento.");
+        }
+
+        if (orden.Estado is not (EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.EnReparacion))
+        {
+            return Result.Fallo("La mano de obra solo se puede editar mientras la OT esta en diagnostico o reparacion.");
+        }
+
+        try
+        {
+            var quitado = await _taller.QuitarManoObraAsync(ordenId, itemId, cancellationToken);
+            return quitado
+                ? Result.Ok()
+                : Result.Fallo("El item de mano de obra no existe o no pertenece a esta OT.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Fallo(ex.Message);
+        }
+    }
+
     private async Task<Result> ResolverAprobacionAsync(
         int ordenId,
         bool aprobar,

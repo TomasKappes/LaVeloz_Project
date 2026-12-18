@@ -476,6 +476,118 @@ public sealed class TallerRepository : ITallerRepository
         return true;
     }
 
+    public async Task<int?> AgregarManoObraAsync(
+        int ordenId,
+        string descripcion,
+        int cantidad,
+        decimal precioUnitario,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var orden = await db.OrdenesTrabajo
+            .Include(candidato => candidato.Presupuestos)
+            .ThenInclude(presupuesto => presupuesto.Items)
+            .FirstOrDefaultAsync(candidato => candidato.Id == ordenId, cancellationToken);
+
+        if (orden is null)
+        {
+            return null;
+        }
+
+        var existente = orden.Presupuestos
+            .OrderByDescending(presupuesto => presupuesto.Version)
+            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+            .FirstOrDefault();
+
+        if (existente is not null && existente.Estado == EstadoPresupuesto.Aprobado)
+        {
+            throw new InvalidOperationException("El presupuesto ya fue aprobado y no se puede modificar.");
+        }
+
+        var presupuesto = existente ?? new Presupuesto
+        {
+            OrdenTrabajoId = orden.Id,
+            Version = 1
+        };
+
+        var item = new PresupuestoItem
+        {
+            Tipo = TipoItemPresupuesto.ManoObra,
+            Descripcion = descripcion,
+            Cantidad = cantidad,
+            PrecioUnitario = precioUnitario
+        };
+        item.RecalcularSubtotal();
+
+        presupuesto.Items.Add(item);
+        presupuesto.RecalcularTotales();
+
+        if (existente is null)
+        {
+            db.Presupuestos.Add(presupuesto);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return item.Id;
+    }
+
+    public async Task<bool> QuitarManoObraAsync(
+        int ordenId,
+        int itemId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var orden = await db.OrdenesTrabajo
+            .Include(candidato => candidato.Presupuestos)
+            .ThenInclude(presupuesto => presupuesto.Items)
+            .FirstOrDefaultAsync(candidato => candidato.Id == ordenId, cancellationToken);
+
+        if (orden is null)
+        {
+            return false;
+        }
+
+        var presupuesto = orden.Presupuestos
+            .OrderByDescending(candidato => candidato.Version)
+            .ThenByDescending(candidato => candidato.FechaCreacion)
+            .FirstOrDefault();
+
+        if (presupuesto is null)
+        {
+            return false;
+        }
+
+        if (presupuesto.Estado == EstadoPresupuesto.Aprobado)
+        {
+            throw new InvalidOperationException("El presupuesto ya fue aprobado y no se puede modificar.");
+        }
+
+        var item = presupuesto.Items.FirstOrDefault(
+            candidato => candidato.Id == itemId && candidato.Tipo == TipoItemPresupuesto.ManoObra);
+
+        if (item is null)
+        {
+            return false;
+        }
+
+        presupuesto.Items.Remove(item);
+        db.PresupuestosItems.Remove(item);
+
+        if (presupuesto.Items.Count == 0)
+        {
+            db.Presupuestos.Remove(presupuesto);
+        }
+        else
+        {
+            presupuesto.RecalcularTotales();
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     public async Task<MovimientoCaja?> LiquidarOrdenAsync(
         int ordenId,
         MedioPago medioPago,

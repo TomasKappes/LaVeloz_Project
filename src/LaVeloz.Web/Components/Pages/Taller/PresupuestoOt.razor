@@ -3,6 +3,7 @@
 @inject IOrdenTrabajoService TallerService
 @inject IPresupuestoService PresupuestoService
 @inject IProductoService ProductoService
+@inject NavigationManager Navigation
 
 <PageTitle>Presupuesto de reparación - La Veloz</PageTitle>
 
@@ -303,6 +304,15 @@ else if (_detalle is not null)
     protected override async Task OnParametersSetAsync()
     {
         await CargarAsync();
+
+        // En OT sin presupuesto previo, la mano de obra se edita en Seguimiento.
+        if (_detalle is not null &&
+            !_detalle.RequierePresupuesto &&
+            _detalle.Estado == EstadoOrdenTrabajo.EnReparacion)
+        {
+            _detalle = null;
+            Navigation.NavigateTo($"/taller/{Id}/seguimiento");
+        }
     }
 
     private async Task CargarAsync()

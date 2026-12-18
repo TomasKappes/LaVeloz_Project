@@ -36,6 +36,18 @@ public interface ITallerRepository
 
     Task<bool> RechazarPresupuestoAsync(int ordenId, CancellationToken cancellationToken = default);
 
+    Task<int?> AgregarManoObraAsync(
+        int ordenId,
+        string descripcion,
+        int cantidad,
+        decimal precioUnitario,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> QuitarManoObraAsync(
+        int ordenId,
+        int itemId,
+        CancellationToken cancellationToken = default);
+
     Task<bool> AsignarRepuestoAsync(
         int ordenId,
         int productoId,

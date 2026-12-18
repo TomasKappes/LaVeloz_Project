@@ -92,8 +92,7 @@
             </MudTd>
             <MudTd DataLabel="Entrega estimada">@orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")</MudTd>
             <MudTd DataLabel="Acciones" Style="text-align: right;">
-                @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar ||
-                     (!orden.RequierePresupuesto && orden.Estado == EstadoOrdenTrabajo.EnReparacion))
+                @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar)
                 {
                     <MudButton Href="@($"/taller/{orden.Id}/presupuesto")"
                                Size="Size.Small"
