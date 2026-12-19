@@ -9,24 +9,21 @@
                           Label="Código *"
                           @bind-Value="Model.Codigo"
                           For="@(() => Model.Codigo)"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudTextField T="string"
                           Label="Marca"
                           @bind-Value="Model.Marca"
                           For="@(() => Model.Marca)"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12">
             <MudTextField T="string"
                           Label="Descripción *"
                           @bind-Value="Model.Descripcion"
                           For="@(() => Model.Descripcion)"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudTextField T="string"
@@ -34,16 +31,14 @@
                           HelperText="Ej.: Repuestos > Transmision"
                           @bind-Value="Model.Categoria"
                           For="@(() => Model.Categoria)"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudSelect T="string"
                        Label="Unidad *"
                        @bind-Value="Model.Unidad"
                        For="@(() => Model.Unidad)"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 @foreach (var unidad in Unidades)
                 {
                     <MudSelectItem Value="@unidad">@unidad</MudSelectItem>
@@ -51,20 +46,22 @@
             </MudSelect>
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudNumericField T="decimal"
-                             Label="Precio de costo *"
-                             @bind-Value="Model.PrecioCosto"
-                             For="@(() => Model.PrecioCosto)"
-                             Variant="Variant.Outlined"
-                             Margin="Margin.Dense" />
+            <div class="lv-data-field">
+                <MudNumericField T="decimal"
+                                 Label="Precio de costo *"
+                                 @bind-Value="Model.PrecioCosto"
+                                 For="@(() => Model.PrecioCosto)"
+                                 Variant="Variant.Outlined" />
+            </div>
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudNumericField T="decimal"
-                             Label="Precio de venta *"
-                             @bind-Value="Model.PrecioVenta"
-                             For="@(() => Model.PrecioVenta)"
-                             Variant="Variant.Outlined"
-                             Margin="Margin.Dense" />
+            <div class="lv-data-field">
+                <MudNumericField T="decimal"
+                                 Label="Precio de venta *"
+                                 @bind-Value="Model.PrecioVenta"
+                                 For="@(() => Model.PrecioVenta)"
+                                 Variant="Variant.Outlined" />
+            </div>
         </MudItem>
         @if (!EsEdicion)
         {
@@ -73,8 +70,7 @@
                                  Label="Stock inicial"
                                  @bind-Value="Model.StockInicial"
                                  For="@(() => Model.StockInicial)"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
             </MudItem>
         }
         <MudItem xs="12" sm="6">
@@ -82,16 +78,14 @@
                              Label="Stock mínimo *"
                              @bind-Value="Model.StockMinimo"
                              For="@(() => Model.StockMinimo)"
-                             Variant="Variant.Outlined"
-                             Margin="Margin.Dense" />
+                             Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudSelect T="DisponibilidadProducto"
                        Label="Disponible en *"
                        @bind-Value="Model.Disponibilidad"
                        For="@(() => Model.Disponibilidad)"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@DisponibilidadProducto.Venta">Venta</MudSelectItem>
                 <MudSelectItem Value="@DisponibilidadProducto.Taller">Taller</MudSelectItem>
                 <MudSelectItem Value="@DisponibilidadProducto.VentaYTaller">Venta y taller</MudSelectItem>

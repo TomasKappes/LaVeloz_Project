@@ -4,6 +4,7 @@
 
 <PageTitle>Reporte por sector - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Reporte de facturación por sector</MudText>
@@ -18,7 +19,7 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <div class="lv-toolbar lv-toolbar-tight">
         <div style="min-width: 170px;">
             <label class="lv-label" for="sector-desde">Desde</label>
@@ -37,25 +38,25 @@
 @if (_reporte is not null)
 {
     <div class="lv-cards mb-4">
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Total recaudado</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.Total)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Mano de obra (@_reporte.PorcentajeManoObra.ToString("0.#")%)</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.ManoObraTaller)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Repuestos en taller (@_reporte.PorcentajeRepuestos.ToString("0.#")%)</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.RepuestosTaller)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Ventas mostrador (@_reporte.PorcentajeMostrador.ToString("0.#")%)</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.VentasMostrador)</MudText>
         </MudPaper>
     </div>
 
-    <MudPaper Class="lv-card" Elevation="0">
+    <MudPaper Class="lv-entry-card" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Resumen por rubro</MudText>
         <MudTable T="FilaRubro" Items="FilasRubro" Hover="true" Elevation="0">
             <HeaderContent>
@@ -65,12 +66,13 @@
             </HeaderContent>
             <RowTemplate Context="fila">
                 <MudTd DataLabel="Rubro">@fila.Rubro</MudTd>
-                <MudTd DataLabel="Monto">@Formato.Moneda(fila.Monto)</MudTd>
-                <MudTd DataLabel="Porcentaje">@fila.Porcentaje.ToString("0.#")%</MudTd>
+                <MudTd DataLabel="Monto"><span class="lv-money">@Formato.Moneda(fila.Monto)</span></MudTd>
+                <MudTd DataLabel="Porcentaje"><span class="lv-data">@fila.Porcentaje.ToString("0.#")%</span></MudTd>
             </RowTemplate>
         </MudTable>
     </MudPaper>
 }
+</div>
 
 @code {
     private sealed record FilaRubro(string Rubro, decimal Monto, decimal Porcentaje);

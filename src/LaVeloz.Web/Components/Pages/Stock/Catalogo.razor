@@ -4,6 +4,7 @@
 
 <PageTitle>Catálogo de productos - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Catálogo de productos</MudText>
@@ -25,21 +26,19 @@
     </MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <div class="lv-toolbar">
         <div style="flex: 1; min-width: 240px;">
             <MudTextField T="string"
                           @bind-Value="_filtro"
                           Label="Buscar en el catálogo por código o nombre"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </div>
         <div style="min-width: 220px;">
             <MudSelect T="string"
                        Label="Categoría"
                        @bind-Value="_categoria"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todas</MudSelectItem>
                 @foreach (var categoria in _categorias)
                 {
@@ -73,15 +72,15 @@
             <MudTd DataLabel="Producto">@producto.Descripcion</MudTd>
             <MudTd DataLabel="Marca">@(string.IsNullOrWhiteSpace(producto.Marca) ? "—" : producto.Marca)</MudTd>
             <MudTd DataLabel="Categoría">@producto.Categoria</MudTd>
-            <MudTd DataLabel="Precio venta">@Formato.Moneda(producto.PrecioVenta)</MudTd>
+            <MudTd DataLabel="Precio venta"><span class="lv-money">@Formato.Moneda(producto.PrecioVenta)</span></MudTd>
             <MudTd DataLabel="Stock">
-                @producto.StockActual
+                <span class="lv-data">@producto.StockActual</span>
                 @if (producto.TieneStockBajo)
                 {
                     <span class="lv-badge lv-badge-danger">Bajo mínimo</span>
                 }
             </MudTd>
-            <MudTd DataLabel="Mínimo">@producto.StockMinimo</MudTd>
+            <MudTd DataLabel="Mínimo"><span class="lv-data">@producto.StockMinimo</span></MudTd>
             <MudTd DataLabel="Disponible en">@Formato.Disponibilidad(producto.Disponibilidad)</MudTd>
             <MudTd DataLabel="Acciones" Class="lv-col-actions">
                 <MudButton Href="@($"/stock/catalogo/{producto.Id}/editar")"
@@ -97,6 +96,7 @@
         </NoRecordsContent>
     </MudTable>
 </MudPaper>
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "ok")]

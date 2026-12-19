@@ -4,6 +4,7 @@
 
 <PageTitle>Reporte de ingresos - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Reporte consolidado de ingresos</MudText>
@@ -18,7 +19,7 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <div class="lv-toolbar lv-toolbar-tight">
         <div style="min-width: 170px;">
             <label class="lv-label" for="ingresos-desde">Desde</label>
@@ -29,7 +30,7 @@
             <input id="ingresos-hasta" type="date" class="lv-input" @bind="_hasta" />
         </div>
         <div style="min-width: 170px;">
-            <MudSelect T="string" Label="Medio de pago" @bind-Value="_filtroMedio" Variant="Variant.Outlined" Margin="Margin.Dense">
+            <MudSelect T="string" Label="Medio de pago" @bind-Value="_filtroMedio" Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                 <MudSelectItem Value="@nameof(MedioPago.Efectivo)">Efectivo</MudSelectItem>
                 <MudSelectItem Value="@nameof(MedioPago.Tarjeta)">Tarjeta</MudSelectItem>
@@ -45,25 +46,25 @@
 @if (_reporte is not null)
 {
     <div class="lv-cards mb-4">
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Efectivo</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalEfectivo)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Transferencia</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalTransferencia)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Tarjeta</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalTarjeta)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Total general</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.Total)</MudText>
         </MudPaper>
     </div>
 
-    <MudPaper Class="lv-card" Elevation="0">
+    <MudPaper Class="lv-entry-card" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Detalle de ingresos</MudText>
         <MudTable T="IngresoReporteFilaDto" Items="_reporte.Filas" Hover="true" Elevation="0">
             <HeaderContent>
@@ -81,7 +82,7 @@
                 <MudTd DataLabel="Comprobante">@(fila.OrigenReferencia ?? "—")</MudTd>
                 <MudTd DataLabel="Concepto">@fila.Concepto</MudTd>
                 <MudTd DataLabel="Medio">@Formato.MedioPagoTexto(fila.MedioPago)</MudTd>
-                <MudTd DataLabel="Importe">@Formato.Moneda(fila.Importe)</MudTd>
+                <MudTd DataLabel="Importe"><span class="lv-money">@Formato.Moneda(fila.Importe)</span></MudTd>
                 <MudTd DataLabel="Usuario">@fila.UsuarioNombre</MudTd>
             </RowTemplate>
             <NoRecordsContent>
@@ -90,6 +91,7 @@
         </MudTable>
     </MudPaper>
 }
+</div>
 
 @code {
     private ReporteIngresosDto? _reporte;

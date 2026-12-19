@@ -5,6 +5,7 @@
 
 <PageTitle>Caja diaria - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Caja diaria: apertura, movimientos y cierre</MudText>
@@ -30,7 +31,7 @@
 
 @if (_caja is null)
 {
-    <MudPaper Class="lv-card lv-narrow-card" Elevation="0">
+    <MudPaper Class="lv-entry-card lv-narrow-card" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-2">Apertura de caja</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted mb-3">
             No hay una caja abierta. Ingresá el monto inicial en efectivo para comenzar la jornada.
@@ -38,8 +39,7 @@
         <MudNumericField T="decimal"
                          Label="Monto inicial en efectivo"
                          @bind-Value="_nuevaCaja.MontoInicial"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
+                         Variant="Variant.Outlined" />
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
             Solo puede existir una caja abierta a la vez. Al cerrarla se calcula el arqueo por medio de pago.
         </MudAlert>
@@ -71,19 +71,19 @@ else
     }
 
     <div class="lv-cards mb-4">
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Monto inicial</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_caja.MontoInicial)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Ingresos</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_caja.TotalIngresos)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Egresos</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_caja.TotalEgresos)</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Saldo esperado</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_caja.SaldoEsperado)</MudText>
         </MudPaper>
@@ -91,23 +91,21 @@ else
 
     @if (_caja.Estado == EstadoCaja.Abierta)
     {
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Registrar movimiento</MudText>
             <div class="lv-form-grid">
                 <MudSelect T="TipoMovimientoCaja"
                            Label="Tipo *"
                            @bind-Value="_nuevoMovimiento.Tipo"
                            @bind-Value:after="OnTipoMovimientoChanged"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense">
+                           Variant="Variant.Outlined">
                     <MudSelectItem Value="@TipoMovimientoCaja.Egreso">Egreso</MudSelectItem>
                     <MudSelectItem Value="@TipoMovimientoCaja.Ingreso">Ingreso</MudSelectItem>
                 </MudSelect>
                 <MudSelect T="MedioPago"
                            Label="Medio de pago *"
                            @bind-Value="_nuevoMovimiento.MedioPago"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense">
+                           Variant="Variant.Outlined">
                     <MudSelectItem Value="@MedioPago.Efectivo">Efectivo</MudSelectItem>
                     <MudSelectItem Value="@MedioPago.Tarjeta">Tarjeta</MudSelectItem>
                     <MudSelectItem Value="@MedioPago.Transferencia">Transferencia</MudSelectItem>
@@ -117,8 +115,7 @@ else
                     <MudSelect T="OrigenMovimientoCaja"
                                Label="Categoría del egreso *"
                                @bind-Value="_nuevoMovimiento.OrigenTipo"
-                               Variant="Variant.Outlined"
-                               Margin="Margin.Dense">
+                               Variant="Variant.Outlined">
                         <MudSelectItem Value="@OrigenMovimientoCaja.Gasto">Gasto</MudSelectItem>
                         <MudSelectItem Value="@OrigenMovimientoCaja.Retiro">Retiro</MudSelectItem>
                         <MudSelectItem Value="@OrigenMovimientoCaja.Otro">Otro</MudSelectItem>
@@ -128,14 +125,12 @@ else
                     <MudTextField T="string"
                                   Label="Concepto *"
                                   @bind-Value="_nuevoMovimiento.Concepto"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                 </div>
                 <MudNumericField T="decimal"
                                  Label="Importe *"
                                  @bind-Value="_nuevoMovimiento.Importe"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
             </div>
             <div class="lv-toolbar lv-toolbar-actions">
                 <div class="lv-toolbar-spacer"></div>
@@ -149,7 +144,7 @@ else
         </MudPaper>
     }
 
-    <MudPaper Class="lv-card mb-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Movimientos de la jornada</MudText>
 
         <div class="lv-toolbar">
@@ -157,15 +152,13 @@ else
                 <MudTextField T="string"
                               Label="Buscar movimiento por concepto"
                               @bind-Value="_filtroConcepto"
-                              Variant="Variant.Outlined"
-                              Margin="Margin.Dense" />
+                              Variant="Variant.Outlined" />
             </div>
             <div style="min-width: 150px;">
                 <MudSelect T="string"
                            Label="Tipo"
                            @bind-Value="_filtroTipo"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense">
+                           Variant="Variant.Outlined">
                     <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                     <MudSelectItem Value="@nameof(TipoMovimientoCaja.Ingreso)">Ingreso</MudSelectItem>
                     <MudSelectItem Value="@nameof(TipoMovimientoCaja.Egreso)">Egreso</MudSelectItem>
@@ -175,8 +168,7 @@ else
                 <MudSelect T="string"
                            Label="Medio"
                            @bind-Value="_filtroMedio"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense">
+                           Variant="Variant.Outlined">
                     <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                     <MudSelectItem Value="@nameof(MedioPago.Efectivo)">Efectivo</MudSelectItem>
                     <MudSelectItem Value="@nameof(MedioPago.Tarjeta)">Tarjeta</MudSelectItem>
@@ -212,7 +204,7 @@ else
                         @Formato.TipoMovimientoCajaTexto(movimiento.Tipo)
                     </span>
                 </MudTd>
-                <MudTd DataLabel="Importe">@Formato.Moneda(movimiento.Importe)</MudTd>
+                <MudTd DataLabel="Importe"><span class="lv-money">@Formato.Moneda(movimiento.Importe)</span></MudTd>
                 <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
             </RowTemplate>
             <NoRecordsContent>
@@ -221,7 +213,7 @@ else
         </MudTable>
     </MudPaper>
 
-    <MudPaper Class="lv-card" Elevation="0">
+    <MudPaper Class="lv-entry-card" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">@(_caja.Estado == EstadoCaja.Abierta ? "Arqueo y cierre" : "Resultado del arqueo")</MudText>
 
         @if (_caja.Estado == EstadoCaja.Abierta)
@@ -230,18 +222,15 @@ else
                 <MudNumericField T="decimal"
                                  Label="Efectivo contado"
                                  @bind-Value="_cierre.DeclaradoEfectivo"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
                 <MudNumericField T="decimal"
                                  Label="Tarjeta (lote)"
                                  @bind-Value="_cierre.DeclaradoTarjeta"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
                 <MudNumericField T="decimal"
                                  Label="Transferencias"
                                  @bind-Value="_cierre.DeclaradoTransferencia"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
             </div>
         }
 
@@ -254,11 +243,11 @@ else
             </HeaderContent>
             <RowTemplate Context="resultado">
                 <MudTd DataLabel="Medio">@resultado.Medio</MudTd>
-                <MudTd DataLabel="Registrado">@Formato.Moneda(resultado.Registrado)</MudTd>
-                <MudTd DataLabel="Declarado">@Formato.Moneda(resultado.Declarado)</MudTd>
+                <MudTd DataLabel="Registrado"><span class="lv-money">@Formato.Moneda(resultado.Registrado)</span></MudTd>
+                <MudTd DataLabel="Declarado"><span class="lv-money">@Formato.Moneda(resultado.Declarado)</span></MudTd>
                 <MudTd DataLabel="Diferencia">
                     <span class="@(resultado.Diferencia != 0 ? "lv-diff" : string.Empty)">
-                        @Formato.Moneda(resultado.Diferencia)
+                        <span class="lv-money">@Formato.Moneda(resultado.Diferencia)</span>
                     </span>
                 </MudTd>
             </RowTemplate>
@@ -278,6 +267,7 @@ else
         }
     </MudPaper>
 }
+</div>
 
 @code {
     private sealed record ResultadoArqueo(string Medio, decimal Registrado, decimal Declarado)

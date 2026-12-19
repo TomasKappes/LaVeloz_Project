@@ -6,19 +6,21 @@
 
 <PageTitle>Nuevo producto - La Veloz</PageTitle>
 
-<MudText Typo="Typo.h5" Class="lv-page-title">Alta de producto en el catálogo</MudText>
-<MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Catálogo / Nuevo producto</MudText>
+<div class="lv-form-scope lv-form-narrow">
+    <MudText Typo="Typo.h5" Class="lv-page-title">Alta de producto en el catálogo</MudText>
+    <MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Catálogo / Nuevo producto</MudText>
 
-@if (_error is not null)
-{
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-        @_error
-    </MudAlert>
-}
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+            @_error
+        </MudAlert>
+    }
 
-<MudPaper Class="lv-card" Elevation="0">
-    <ProductoForm Model="_model" OnGuardar="GuardarAsync" TextoGuardar="Guardar producto" />
-</MudPaper>
+    <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card">
+        <ProductoForm Model="_model" OnGuardar="GuardarAsync" TextoGuardar="Guardar producto" />
+    </MudPaper>
+</div>
 
 @code {
     private CrearProductoRequest _model = new();

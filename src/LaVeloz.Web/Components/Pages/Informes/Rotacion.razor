@@ -5,6 +5,7 @@
 
 <PageTitle>Rotación de productos - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Ranking de rotación de productos</MudText>
@@ -20,7 +21,7 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <div class="lv-toolbar lv-toolbar-tight">
         <div style="min-width: 170px;">
             <label class="lv-label" for="rotacion-desde">Desde</label>
@@ -31,7 +32,7 @@
             <input id="rotacion-hasta" type="date" class="lv-input" @bind="_hasta" />
         </div>
         <div style="min-width: 220px;">
-            <MudSelect T="string" Label="Categoría" @bind-Value="_categoria" Variant="Variant.Outlined" Margin="Margin.Dense">
+            <MudSelect T="string" Label="Categoría" @bind-Value="_categoria" Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todas</MudSelectItem>
                 @foreach (var item in _categorias)
                 {
@@ -48,17 +49,17 @@
 @if (_reporte is not null)
 {
     <div class="lv-cards mb-4">
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Productos con movimiento</MudText>
             <MudText Typo="Typo.h5">@_reporte.Ranking.Count</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Productos sin movimiento</MudText>
             <MudText Typo="Typo.h5">@_reporte.SinMovimiento.Count</MudText>
         </MudPaper>
     </div>
 
-    <MudPaper Class="lv-card mb-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Ranking de mayor salida</MudText>
         <MudTable T="RotacionProductoDto" Items="_reporte.Ranking" Hover="true" Elevation="0">
             <HeaderContent>
@@ -69,7 +70,7 @@
             <RowTemplate Context="fila">
                 <MudTd DataLabel="Producto">@fila.Codigo — @fila.Descripcion</MudTd>
                 <MudTd DataLabel="Categoría">@fila.Categoria</MudTd>
-                <MudTd DataLabel="Unidades">@fila.Unidades</MudTd>
+                <MudTd DataLabel="Unidades"><span class="lv-data">@fila.Unidades</span></MudTd>
             </RowTemplate>
             <NoRecordsContent>
                 <MudText Class="pa-4 lv-muted">No hubo movimientos de productos en el período seleccionado.</MudText>
@@ -77,7 +78,7 @@
         </MudTable>
     </MudPaper>
 
-    <MudPaper Class="lv-card" Elevation="0">
+    <MudPaper Class="lv-entry-card" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Sin movimiento en el período</MudText>
         <MudTable T="ProductoSinMovimientoDto" Items="_reporte.SinMovimiento" Hover="true" Elevation="0">
             <HeaderContent>
@@ -89,8 +90,8 @@
             <RowTemplate Context="fila">
                 <MudTd DataLabel="Producto">@fila.Codigo — @fila.Descripcion</MudTd>
                 <MudTd DataLabel="Categoría">@fila.Categoria</MudTd>
-                <MudTd DataLabel="Stock">@fila.StockActual</MudTd>
-                <MudTd DataLabel="Capital inmovilizado">@Formato.Moneda(fila.CapitalInmovilizado)</MudTd>
+                <MudTd DataLabel="Stock"><span class="lv-data">@fila.StockActual</span></MudTd>
+                <MudTd DataLabel="Capital inmovilizado"><span class="lv-money">@Formato.Moneda(fila.CapitalInmovilizado)</span></MudTd>
             </RowTemplate>
             <NoRecordsContent>
                 <MudText Class="pa-4 lv-muted">Todos los productos tuvieron movimiento en el período.</MudText>
@@ -98,6 +99,7 @@
         </MudTable>
     </MudPaper>
 }
+</div>
 
 @code {
     private ReporteRotacionDto? _reporte;

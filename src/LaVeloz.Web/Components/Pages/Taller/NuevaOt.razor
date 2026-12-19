@@ -7,74 +7,76 @@
 
 <PageTitle>Nuevo ingreso al taller - La Veloz</PageTitle>
 
-<div class="lv-toolbar">
-    <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Ingreso de rodado al taller</MudText>
-        <MudText Typo="Typo.body2" Class="lv-muted">Taller / Nueva orden de trabajo</MudText>
-    </div>
-    <div class="lv-toolbar-spacer"></div>
-    <MudButton Href="/taller" Variant="Variant.Text">Volver al panel</MudButton>
-</div>
-
-@if (_error is not null)
-{
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-        @_error
-    </MudAlert>
-}
-
-@if (!string.IsNullOrWhiteSpace(_mensajeExito))
-{
-    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
-        @_mensajeExito
-    </MudAlert>
-}
-
-<MudPaper Class="lv-card" Elevation="0">
-    <MudText Typo="Typo.h6" Class="mb-3">Paso 1 — Cliente y bicicleta</MudText>
-
-    <div class="lv-toolbar">
-        <div style="flex: 1; min-width: 240px;">
-            <MudTextField T="string"
-                          @bind-Value="_filtroCliente"
-                          Label="Buscar cliente por nombre o DNI"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+<div class="lv-form-scope lv-form-narrow">
+    <div class="lv-toolbar lv-entry-header">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Ingreso de rodado al taller</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">Taller / Nueva orden de trabajo</MudText>
         </div>
-        <MudButton OnClick="BuscarClientesAsync"
-                   Variant="Variant.Outlined"
-                   Color="Color.Primary"
-                   StartIcon="@Icons.Material.Filled.Search">
-            Buscar cliente
-        </MudButton>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/taller" Variant="Variant.Text">Volver al panel</MudButton>
     </div>
 
-    <div class="lv-form-grid">
-        <MudSelect T="int"
-                   Label="Cliente *"
-                   @bind-Value="_request.ClienteId"
-                   @bind-Value:after="OnClienteSeleccionado"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
-            @foreach (var cliente in _clientes)
-            {
-                <MudSelectItem Value="@cliente.Id">@($"{cliente.Nombre} — {cliente.Dni}")</MudSelectItem>
-            }
-        </MudSelect>
-        <MudSelect T="int"
-                   Label="Bicicleta del cliente *"
-                   @bind-Value="_request.RodadoId"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense"
-                   Disabled="@(_request.ClienteId == 0 || _rodados.Count == 0)">
-            @foreach (var rodado in _rodados)
-            {
-                <MudSelectItem Value="@rodado.Id">@DescripcionRodado(rodado)</MudSelectItem>
-            }
-        </MudSelect>
-    </div>
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+            @_error
+        </MudAlert>
+    }
 
-    <div class="lv-toolbar lv-toolbar-actions-xs lv-toolbar-gap-sm">
+    @if (!string.IsNullOrWhiteSpace(_mensajeExito))
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+            @_mensajeExito
+        </MudAlert>
+    }
+
+    <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card mb-6">
+        <MudText Typo="Typo.h6" Class="lv-entry-title mb-4">Paso 1 — Cliente y bicicleta</MudText>
+
+        <div class="lv-toolbar lv-entry-search-row">
+            <div class="lv-entry-search-field">
+                <MudTextField T="string"
+                              @bind-Value="_filtroCliente"
+                              Label="Buscar cliente por nombre o DNI"
+                              Variant="Variant.Outlined" />
+            </div>
+            <MudButton OnClick="BuscarClientesAsync"
+                       Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Search">
+                Buscar cliente
+            </MudButton>
+        </div>
+
+        <MudGrid Spacing="3" Class="lv-entry-grid">
+            <MudItem xs="12" md="6">
+                <MudSelect T="int"
+                           Label="Cliente *"
+                           @bind-Value="_request.ClienteId"
+                           @bind-Value:after="OnClienteSeleccionado"
+                           Variant="Variant.Outlined">
+                    @foreach (var cliente in _clientes)
+                    {
+                        <MudSelectItem Value="@cliente.Id">@($"{cliente.Nombre} — {cliente.Dni}")</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudSelect T="int"
+                           Label="Bicicleta del cliente *"
+                           @bind-Value="_request.RodadoId"
+                           Variant="Variant.Outlined"
+                           Disabled="@(_request.ClienteId == 0 || _rodados.Count == 0)">
+                    @foreach (var rodado in _rodados)
+                    {
+                        <MudSelectItem Value="@rodado.Id">@DescripcionRodado(rodado)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+
+        <div class="lv-toolbar lv-toolbar-actions-xs lv-toolbar-gap-sm lv-entry-inline-actions">
         <MudButton OnClick="ToggleNuevoCliente"
                    Variant="Variant.Text"
                    Color="Color.Primary"
@@ -123,39 +125,33 @@
                                       Label="Nombre y apellido *"
                                       @bind-Value="_nuevoCliente.Nombre"
                                       For="@(() => _nuevoCliente.Nombre)"
-                                      Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
+                                      Variant="Variant.Outlined" />
                     </div>
                     <MudTextField T="string"
                                   Label="DNI / CUIT *"
                                   @bind-Value="_nuevoCliente.Dni"
                                   For="@(() => _nuevoCliente.Dni)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudTextField T="string"
                                   Label="Teléfono / WhatsApp *"
                                   @bind-Value="_nuevoCliente.Telefono"
                                   For="@(() => _nuevoCliente.Telefono)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudTextField T="string"
                                   Label="Correo electrónico"
                                   @bind-Value="_nuevoCliente.Email"
                                   For="@(() => _nuevoCliente.Email)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudTextField T="string"
                                   Label="Domicilio"
                                   @bind-Value="_nuevoCliente.Domicilio"
                                   For="@(() => _nuevoCliente.Domicilio)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudTextField T="string"
                                   Label="Localidad"
                                   @bind-Value="_nuevoCliente.Localidad"
                                   For="@(() => _nuevoCliente.Localidad)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                 </div>
                 <div class="lv-toolbar lv-toolbar-actions">
                     <MudButton OnClick="CancelarNuevoCliente" Variant="Variant.Text">Cancelar</MudButton>
@@ -192,19 +188,16 @@
                                   Label="Marca *"
                                   @bind-Value="_nuevoRodado.Marca"
                                   For="@(() => _nuevoRodado.Marca)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudTextField T="string"
                                   Label="Modelo *"
                                   @bind-Value="_nuevoRodado.Modelo"
                                   For="@(() => _nuevoRodado.Modelo)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudSelect T="string"
                                Label="Tipo / rodado"
                                @bind-Value="_nuevoRodado.Tipo"
-                               Variant="Variant.Outlined"
-                               Margin="Margin.Dense">
+                               Variant="Variant.Outlined">
                         @foreach (var tipo in TiposRodado)
                         {
                             <MudSelectItem Value="@tipo">@(string.IsNullOrEmpty(tipo) ? "Sin especificar" : tipo)</MudSelectItem>
@@ -214,21 +207,18 @@
                                   Label="Color"
                                   @bind-Value="_nuevoRodado.Color"
                                   For="@(() => _nuevoRodado.Color)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <MudTextField T="string"
                                   Label="N° de cuadro"
                                   @bind-Value="_nuevoRodado.NumeroCuadro"
                                   For="@(() => _nuevoRodado.NumeroCuadro)"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                     <div class="lv-form-full">
                         <MudTextField T="string"
                                       Label="Observaciones"
                                       @bind-Value="_nuevoRodado.Observaciones"
                                       For="@(() => _nuevoRodado.Observaciones)"
                                       Variant="Variant.Outlined"
-                                      Margin="Margin.Dense"
                                       Lines="2" />
                     </div>
                 </div>
@@ -245,76 +235,82 @@
             </EditForm>
         </MudPaper>
     }
+    </MudPaper>
 
-    <MudText Typo="Typo.h6" Class="mt-4 mb-3">Paso 2 — Motivo de ingreso</MudText>
+    <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card mb-6">
+        <MudText Typo="Typo.h6" Class="lv-entry-title mb-4">Paso 2 — Motivo de ingreso</MudText>
 
-    <div class="lv-form-grid">
-        <div class="lv-form-full">
-            <MudCheckBox T="bool"
-                         Label="El cliente solicita presupuesto previo"
-                         @bind-Value="_request.RequierePresupuesto"
-                         Color="Color.Primary"
-                         Dense="true" />
-            <MudText Typo="Typo.caption" Class="lv-muted">
-                Si lo marcás, la OT nace en "En diagnóstico" y requiere presupuesto aprobado.
-                Si no lo marcás, se crea directamente en "En reparación" y podés cargar un presupuesto interno opcional para la mano de obra.
-            </MudText>
-        </div>
-        <MudSelect T="int"
-                   Label="Mecánico asignado *"
-                   @bind-Value="_request.MecanicoId"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
-            @foreach (var mecanico in _mecanicos)
+        <MudGrid Spacing="3" Class="lv-entry-grid">
+            <MudItem xs="12">
+                <div class="lv-entry-check-block">
+                    <MudCheckBox T="bool"
+                                 Label="El cliente solicita presupuesto previo"
+                                 @bind-Value="_request.RequierePresupuesto"
+                                 Color="Color.Primary"
+                                 Dense="true" />
+                    <MudText Typo="Typo.caption" Class="lv-muted lv-entry-check-help">
+                        Si lo marcás, la OT nace en "En diagnóstico" y requiere presupuesto aprobado.
+                        Si no lo marcás, se crea directamente en "En reparación" y podés cargar un presupuesto interno opcional para la mano de obra.
+                    </MudText>
+                </div>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudSelect T="int"
+                           Label="Mecánico asignado *"
+                           @bind-Value="_request.MecanicoId"
+                           Variant="Variant.Outlined">
+                    @foreach (var mecanico in _mecanicos)
+                    {
+                        <MudSelectItem Value="@mecanico.Id">@mecanico.Nombre</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <div class="lv-entry-info">
+                    <MudText Typo="Typo.caption" Class="lv-muted">Fecha estimada de entrega</MudText>
+                    <MudText Typo="Typo.body2">Se calcula automáticamente: ingreso + 48-72 h hábiles.</MudText>
+                </div>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string"
+                              Label="Falla declarada por el cliente *"
+                              @bind-Value="_request.FallaDeclarada"
+                              Variant="Variant.Outlined"
+                              Lines="3" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string"
+                              Label="Trabajos solicitados"
+                              @bind-Value="_request.TrabajosSolicitados"
+                              Variant="Variant.Outlined"
+                              Lines="2" />
+            </MudItem>
+        </MudGrid>
+
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-entry-confirm-alert mt-4">
+            @if (_request.RequierePresupuesto)
             {
-                <MudSelectItem Value="@mecanico.Id">@mecanico.Nombre</MudSelectItem>
+                <span>Al confirmar se genera una OT con código único en estado <strong>En diagnóstico</strong>. El cliente solicitó presupuesto previo.</span>
             }
-        </MudSelect>
-        <div>
-            <MudText Typo="Typo.caption" Class="lv-muted">Fecha estimada de entrega</MudText>
-            <MudText Typo="Typo.body2">Se calcula automáticamente: ingreso + 48-72 h hábiles.</MudText>
-        </div>
-        <div class="lv-form-full">
-            <MudTextField T="string"
-                          Label="Falla declarada por el cliente *"
-                          @bind-Value="_request.FallaDeclarada"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense"
-                          Lines="3" />
-        </div>
-        <div class="lv-form-full">
-            <MudTextField T="string"
-                          Label="Trabajos solicitados"
-                          @bind-Value="_request.TrabajosSolicitados"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense"
-                          Lines="2" />
-        </div>
-    </div>
+            else
+            {
+                <span>Al confirmar se genera una OT con código único directamente en estado <strong>En reparación</strong> (sin presupuesto previo).</span>
+            }
+        </MudAlert>
 
-    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="mt-3">
-        @if (_request.RequierePresupuesto)
-        {
-            <span>Al confirmar se genera una OT con código único en estado <strong>En diagnóstico</strong>. El cliente solicitó presupuesto previo.</span>
-        }
-        else
-        {
-            <span>Al confirmar se genera una OT con código único directamente en estado <strong>En reparación</strong> (sin presupuesto previo).</span>
-        }
-    </MudAlert>
-
-    <div class="lv-toolbar lv-toolbar-actions">
-        <MudButton OnClick="LimpiarFormulario" Variant="Variant.Text">Limpiar formulario</MudButton>
-        <div class="lv-toolbar-spacer"></div>
-        <MudButton Href="/taller" Variant="Variant.Text">Cancelar</MudButton>
-        <MudButton OnClick="GuardarAsync"
-                   Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   Disabled="@_guardando">
-            Confirmar ingreso y generar OT
-        </MudButton>
-    </div>
-</MudPaper>
+        <div class="lv-toolbar lv-toolbar-actions lv-entry-final-actions">
+            <MudButton OnClick="LimpiarFormulario" Variant="Variant.Text">Limpiar formulario</MudButton>
+            <div class="lv-toolbar-spacer"></div>
+            <MudButton Href="/taller" Variant="Variant.Text">Cancelar</MudButton>
+            <MudButton OnClick="GuardarAsync"
+                       Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="@_guardando">
+                Confirmar ingreso y generar OT
+            </MudButton>
+        </div>
+    </MudPaper>
+</div>
 
 @code {
     private CrearOrdenTrabajoRequest _request = new();

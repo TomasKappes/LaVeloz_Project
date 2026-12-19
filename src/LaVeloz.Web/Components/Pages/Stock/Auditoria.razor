@@ -6,6 +6,7 @@
 
 <PageTitle>Auditoría de inventario - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <MudText Typo="Typo.h5" Class="lv-page-title">Ajustes manuales e historial de movimientos</MudText>
 <MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Auditoría de inventario</MudText>
 
@@ -16,7 +17,7 @@
     </MudAlert>
 }
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Nuevo ajuste manual</MudText>
 
     <div class="lv-form-grid">
@@ -24,8 +25,7 @@
                    Label="Producto"
                    @bind-Value="_ajuste.ProductoId"
                    @bind-Value:after="OnProductoSeleccionado"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
+                   Variant="Variant.Outlined">
             @foreach (var producto in _productos)
             {
                 <MudSelectItem Value="@producto.Id">@($"{producto.Codigo} — {producto.Descripcion}")</MudSelectItem>
@@ -33,18 +33,16 @@
         </MudSelect>
         <div>
             <MudText Typo="Typo.caption" Class="lv-muted">Stock en sistema</MudText>
-            <MudText Typo="Typo.body1">@(ProductoSeleccionado?.StockActual.ToString() ?? "—")</MudText>
+            <MudText Typo="Typo.body1" Class="lv-data">@(ProductoSeleccionado?.StockActual.ToString() ?? "—")</MudText>
         </div>
         <MudNumericField T="int"
                          Label="Conteo físico"
                          @bind-Value="_ajuste.ConteoFisico"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
+                         Variant="Variant.Outlined" />
         <MudSelect T="MotivoAjuste"
                    Label="Motivo"
                    @bind-Value="_ajuste.Motivo"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
+                   Variant="Variant.Outlined">
             <MudSelectItem Value="@MotivoAjuste.Rotura">Rotura</MudSelectItem>
             <MudSelectItem Value="@MotivoAjuste.Perdida">Pérdida</MudSelectItem>
             <MudSelectItem Value="@MotivoAjuste.Balance">Balance</MudSelectItem>
@@ -54,7 +52,6 @@
                           Label="Justificación (obligatoria) *"
                           @bind-Value="_ajuste.Justificacion"
                           Variant="Variant.Outlined"
-                          Margin="Margin.Dense"
                           Lines="2" />
         </div>
     </div>
@@ -82,7 +79,7 @@
     </div>
 </MudPaper>
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Historial de trazabilidad del inventario</MudText>
 
     <div class="lv-toolbar">
@@ -90,15 +87,13 @@
             <MudTextField T="string"
                           Label="Buscar movimientos del producto"
                           @bind-Value="_filtroProducto"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </div>
         <div style="min-width: 160px;">
             <MudSelect T="string"
                        Label="Tipo"
                        @bind-Value="_tipoFiltro"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                 <MudSelectItem Value="@nameof(TipoMovimientoStock.Ajuste)">Ajuste</MudSelectItem>
                 <MudSelectItem Value="@nameof(TipoMovimientoStock.SalidaOt)">Salida OT</MudSelectItem>
@@ -110,8 +105,7 @@
             <MudSelect T="string"
                        Label="Período"
                        @bind-Value="_periodo"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                 <MudSelectItem Value="7">Últimos 7 días</MudSelectItem>
                 <MudSelectItem Value="30">Último mes</MudSelectItem>
@@ -147,8 +141,8 @@
             </MudTd>
             <MudTd DataLabel="Producto">@movimiento.ProductoCodigo — @movimiento.ProductoDescripcion</MudTd>
             <MudTd DataLabel="Origen / justificación">@DescripcionMovimiento(movimiento)</MudTd>
-            <MudTd DataLabel="Cantidad">@CantidadConSigno(movimiento.Cantidad)</MudTd>
-            <MudTd DataLabel="Saldo">@movimiento.StockDespues</MudTd>
+            <MudTd DataLabel="Cantidad"><span class="lv-data">@CantidadConSigno(movimiento.Cantidad)</span></MudTd>
+            <MudTd DataLabel="Saldo"><span class="lv-data">@movimiento.StockDespues</span></MudTd>
             <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
             <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton OnClick="() => _movimientoDetalle = movimiento"
@@ -167,7 +161,7 @@
 
 @if (_movimientoDetalle is not null)
 {
-    <MudPaper Class="lv-card mt-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mt-4" Elevation="0">
         <div class="lv-toolbar lv-toolbar-compact">
             <MudText Typo="Typo.h6" Class="lv-title-inline">Detalle del movimiento</MudText>
             <div class="lv-toolbar-spacer"></div>
@@ -179,11 +173,12 @@
         <MudText Typo="Typo.body2"><strong>Motivo:</strong> @Formato.MotivoAjusteTexto(_movimientoDetalle.Motivo)</MudText>
         <MudText Typo="Typo.body2"><strong>Origen:</strong> @(_movimientoDetalle.OrigenReferencia ?? "—")</MudText>
         <MudText Typo="Typo.body2"><strong>Justificación:</strong> @(_movimientoDetalle.Justificacion ?? "—")</MudText>
-        <MudText Typo="Typo.body2"><strong>Cantidad:</strong> @CantidadConSigno(_movimientoDetalle.Cantidad)</MudText>
-        <MudText Typo="Typo.body2"><strong>Stock:</strong> @_movimientoDetalle.StockAntes → @_movimientoDetalle.StockDespues</MudText>
+        <MudText Typo="Typo.body2"><strong>Cantidad:</strong> <span class="lv-data">@CantidadConSigno(_movimientoDetalle.Cantidad)</span></MudText>
+        <MudText Typo="Typo.body2"><strong>Stock:</strong> <span class="lv-data">@_movimientoDetalle.StockAntes → @_movimientoDetalle.StockDespues</span></MudText>
         <MudText Typo="Typo.body2"><strong>Usuario:</strong> @_movimientoDetalle.UsuarioNombre</MudText>
     </MudPaper>
 }
+</div>
 
 @code {
     private List<ProductoDto> _productos = [];

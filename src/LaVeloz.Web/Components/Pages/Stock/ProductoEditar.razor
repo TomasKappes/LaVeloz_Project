@@ -5,33 +5,35 @@
 
 <PageTitle>Editar producto - La Veloz</PageTitle>
 
-<MudText Typo="Typo.h5" Class="lv-page-title">Editar producto</MudText>
-<MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Catálogo / Editar producto</MudText>
+<div class="lv-form-scope lv-form-narrow">
+    <MudText Typo="Typo.h5" Class="lv-page-title">Editar producto</MudText>
+    <MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Catálogo / Editar producto</MudText>
 
-@if (_noEncontrado)
-{
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-        El producto que intentás editar no existe.
-    </MudAlert>
-    <MudButton Href="/stock/catalogo" Variant="Variant.Filled" Color="Color.Primary">Volver al catálogo</MudButton>
-}
-else if (_model is not null && _producto is not null)
-{
-    @if (_error is not null)
+    @if (_noEncontrado)
     {
         <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-            @_error
+            El producto que intentás editar no existe.
         </MudAlert>
+        <MudButton Href="/stock/catalogo" Variant="Variant.Filled" Color="Color.Primary">Volver al catálogo</MudButton>
     }
+    else if (_model is not null && _producto is not null)
+    {
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+                @_error
+            </MudAlert>
+        }
 
-    <MudPaper Class="lv-card" Elevation="0">
-        <ProductoForm Model="_model"
-                      OnGuardar="GuardarAsync"
-                      EsEdicion="true"
-                      StockActual="_producto.StockActual"
-                      TextoGuardar="Guardar cambios" />
-    </MudPaper>
-}
+        <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card">
+            <ProductoForm Model="_model"
+                          OnGuardar="GuardarAsync"
+                          EsEdicion="true"
+                          StockActual="_producto.StockActual"
+                          TextoGuardar="Guardar cambios" />
+        </MudPaper>
+    }
+</div>
 
 @code {
     [Parameter] public int Id { get; set; }

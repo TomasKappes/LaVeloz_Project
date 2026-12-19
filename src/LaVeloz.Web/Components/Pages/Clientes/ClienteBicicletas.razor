@@ -6,6 +6,7 @@
 
 <PageTitle>Bicicletas del cliente - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Bicicletas del cliente</MudText>
@@ -30,14 +31,14 @@ else
         </MudAlert>
     }
 
-    <MudPaper Class="lv-card mb-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6">@_cliente.Nombre</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">
             DNI: @_cliente.Dni · Teléfono: @_cliente.Telefono · Bicicletas: @_rodados.Count
         </MudText>
     </MudPaper>
 
-    <MudPaper Class="lv-card mb-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Rodados asociados</MudText>
         <MudTable T="RodadoDto" Items="_rodados" Hover="true" Elevation="0">
             <HeaderContent>
@@ -75,7 +76,7 @@ else
 
     <AuthorizeView Roles="Mecanico,Dueno">
         <Authorized Context="autorizadoRodado">
-            <MudPaper Class="lv-card" Elevation="0">
+            <MudPaper Class="lv-entry-card" Elevation="0">
                 <MudText Typo="Typo.h6" Class="mb-3">
                     @(_rodadoEditandoId.HasValue ? "Editar rodado" : "Registrar nuevo rodado")
                 </MudText>
@@ -87,19 +88,16 @@ else
                                       Label="Marca *"
                                       @bind-Value="_model.Marca"
                                       For="@(() => _model.Marca)"
-                                      Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
+                                      Variant="Variant.Outlined" />
                         <MudTextField T="string"
                                       Label="Modelo *"
                                       @bind-Value="_model.Modelo"
                                       For="@(() => _model.Modelo)"
-                                      Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
+                                      Variant="Variant.Outlined" />
                         <MudSelect T="string"
                                    Label="Tipo / rodado"
                                    @bind-Value="_model.Tipo"
-                                   Variant="Variant.Outlined"
-                                   Margin="Margin.Dense">
+                                   Variant="Variant.Outlined">
                             @foreach (var tipo in TiposRodado)
                             {
                                 <MudSelectItem Value="@tipo">@(string.IsNullOrEmpty(tipo) ? "Sin especificar" : tipo)</MudSelectItem>
@@ -109,21 +107,18 @@ else
                                       Label="Color"
                                       @bind-Value="_model.Color"
                                       For="@(() => _model.Color)"
-                                      Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
+                                      Variant="Variant.Outlined" />
                         <MudTextField T="string"
                                       Label="N° de cuadro"
                                       @bind-Value="_model.NumeroCuadro"
                                       For="@(() => _model.NumeroCuadro)"
-                                      Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
+                                      Variant="Variant.Outlined" />
                         <div class="lv-form-full">
                             <MudTextField T="string"
                                           Label="Observaciones"
                                           @bind-Value="_model.Observaciones"
                                           For="@(() => _model.Observaciones)"
                                           Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
                                           Lines="2" />
                         </div>
                     </div>
@@ -161,6 +156,7 @@ else
         </NotAuthorized>
     </AuthorizeView>
 }
+</div>
 
 @code {
     [Parameter] public int Id { get; set; }

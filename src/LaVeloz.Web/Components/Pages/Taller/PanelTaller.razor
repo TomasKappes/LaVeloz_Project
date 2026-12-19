@@ -4,6 +4,7 @@
 
 <PageTitle>Panel del taller - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Panel del taller</MudText>
@@ -28,22 +29,22 @@
 @if (_panel is not null)
 {
     <div class="lv-cards mb-4">
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">En diagnóstico</MudText>
             <MudText Typo="Typo.h4">@_panel.EnDiagnostico</MudText>
             <MudText Typo="Typo.caption" Class="lv-muted">Ingresos a evaluar</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Por aprobar</MudText>
             <MudText Typo="Typo.h4">@_panel.PorAprobar</MudText>
             <MudText Typo="Typo.caption" Class="lv-muted">Presupuestos enviados</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">En reparación</MudText>
             <MudText Typo="Typo.h4">@_panel.EnReparacion</MudText>
             <MudText Typo="Typo.caption" Class="lv-muted">Plazo 48-72 h hábiles</MudText>
         </MudPaper>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Finalizadas</MudText>
             <MudText Typo="Typo.h4">@_panel.Finalizado</MudText>
             <MudText Typo="Typo.caption" Class="lv-muted">Listas para entregar</MudText>
@@ -51,14 +52,13 @@
     </div>
 }
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <div class="lv-toolbar">
         <div style="flex: 1; min-width: 260px;">
             <MudTextField T="string"
                           @bind-Value="_filtro"
                           Label="Buscar OT por número, cliente o bicicleta"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </div>
         <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
             Buscar
@@ -127,6 +127,7 @@
         </NoRecordsContent>
     </MudTable>
 </MudPaper>
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "ok")]

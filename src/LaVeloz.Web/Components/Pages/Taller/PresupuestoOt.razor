@@ -7,6 +7,7 @@
 
 <PageTitle>Presupuesto de reparación - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 @if (_noEncontrado)
 {
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
@@ -39,7 +40,7 @@ else if (_detalle is not null)
         <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
     }
 
-    <MudPaper Class="lv-card mb-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
         <div class="lv-toolbar lv-toolbar-compact">
             <MudText Typo="Typo.h6" Class="lv-title-inline">@_detalle.Codigo</MudText>
             <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
@@ -64,13 +65,12 @@ else if (_detalle is not null)
 
     @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
     {
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Diagnóstico del mecánico</MudText>
             <MudTextField T="string"
                           Label="Diagnóstico"
                           @bind-Value="_diagnostico"
                           Variant="Variant.Outlined"
-                          Margin="Margin.Dense"
                           Lines="2" />
             <div class="lv-toolbar lv-toolbar-actions-sm">
                 <div class="lv-toolbar-spacer"></div>
@@ -83,7 +83,7 @@ else if (_detalle is not null)
 
     @if (PuedeEditar)
     {
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">
                 @(_detalle.RequierePresupuesto ? "Items del presupuesto" : "Items del presupuesto de referencia (opcional)")
             </MudText>
@@ -100,9 +100,9 @@ else if (_detalle is not null)
                 <RowTemplate Context="item">
                     <MudTd DataLabel="Tipo">@Formato.TipoItem(item.Tipo)</MudTd>
                     <MudTd DataLabel="Descripción">@item.Descripcion</MudTd>
-                    <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
-                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
-                    <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Cantidad * item.PrecioUnitario)</MudTd>
+                    <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+                    <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+                    <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Cantidad * item.PrecioUnitario)</span></MudTd>
                     <MudTd DataLabel="Acción" Class="lv-col-actions">
                         <MudButton OnClick="() => _items.Remove(item)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error">
                             Quitar
@@ -119,8 +119,7 @@ else if (_detalle is not null)
                 <MudSelect T="TipoItemPresupuesto"
                            Label="Tipo de item"
                            @bind-Value="_nuevoItem.Tipo"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense">
+                           Variant="Variant.Outlined">
                     <MudSelectItem Value="@TipoItemPresupuesto.Repuesto">Repuesto</MudSelectItem>
                     <MudSelectItem Value="@TipoItemPresupuesto.ManoObra">Mano de obra</MudSelectItem>
                     <MudSelectItem Value="@TipoItemPresupuesto.Adicional">Adicional</MudSelectItem>
@@ -131,8 +130,7 @@ else if (_detalle is not null)
                                Label="Repuesto del catálogo (opcional)"
                                @bind-Value="_productoSeleccionadoId"
                                @bind-Value:after="OnProductoSeleccionado"
-                               Variant="Variant.Outlined"
-                               Margin="Margin.Dense">
+                               Variant="Variant.Outlined">
                         <MudSelectItem Value="0">Sin producto del catálogo</MudSelectItem>
                         @foreach (var producto in _productos)
                         {
@@ -144,19 +142,16 @@ else if (_detalle is not null)
                     <MudTextField T="string"
                                   Label="Descripción *"
                                   @bind-Value="_nuevoItem.Descripcion"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                 </div>
                 <MudNumericField T="int"
                                  Label="Cantidad"
                                  @bind-Value="_nuevoItem.Cantidad"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
                 <MudNumericField T="decimal"
                                  Label="Precio unitario"
                                  @bind-Value="_nuevoItem.PrecioUnitario"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
             </div>
             <div class="lv-toolbar lv-toolbar-actions-sm">
                 <div class="lv-toolbar-spacer"></div>
@@ -166,7 +161,7 @@ else if (_detalle is not null)
             </div>
         </MudPaper>
 
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <div class="lv-cards mb-4">
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Repuestos</MudText>
@@ -186,7 +181,6 @@ else if (_detalle is not null)
                           Label="@(_detalle.Presupuesto is not null && _detalle.RequierePresupuesto ? "Justificación del cambio (obligatoria)" : "Justificación (opcional)")"
                           @bind-Value="_justificacion"
                           Variant="Variant.Outlined"
-                          Margin="Margin.Dense"
                           Lines="2" />
             @if (_detalle.RequierePresupuesto)
             {
@@ -216,7 +210,7 @@ else if (_detalle is not null)
 
         @if (_detalle.RequierePresupuesto && _detalle.Estado == EstadoOrdenTrabajo.PorAprobar)
         {
-            <MudPaper Class="lv-card" Elevation="0">
+            <MudPaper Class="lv-entry-card" Elevation="0">
                 <MudText Typo="Typo.h6" Class="mb-2">Aprobación del cliente</MudText>
                 <MudText Typo="Typo.body2" Class="lv-muted mb-3">
                     El presupuesto está pendiente de aprobación. Al aprobarlo, la OT pasa a "En reparación".
@@ -234,7 +228,7 @@ else if (_detalle is not null)
     }
     else if (_detalle.Presupuesto is not null)
     {
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <div class="lv-toolbar lv-toolbar-compact">
                 <MudText Typo="Typo.h6" Class="lv-title-inline">Presupuesto</MudText>
                 <span class="lv-badge @ClaseBadgePresupuesto(_detalle.Presupuesto.Estado)">@Formato.EstadoPresupuestoTexto(_detalle.Presupuesto.Estado)</span>
@@ -250,15 +244,15 @@ else if (_detalle is not null)
                 <RowTemplate Context="item">
                     <MudTd DataLabel="Tipo">@Formato.TipoItem(item.Tipo)</MudTd>
                     <MudTd DataLabel="Descripción">@item.Descripcion</MudTd>
-                    <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
-                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
-                    <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Subtotal)</MudTd>
+                    <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+                    <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+                    <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Subtotal)</span></MudTd>
                 </RowTemplate>
             </MudTable>
             <MudText Typo="Typo.body2" Class="mt-3">
-                <strong>Repuestos:</strong> @Formato.Moneda(_detalle.Presupuesto.TotalRepuestos) ·
-                <strong>Mano de obra:</strong> @Formato.Moneda(_detalle.Presupuesto.TotalManoObra) ·
-                <strong>Total:</strong> @Formato.Moneda(_detalle.Presupuesto.Total)
+                <strong>Repuestos:</strong> <span class="lv-money">@Formato.Moneda(_detalle.Presupuesto.TotalRepuestos)</span> ·
+                <strong>Mano de obra:</strong> <span class="lv-money">@Formato.Moneda(_detalle.Presupuesto.TotalManoObra)</span> ·
+                <strong>Total:</strong> <span class="lv-money">@Formato.Moneda(_detalle.Presupuesto.Total)</span>
             </MudText>
             @if (!string.IsNullOrWhiteSpace(_detalle.Presupuesto.Justificacion))
             {
@@ -267,6 +261,7 @@ else if (_detalle is not null)
         </MudPaper>
     }
 }
+</div>
 
 @code {
     [Parameter] public int Id { get; set; }

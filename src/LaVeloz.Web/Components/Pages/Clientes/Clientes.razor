@@ -4,6 +4,7 @@
 
 <PageTitle>Clientes - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Clientes</MudText>
     <div class="lv-toolbar-spacer"></div>
@@ -22,14 +23,13 @@
     </MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <div class="lv-toolbar">
         <div style="flex: 1; min-width: 260px;">
             <MudTextField T="string"
                           @bind-Value="_filtro"
                           Label="Buscar cliente por nombre, DNI o teléfono"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </div>
         <MudButton OnClick="BuscarAsync"
                    Variant="Variant.Filled"
@@ -74,6 +74,7 @@
         </NoRecordsContent>
     </MudTable>
 </MudPaper>
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "ok")]

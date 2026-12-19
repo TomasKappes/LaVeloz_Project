@@ -5,21 +5,23 @@
 
 <PageTitle>Nuevo cliente - La Veloz</PageTitle>
 
-<MudText Typo="Typo.h5" Class="lv-page-title">Alta y actualización de cliente</MudText>
-<MudText Typo="Typo.body2" Class="lv-muted mb-4">
-    Completá los datos de la ficha única del cliente. Los campos con * son obligatorios.
-</MudText>
+<div class="lv-form-scope lv-form-narrow">
+    <MudText Typo="Typo.h5" Class="lv-page-title">Alta y actualización de cliente</MudText>
+    <MudText Typo="Typo.body2" Class="lv-muted mb-4">
+        Completá los datos de la ficha única del cliente. Los campos con * son obligatorios.
+    </MudText>
 
-@if (_error is not null)
-{
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-        @_error
-    </MudAlert>
-}
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+            @_error
+        </MudAlert>
+    }
 
-<MudPaper Class="lv-card" Elevation="0">
-    <ClienteForm Model="_model" OnGuardar="GuardarAsync" TextoGuardar="Guardar cliente" />
-</MudPaper>
+    <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card">
+        <ClienteForm Model="_model" OnGuardar="GuardarAsync" TextoGuardar="Guardar cliente" />
+    </MudPaper>
+</div>
 
 @code {
     private GuardarClienteRequest _model = new();

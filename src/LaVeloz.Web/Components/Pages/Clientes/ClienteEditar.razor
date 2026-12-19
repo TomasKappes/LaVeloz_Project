@@ -5,31 +5,33 @@
 
 <PageTitle>Editar cliente - La Veloz</PageTitle>
 
-<MudText Typo="Typo.h5" Class="lv-page-title">Editar cliente</MudText>
+<div class="lv-form-scope lv-form-narrow">
+    <MudText Typo="Typo.h5" Class="lv-page-title">Editar cliente</MudText>
 
-@if (_noEncontrado)
-{
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-        El cliente que intentás editar no existe.
-    </MudAlert>
-    <MudButton Href="/clientes" Variant="Variant.Filled" Color="Color.Primary">Volver a clientes</MudButton>
-}
-else if (_model is not null)
-{
-    @if (_error is not null)
+    @if (_noEncontrado)
     {
         <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
-            @_error
+            El cliente que intentás editar no existe.
         </MudAlert>
+        <MudButton Href="/clientes" Variant="Variant.Filled" Color="Color.Primary">Volver a clientes</MudButton>
     }
+    else if (_model is not null)
+    {
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
+                @_error
+            </MudAlert>
+        }
 
-    <MudPaper Class="lv-card" Elevation="0">
-        <ClienteForm Model="_model"
-                     OnGuardar="GuardarAsync"
-                     TextoGuardar="Guardar cambios"
-                     ExcluirClienteId="Id" />
-    </MudPaper>
-}
+        <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card">
+            <ClienteForm Model="_model"
+                         OnGuardar="GuardarAsync"
+                         TextoGuardar="Guardar cambios"
+                         ExcluirClienteId="Id" />
+        </MudPaper>
+    }
+</div>
 
 @code {
     [Parameter] public int Id { get; set; }

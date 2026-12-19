@@ -7,6 +7,7 @@
 
 <PageTitle>Seguimiento de la OT - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 @if (_noEncontrado)
 {
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="lv-banner">
@@ -38,7 +39,7 @@ else if (_detalle is not null)
         <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
     }
 
-    <MudPaper Class="lv-card mb-4" Elevation="0">
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
         <div class="lv-toolbar lv-toolbar-compact">
             <MudText Typo="Typo.h6" Class="lv-title-inline">@_detalle.Codigo</MudText>
             <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
@@ -84,7 +85,7 @@ else if (_detalle is not null)
             </MudAlert>
         }
 
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Realizar presupuesto</MudText>
             <MudText Typo="Typo.subtitle1" Class="mb-2">Repuestos utilizados</MudText>
 
@@ -99,10 +100,10 @@ else if (_detalle is not null)
                 </HeaderContent>
                 <RowTemplate Context="repuesto">
                     <MudTd DataLabel="Repuesto">@repuesto.ProductoCodigo — @repuesto.ProductoDescripcion</MudTd>
-                    <MudTd DataLabel="Cantidad">@repuesto.Cantidad</MudTd>
-                    <MudTd DataLabel="Stock restante">@repuesto.StockActualProducto u.</MudTd>
-                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(repuesto.PrecioUnitario)</MudTd>
-                    <MudTd DataLabel="Subtotal">@Formato.Moneda(repuesto.Subtotal)</MudTd>
+                    <MudTd DataLabel="Cantidad"><span class="lv-data">@repuesto.Cantidad</span></MudTd>
+                    <MudTd DataLabel="Stock restante"><span class="lv-data">@repuesto.StockActualProducto u.</span></MudTd>
+                    <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(repuesto.PrecioUnitario)</span></MudTd>
+                    <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(repuesto.Subtotal)</span></MudTd>
                     <MudTd DataLabel="Acción" Class="lv-col-actions">
                         <MudButton OnClick="() => QuitarRepuestoAsync(repuesto.Id)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error" Disabled="@_procesando">
                             Quitar
@@ -118,8 +119,7 @@ else if (_detalle is not null)
                 <MudSelect T="int"
                            Label="Repuesto"
                            @bind-Value="_nuevoRepuestoProductoId"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense">
+                           Variant="Variant.Outlined">
                     @foreach (var producto in _productosDisponibles)
                     {
                         <MudSelectItem Value="@producto.Id">
@@ -130,8 +130,7 @@ else if (_detalle is not null)
                 <MudNumericField T="int"
                                  Label="Cantidad"
                                  @bind-Value="_nuevoRepuestoCantidad"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense" />
+                                 Variant="Variant.Outlined" />
             </div>
             <div class="lv-toolbar lv-toolbar-actions-sm">
                 <div class="lv-toolbar-spacer"></div>
@@ -161,9 +160,9 @@ else if (_detalle is not null)
                 </HeaderContent>
                 <RowTemplate Context="item">
                     <MudTd DataLabel="Descripción">@item.Descripcion</MudTd>
-                    <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
-                    <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
-                    <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Subtotal)</MudTd>
+                    <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+                    <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+                    <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Subtotal)</span></MudTd>
                     @if (!_detalle.RequierePresupuesto)
                     {
                         <MudTd DataLabel="Acción" Class="lv-col-actions">
@@ -187,19 +186,16 @@ else if (_detalle is not null)
                         <MudTextField T="string"
                                       Label="Descripción de la mano de obra *"
                                       @bind-Value="_nuevaManoObraDescripcion"
-                                      Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
+                                      Variant="Variant.Outlined" />
                     </div>
                     <MudNumericField T="int"
                                      Label="Cantidad"
                                      @bind-Value="_nuevaManoObraCantidad"
-                                     Variant="Variant.Outlined"
-                                     Margin="Margin.Dense" />
+                                     Variant="Variant.Outlined" />
                     <MudNumericField T="decimal"
                                      Label="Precio unitario"
                                      @bind-Value="_nuevaManoObraPrecio"
-                                     Variant="Variant.Outlined"
-                                     Margin="Margin.Dense" />
+                                     Variant="Variant.Outlined" />
                 </div>
                 <div class="lv-toolbar lv-toolbar-actions-sm">
                     <div class="lv-toolbar-spacer"></div>
@@ -210,7 +206,7 @@ else if (_detalle is not null)
             }
         </MudPaper>
 
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Tareas de la reparación</MudText>
 
             <MudTable T="TareaDto" Items="_detalle.Tareas" Hover="true" Elevation="0">
@@ -249,8 +245,7 @@ else if (_detalle is not null)
                     <MudTextField T="string"
                                   Label="Nueva tarea"
                                   @bind-Value="_nuevaTarea"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" />
+                                  Variant="Variant.Outlined" />
                 </div>
                 <MudButton OnClick="AgregarTareaAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_procesando">
                     Agregar tarea
@@ -258,7 +253,7 @@ else if (_detalle is not null)
             </div>
         </MudPaper>
 
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <div class="lv-cards">
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Repuestos asignados</MudText>
@@ -295,7 +290,7 @@ else if (_detalle is not null)
             </MudAlert>
         }
 
-        <MudPaper Class="lv-card mb-4" Elevation="0">
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" class="mb-3">Resumen de la reparación</MudText>
             <MudText Typo="Typo.body2"><strong>Repuestos asignados:</strong> @_detalle.Repuestos.Count</MudText>
             <MudText Typo="Typo.body2"><strong>Tareas:</strong> @_detalle.Tareas.Count (@_detalle.Tareas.Count(t => t.Estado == EstadoTarea.Hecha) hechas)</MudText>
@@ -319,13 +314,14 @@ else if (_detalle is not null)
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
             OT entregada y liquidada el @_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm"). Garantía de mano de obra: 30 días.
         </MudAlert>
-        <MudPaper Class="lv-card" Elevation="0">
+        <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
             <MudText Typo="Typo.body2"><strong>Mano de obra:</strong> @Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
             <MudText Typo="Typo.h6" Class="mt-2">Total liquidado: @Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
         </MudPaper>
     }
 }
+</div>
 
 @code {
     [Parameter] public int Id { get; set; }

@@ -5,6 +5,7 @@
 
 <PageTitle>Stock mínimo e informe de reposición - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Stock mínimo e informe de reposición</MudText>
@@ -46,21 +47,19 @@ else if (!_cargando)
     </MudAlert>
 }
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <div class="lv-toolbar">
         <div style="flex: 1; min-width: 240px;">
             <MudTextField T="string"
                           @bind-Value="_filtro"
                           Label="Buscar producto por código o nombre"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </div>
         <div style="min-width: 220px;">
             <MudSelect T="string"
                        Label="Categoría"
                        @bind-Value="_categoria"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todas</MudSelectItem>
                 @foreach (var categoria in _categorias)
                 {
@@ -84,8 +83,8 @@ else if (!_cargando)
         </HeaderContent>
         <RowTemplate Context="producto">
             <MudTd DataLabel="Producto">@producto.Codigo — @producto.Descripcion</MudTd>
-            <MudTd DataLabel="Stock">@producto.StockActual</MudTd>
-            <MudTd DataLabel="Mínimo">@producto.StockMinimo</MudTd>
+            <MudTd DataLabel="Stock"><span class="lv-data">@producto.StockActual</span></MudTd>
+            <MudTd DataLabel="Mínimo"><span class="lv-data">@producto.StockMinimo</span></MudTd>
             <MudTd DataLabel="Advertencia">
                 <span class="lv-badge @ClaseBadge(producto.Nivel)">@Formato.NivelStockTexto(producto.Nivel)</span>
             </MudTd>
@@ -104,15 +103,14 @@ else if (!_cargando)
     </MudTable>
 </MudPaper>
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Configurar stock mínimo</MudText>
     <div class="lv-form-grid">
         <MudSelect T="int"
                    Label="Producto"
                    @bind-Value="_productoSeleccionadoId"
                    @bind-Value:after="OnProductoSeleccionado"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
+                   Variant="Variant.Outlined">
             @foreach (var producto in _productos)
             {
                 <MudSelectItem Value="@producto.Id">@($"{producto.Codigo} — {producto.Descripcion}")</MudSelectItem>
@@ -120,13 +118,12 @@ else if (!_cargando)
         </MudSelect>
         <div>
             <MudText Typo="Typo.caption" Class="lv-muted">Stock actual</MudText>
-            <MudText Typo="Typo.body1">@(ProductoSeleccionado?.StockActual.ToString() ?? "—")</MudText>
+            <MudText Typo="Typo.body1" Class="lv-data">@(ProductoSeleccionado?.StockActual.ToString() ?? "—")</MudText>
         </div>
         <MudNumericField T="int"
                          Label="Nuevo stock mínimo"
                          @bind-Value="_nuevoStockMinimo"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
+                         Variant="Variant.Outlined" />
     </div>
     <div class="lv-toolbar lv-toolbar-actions">
         <div class="lv-toolbar-spacer"></div>
@@ -138,6 +135,7 @@ else if (!_cargando)
         </MudButton>
     </div>
 </MudPaper>
+</div>
 
 @code {
     private List<ProductoReposicionDto> _productos = [];

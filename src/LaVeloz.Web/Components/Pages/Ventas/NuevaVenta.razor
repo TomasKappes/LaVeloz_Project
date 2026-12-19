@@ -7,6 +7,7 @@
 
 <PageTitle>Nueva venta - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <div class="lv-toolbar">
     <div>
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Registrar venta en mostrador</MudText>
@@ -26,14 +27,13 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Datos de la venta</MudText>
     <div class="lv-form-grid">
         <MudSelect T="int"
                    Label="Cliente (opcional)"
                    @bind-Value="_clienteId"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
+                   Variant="Variant.Outlined">
             <MudSelectItem Value="0">Consumidor final</MudSelectItem>
             @foreach (var cliente in _clientes)
             {
@@ -56,8 +56,7 @@
         <MudSelect T="int"
                    Label="Producto"
                    @bind-Value="_productoSeleccionadoId"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
+                   Variant="Variant.Outlined">
             @foreach (var producto in _productos)
             {
                 <MudSelectItem Value="@producto.Id">
@@ -68,8 +67,7 @@
         <MudNumericField T="int"
                          Label="Cantidad"
                          @bind-Value="_cantidad"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
+                         Variant="Variant.Outlined" />
     </div>
     <div class="lv-toolbar lv-toolbar-actions-sm">
         <div class="lv-toolbar-spacer"></div>
@@ -79,7 +77,7 @@
     </div>
 </MudPaper>
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Detalle de la venta</MudText>
 
     <MudTable T="ItemCarrito" Items="_carrito" Hover="true" Elevation="0">
@@ -92,9 +90,9 @@
         </HeaderContent>
         <RowTemplate Context="item">
             <MudTd DataLabel="Producto">@item.Codigo — @item.Descripcion</MudTd>
-            <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
-            <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
-            <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Subtotal)</MudTd>
+            <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+            <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+            <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Subtotal)</span></MudTd>
             <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton OnClick="() => _carrito.Remove(item)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error">
                     Quitar
@@ -107,7 +105,7 @@
     </MudTable>
 </MudPaper>
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <div class="lv-cards mb-4">
         <div>
             <MudText Typo="Typo.caption" Class="lv-muted">Cantidad de artículos</MudText>
@@ -127,8 +125,7 @@
         <MudSelect T="MedioPago"
                    Label="Medio de pago *"
                    @bind-Value="_medioPago"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
+                   Variant="Variant.Outlined">
             <MudSelectItem Value="@MedioPago.Efectivo">Efectivo</MudSelectItem>
             <MudSelectItem Value="@MedioPago.Tarjeta">Tarjeta</MudSelectItem>
             <MudSelectItem Value="@MedioPago.Transferencia">Transferencia</MudSelectItem>
@@ -149,7 +146,8 @@
             Confirmar cobro y registrar venta
         </MudButton>
     </div>
-</MudPaper>
+    </MudPaper>
+</div>
 
 @code {
     private sealed class ItemCarrito

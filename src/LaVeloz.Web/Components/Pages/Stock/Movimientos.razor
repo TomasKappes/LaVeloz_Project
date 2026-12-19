@@ -5,6 +5,7 @@
 
 <PageTitle>Movimientos de stock - La Veloz</PageTitle>
 
+<div class="lv-form-scope">
 <MudText Typo="Typo.h5" Class="lv-page-title">Existencias y descuento automático</MudText>
 <MudText Typo="Typo.body2" Class="lv-muted mb-4">Stock / Movimientos en tiempo real</MudText>
 
@@ -12,7 +13,7 @@
     Las existencias se descuentan solas al confirmar una venta o al guardar una OT con repuestos. No se carga nada a mano.
 </MudAlert>
 
-<MudPaper Class="lv-card mb-4" Elevation="0">
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Movimientos de stock</MudText>
 
     <div class="lv-toolbar">
@@ -20,15 +21,13 @@
             <MudTextField T="string"
                           Label="Buscar producto por código o nombre"
                           @bind-Value="_filtroProducto"
-                          Variant="Variant.Outlined"
-                          Margin="Margin.Dense" />
+                          Variant="Variant.Outlined" />
         </div>
         <div style="min-width: 160px;">
             <MudSelect T="string"
                        Label="Origen"
                        @bind-Value="_tipoFiltro"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                 <MudSelectItem Value="@nameof(TipoMovimientoStock.SalidaOt)">Salida OT</MudSelectItem>
                 <MudSelectItem Value="@nameof(TipoMovimientoStock.Venta)">Venta</MudSelectItem>
@@ -40,8 +39,7 @@
             <MudSelect T="string"
                        Label="Período"
                        @bind-Value="_periodo"
-                       Variant="Variant.Outlined"
-                       Margin="Margin.Dense">
+                       Variant="Variant.Outlined">
                 <MudSelectItem Value="@string.Empty">Todos</MudSelectItem>
                 <MudSelectItem Value="1">Hoy</MudSelectItem>
                 <MudSelectItem Value="7">Últimos 7 días</MudSelectItem>
@@ -76,8 +74,8 @@
                 }
             </MudTd>
             <MudTd DataLabel="Producto">@movimiento.ProductoCodigo — @movimiento.ProductoDescripcion</MudTd>
-            <MudTd DataLabel="Cantidad">@CantidadConSigno(movimiento.Cantidad)</MudTd>
-            <MudTd DataLabel="Stock">@movimiento.StockAntes → @movimiento.StockDespues</MudTd>
+            <MudTd DataLabel="Cantidad"><span class="lv-data">@CantidadConSigno(movimiento.Cantidad)</span></MudTd>
+            <MudTd DataLabel="Stock"><span class="lv-data">@movimiento.StockAntes → @movimiento.StockDespues</span></MudTd>
             <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
             <MudTd DataLabel="Detalle">@DetalleMovimiento(movimiento)</MudTd>
         </RowTemplate>
@@ -87,7 +85,7 @@
     </MudTable>
 </MudPaper>
 
-<MudPaper Class="lv-card" Elevation="0">
+<MudPaper Class="lv-entry-card" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Existencias disponibles</MudText>
     <MudTable T="ProductoDto" Items="_productos" Hover="true" Elevation="0">
         <HeaderContent>
@@ -99,14 +97,15 @@
         <RowTemplate Context="producto">
             <MudTd DataLabel="Código">@producto.Codigo</MudTd>
             <MudTd DataLabel="Producto">@producto.Descripcion</MudTd>
-            <MudTd DataLabel="Disponible">@producto.StockActual</MudTd>
-            <MudTd DataLabel="Mínimo">@producto.StockMinimo</MudTd>
+            <MudTd DataLabel="Disponible"><span class="lv-data">@producto.StockActual</span></MudTd>
+            <MudTd DataLabel="Mínimo"><span class="lv-data">@producto.StockMinimo</span></MudTd>
         </RowTemplate>
         <NoRecordsContent>
             <MudText Class="pa-4 lv-muted">No hay productos activos en el catálogo.</MudText>
         </NoRecordsContent>
     </MudTable>
 </MudPaper>
+</div>
 
 @code {
     private List<MovimientoStockDto> _movimientos = [];
