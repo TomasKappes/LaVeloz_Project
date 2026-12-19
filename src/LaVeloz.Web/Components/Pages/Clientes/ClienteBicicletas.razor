@@ -30,14 +30,14 @@ else
         </MudAlert>
     }
 
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudPaper Class="lv-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6">@_cliente.Nombre</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">
             DNI: @_cliente.Dni · Teléfono: @_cliente.Telefono · Bicicletas: @_rodados.Count
         </MudText>
     </MudPaper>
 
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudPaper Class="lv-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Rodados asociados</MudText>
         <MudTable T="RodadoDto" Items="_rodados" Hover="true" Elevation="0">
             <HeaderContent>
@@ -46,7 +46,7 @@ else
                 <MudTh>Color</MudTh>
                 <MudTh>N° de cuadro</MudTh>
                 <MudTh>Observaciones</MudTh>
-                <MudTh Style="text-align: right;">Acciones</MudTh>
+                <MudTh Class="lv-col-actions">Acciones</MudTh>
             </HeaderContent>
             <RowTemplate Context="rodado">
                 <MudTd DataLabel="Marca / modelo">@rodado.Marca @rodado.Modelo</MudTd>
@@ -54,7 +54,7 @@ else
                 <MudTd DataLabel="Color">@Mostrar(rodado.Color)</MudTd>
                 <MudTd DataLabel="N° de cuadro">@Mostrar(rodado.NumeroCuadro)</MudTd>
                 <MudTd DataLabel="Observaciones">@Mostrar(rodado.Observaciones)</MudTd>
-                <MudTd DataLabel="Acciones" Style="text-align: right;">
+                <MudTd DataLabel="Acciones" Class="lv-col-actions">
                     <AuthorizeView Roles="Mecanico,Dueno">
                         <Authorized>
                             <MudButton Href="@($"/clientes/{Id}/bicicletas?editar={rodado.Id}")"

@@ -6,7 +6,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Reporte consolidado de ingresos</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Reporte consolidado de ingresos</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Informes / Ingresos</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -18,8 +18,8 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-    <div class="lv-toolbar" style="margin-bottom: 0;">
+<MudPaper Class="lv-card mb-4" Elevation="0">
+    <div class="lv-toolbar lv-toolbar-tight">
         <div style="min-width: 170px;">
             <label class="lv-label" for="ingresos-desde">Desde</label>
             <input id="ingresos-desde" type="date" class="lv-input" @bind="_desde" />
@@ -44,7 +44,7 @@
 
 @if (_reporte is not null)
 {
-    <div class="lv-cards" style="margin-bottom: 16px;">
+    <div class="lv-cards mb-4">
         <MudPaper Class="lv-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Efectivo</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.TotalEfectivo)</MudText>

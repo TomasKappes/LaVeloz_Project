@@ -7,7 +7,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Caja diaria: apertura, movimientos y cierre</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Caja diaria: apertura, movimientos y cierre</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">
             @(_caja is null
                 ? $"Caja / Jornada {DateTime.Now:dd/MM/yyyy}"
@@ -30,7 +30,7 @@
 
 @if (_caja is null)
 {
-    <MudPaper Class="lv-card" Elevation="0" Style="max-width: 560px;">
+    <MudPaper Class="lv-card lv-narrow-card" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-2">Apertura de caja</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted mb-3">
             No hay una caja abierta. Ingresá el monto inicial en efectivo para comenzar la jornada.
@@ -43,7 +43,7 @@
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
             Solo puede existir una caja abierta a la vez. Al cerrarla se calcula el arqueo por medio de pago.
         </MudAlert>
-        <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+        <div class="lv-toolbar lv-toolbar-actions">
             <div class="lv-toolbar-spacer"></div>
             <MudButton OnClick="AbrirCajaAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
                 Abrir caja
@@ -53,7 +53,7 @@
 }
 else
 {
-    <div class="lv-toolbar" style="margin-bottom: 16px;">
+    <div class="lv-toolbar">
         <span class="lv-badge @(_caja.Estado == EstadoCaja.Abierta ? "lv-badge-success" : "lv-badge-neutral")">
             Caja @Formato.EstadoCajaTexto(_caja.Estado)
         </span>
@@ -70,7 +70,7 @@ else
         </MudAlert>
     }
 
-    <div class="lv-cards" style="margin-bottom: 16px;">
+    <div class="lv-cards mb-4">
         <MudPaper Class="lv-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Monto inicial</MudText>
             <MudText Typo="Typo.h5">@Formato.Moneda(_caja.MontoInicial)</MudText>
@@ -91,7 +91,7 @@ else
 
     @if (_caja.Estado == EstadoCaja.Abierta)
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Registrar movimiento</MudText>
             <div class="lv-form-grid">
                 <MudSelect T="TipoMovimientoCaja"
@@ -137,7 +137,7 @@ else
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense" />
             </div>
-            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+            <div class="lv-toolbar lv-toolbar-actions">
                 <div class="lv-toolbar-spacer"></div>
                 <MudButton OnClick="RegistrarMovimientoAsync"
                            Variant="Variant.Filled"
@@ -149,7 +149,7 @@ else
         </MudPaper>
     }
 
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudPaper Class="lv-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Movimientos de la jornada</MudText>
 
         <div class="lv-toolbar">
@@ -245,7 +245,7 @@ else
             </div>
         }
 
-        <MudTable T="ResultadoArqueo" Items="ResultadosArqueo" Hover="true" Elevation="0" Style="margin-top: 16px;">
+        <MudTable T="ResultadoArqueo" Items="ResultadosArqueo" Hover="true" Elevation="0" Class="mt-4">
             <HeaderContent>
                 <MudTh>Medio</MudTh>
                 <MudTh>Registrado</MudTh>
@@ -257,7 +257,7 @@ else
                 <MudTd DataLabel="Registrado">@Formato.Moneda(resultado.Registrado)</MudTd>
                 <MudTd DataLabel="Declarado">@Formato.Moneda(resultado.Declarado)</MudTd>
                 <MudTd DataLabel="Diferencia">
-                    <span style="@(resultado.Diferencia != 0 ? "color:#DC2626;font-weight:700;" : string.Empty)">
+                    <span class="@(resultado.Diferencia != 0 ? "lv-diff" : string.Empty)">
                         @Formato.Moneda(resultado.Diferencia)
                     </span>
                 </MudTd>
@@ -269,7 +269,7 @@ else
             <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-3">
                 Al cerrar la caja no se podrán registrar más movimientos para esta jornada.
             </MudAlert>
-            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+            <div class="lv-toolbar lv-toolbar-actions">
                 <div class="lv-toolbar-spacer"></div>
                 <MudButton OnClick="CerrarCajaAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
                     Cerrar caja y generar planilla

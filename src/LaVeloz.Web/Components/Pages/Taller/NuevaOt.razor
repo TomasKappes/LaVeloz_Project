@@ -9,7 +9,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Ingreso de rodado al taller</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Ingreso de rodado al taller</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Taller / Nueva orden de trabajo</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -74,7 +74,7 @@
         </MudSelect>
     </div>
 
-    <div class="lv-toolbar" style="margin-top: 8px; margin-bottom: 0; gap: 8px;">
+    <div class="lv-toolbar lv-toolbar-actions-xs lv-toolbar-gap-sm">
         <MudButton OnClick="ToggleNuevoCliente"
                    Variant="Variant.Text"
                    Color="Color.Primary"
@@ -105,7 +105,7 @@
 
     @if (_mostrarNuevoCliente)
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-top: 16px; border: 1px solid #F97316;">
+        <MudPaper Class="lv-card lv-inline-panel mt-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Registrar cliente nuevo</MudText>
 
             @if (_errorCliente is not null)
@@ -157,7 +157,7 @@
                                   Variant="Variant.Outlined"
                                   Margin="Margin.Dense" />
                 </div>
-                <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="lv-toolbar lv-toolbar-actions">
                     <MudButton OnClick="CancelarNuevoCliente" Variant="Variant.Text">Cancelar</MudButton>
                     <div class="lv-toolbar-spacer"></div>
                     <MudButton ButtonType="ButtonType.Submit"
@@ -173,7 +173,7 @@
 
     @if (_mostrarNuevoRodado)
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-top: 16px; border: 1px solid #F97316;">
+        <MudPaper Class="lv-card lv-inline-panel mt-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">
                 Agregar bicicleta nueva @(ClienteSeleccionado is not null ? $"para {ClienteSeleccionado.Nombre}" : string.Empty)
             </MudText>
@@ -232,7 +232,7 @@
                                       Lines="2" />
                     </div>
                 </div>
-                <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="lv-toolbar lv-toolbar-actions">
                     <MudButton OnClick="CancelarNuevoRodado" Variant="Variant.Text">Cancelar</MudButton>
                     <div class="lv-toolbar-spacer"></div>
                     <MudButton ButtonType="ButtonType.Submit"
@@ -303,7 +303,7 @@
         }
     </MudAlert>
 
-    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+    <div class="lv-toolbar lv-toolbar-actions">
         <MudButton OnClick="LimpiarFormulario" Variant="Variant.Text">Limpiar formulario</MudButton>
         <div class="lv-toolbar-spacer"></div>
         <MudButton Href="/taller" Variant="Variant.Text">Cancelar</MudButton>

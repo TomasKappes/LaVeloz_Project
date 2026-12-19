@@ -18,7 +18,7 @@ else if (_detalle is not null)
 {
     <div class="lv-toolbar">
         <div>
-            <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Presupuesto de reparación</MudText>
+            <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Presupuesto de reparación</MudText>
             <MudText Typo="Typo.body2" Class="lv-muted">Taller / @_detalle.Codigo / Presupuesto</MudText>
         </div>
         <div class="lv-toolbar-spacer"></div>
@@ -39,9 +39,9 @@ else if (_detalle is not null)
         <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
     }
 
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-        <div class="lv-toolbar" style="margin-bottom: 8px;">
-            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">@_detalle.Codigo</MudText>
+    <MudPaper Class="lv-card mb-4" Elevation="0">
+        <div class="lv-toolbar lv-toolbar-compact">
+            <MudText Typo="Typo.h6" Class="lv-title-inline">@_detalle.Codigo</MudText>
             <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
         </div>
         <MudText Typo="Typo.body2"><strong>Cliente:</strong> @_detalle.ClienteNombre</MudText>
@@ -64,7 +64,7 @@ else if (_detalle is not null)
 
     @if (_detalle.Estado == EstadoOrdenTrabajo.EnDiagnostico)
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Diagnóstico del mecánico</MudText>
             <MudTextField T="string"
                           Label="Diagnóstico"
@@ -72,7 +72,7 @@ else if (_detalle is not null)
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense"
                           Lines="2" />
-            <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+            <div class="lv-toolbar lv-toolbar-actions-sm">
                 <div class="lv-toolbar-spacer"></div>
                 <MudButton OnClick="GuardarDiagnosticoAsync" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@_procesando">
                     Guardar diagnóstico
@@ -83,7 +83,7 @@ else if (_detalle is not null)
 
     @if (PuedeEditar)
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">
                 @(_detalle.RequierePresupuesto ? "Items del presupuesto" : "Items del presupuesto de referencia (opcional)")
             </MudText>
@@ -95,7 +95,7 @@ else if (_detalle is not null)
                     <MudTh>Cant.</MudTh>
                     <MudTh>Precio unitario</MudTh>
                     <MudTh>Subtotal</MudTh>
-                    <MudTh Style="text-align: right;">Acción</MudTh>
+                    <MudTh Class="lv-col-actions">Acción</MudTh>
                 </HeaderContent>
                 <RowTemplate Context="item">
                     <MudTd DataLabel="Tipo">@Formato.TipoItem(item.Tipo)</MudTd>
@@ -103,7 +103,7 @@ else if (_detalle is not null)
                     <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
                     <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
                     <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Cantidad * item.PrecioUnitario)</MudTd>
-                    <MudTd DataLabel="Acción" Style="text-align: right;">
+                    <MudTd DataLabel="Acción" Class="lv-col-actions">
                         <MudButton OnClick="() => _items.Remove(item)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error">
                             Quitar
                         </MudButton>
@@ -158,7 +158,7 @@ else if (_detalle is not null)
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense" />
             </div>
-            <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+            <div class="lv-toolbar lv-toolbar-actions-sm">
                 <div class="lv-toolbar-spacer"></div>
                 <MudButton OnClick="AgregarItem" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
                     Agregar item
@@ -166,8 +166,8 @@ else if (_detalle is not null)
             </div>
         </MudPaper>
 
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-            <div class="lv-cards" style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card mb-4" Elevation="0">
+            <div class="lv-cards mb-4">
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Repuestos</MudText>
                     <MudText Typo="Typo.h6">@Formato.Moneda(TotalRepuestos)</MudText>
@@ -201,7 +201,7 @@ else if (_detalle is not null)
                 </MudAlert>
             }
 
-            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+            <div class="lv-toolbar lv-toolbar-actions">
                 <MudButton OnClick="GuardarPresupuestoAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_procesando">
                     Guardar presupuesto
                 </MudButton>
@@ -221,7 +221,7 @@ else if (_detalle is not null)
                 <MudText Typo="Typo.body2" Class="lv-muted mb-3">
                     El presupuesto está pendiente de aprobación. Al aprobarlo, la OT pasa a "En reparación".
                 </MudText>
-                <div class="lv-toolbar" style="margin-bottom: 0;">
+                <div class="lv-toolbar lv-toolbar-tight">
                     <MudButton OnClick="AprobarPresupuestoAsync" Variant="Variant.Filled" Color="Color.Success" Disabled="@_procesando">
                         Aprobar presupuesto
                     </MudButton>
@@ -234,9 +234,9 @@ else if (_detalle is not null)
     }
     else if (_detalle.Presupuesto is not null)
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-            <div class="lv-toolbar" style="margin-bottom: 8px;">
-                <MudText Typo="Typo.h6" Style="margin-bottom: 0;">Presupuesto</MudText>
+        <MudPaper Class="lv-card mb-4" Elevation="0">
+            <div class="lv-toolbar lv-toolbar-compact">
+                <MudText Typo="Typo.h6" Class="lv-title-inline">Presupuesto</MudText>
                 <span class="lv-badge @ClaseBadgePresupuesto(_detalle.Presupuesto.Estado)">@Formato.EstadoPresupuestoTexto(_detalle.Presupuesto.Estado)</span>
             </div>
             <MudTable T="PresupuestoItemDto" Items="_detalle.Presupuesto.Items" Hover="true" Elevation="0">

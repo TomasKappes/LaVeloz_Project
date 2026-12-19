@@ -332,6 +332,28 @@ body {
     margin-bottom: 0;
 }
 
+.lv-toolbar-actions-sm {
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+.lv-toolbar-actions-xs {
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.lv-toolbar-tight {
+    margin-bottom: 0;
+}
+
+.lv-toolbar-compact {
+    margin-bottom: 8px;
+}
+
+.lv-toolbar-gap-sm {
+    gap: 8px;
+}
+
 .lv-inline-actions {
     display: flex;
     flex-wrap: wrap;
@@ -345,6 +367,23 @@ body {
 
 .lv-col-actions {
     text-align: right;
+}
+
+.lv-inline-panel {
+    background-color: #F8FFFE;
+}
+
+.lv-card.lv-inline-panel {
+    border-color: #99F6E4;
+}
+
+.lv-narrow-card {
+    max-width: 560px;
+}
+
+.lv-diff {
+    color: var(--lv-danger);
+    font-weight: 700;
 }
 
 .lv-banner {

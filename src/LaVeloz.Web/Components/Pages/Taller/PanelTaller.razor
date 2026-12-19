@@ -6,7 +6,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Panel del taller</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Panel del taller</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Taller</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -27,7 +27,7 @@
 
 @if (_panel is not null)
 {
-    <div class="lv-cards" style="margin-bottom: 16px;">
+    <div class="lv-cards mb-4">
         <MudPaper Class="lv-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">En diagnóstico</MudText>
             <MudText Typo="Typo.h4">@_panel.EnDiagnostico</MudText>
@@ -74,7 +74,7 @@
             <MudTh>Mecánico</MudTh>
             <MudTh>Estado</MudTh>
             <MudTh>Entrega estimada</MudTh>
-            <MudTh Style="text-align: right;">Acciones</MudTh>
+            <MudTh Class="lv-col-actions">Acciones</MudTh>
         </HeaderContent>
         <RowTemplate Context="orden">
             <MudTd DataLabel="OT">
@@ -91,7 +91,7 @@
                 <span class="lv-badge @Formato.ClaseBadgeEstadoOt(orden.Estado)">@Formato.EstadoOt(orden.Estado)</span>
             </MudTd>
             <MudTd DataLabel="Entrega estimada">@orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")</MudTd>
-            <MudTd DataLabel="Acciones" Style="text-align: right;">
+            <MudTd DataLabel="Acciones" Class="lv-col-actions">
                 @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar)
                 {
                     <MudButton Href="@($"/taller/{orden.Id}/presupuesto")"

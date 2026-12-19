@@ -46,7 +46,7 @@ else if (!_cargando)
     </MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+<MudPaper Class="lv-card mb-4" Elevation="0">
     <div class="lv-toolbar">
         <div style="flex: 1; min-width: 240px;">
             <MudTextField T="string"
@@ -80,7 +80,7 @@ else if (!_cargando)
             <MudTh>Stock</MudTh>
             <MudTh>Mín.</MudTh>
             <MudTh>Advertencia</MudTh>
-            <MudTh Style="text-align: right;">Acción</MudTh>
+            <MudTh Class="lv-col-actions">Acción</MudTh>
         </HeaderContent>
         <RowTemplate Context="producto">
             <MudTd DataLabel="Producto">@producto.Codigo — @producto.Descripcion</MudTd>
@@ -89,7 +89,7 @@ else if (!_cargando)
             <MudTd DataLabel="Advertencia">
                 <span class="lv-badge @ClaseBadge(producto.Nivel)">@Formato.NivelStockTexto(producto.Nivel)</span>
             </MudTd>
-            <MudTd DataLabel="Acción" Style="text-align: right;">
+            <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton OnClick="() => SeleccionarProducto(producto)"
                            Size="Size.Small"
                            Variant="Variant.Text"

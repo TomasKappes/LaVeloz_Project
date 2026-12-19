@@ -7,7 +7,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Ranking de rotación de productos</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Ranking de rotación de productos</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Informes / Rotación de inventario</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -20,8 +20,8 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-    <div class="lv-toolbar" style="margin-bottom: 0;">
+<MudPaper Class="lv-card mb-4" Elevation="0">
+    <div class="lv-toolbar lv-toolbar-tight">
         <div style="min-width: 170px;">
             <label class="lv-label" for="rotacion-desde">Desde</label>
             <input id="rotacion-desde" type="date" class="lv-input" @bind="_desde" />
@@ -47,7 +47,7 @@
 
 @if (_reporte is not null)
 {
-    <div class="lv-cards" style="margin-bottom: 16px;">
+    <div class="lv-cards mb-4">
         <MudPaper Class="lv-card" Elevation="0">
             <MudText Typo="Typo.overline" Class="lv-muted">Productos con movimiento</MudText>
             <MudText Typo="Typo.h5">@_reporte.Ranking.Count</MudText>
@@ -58,7 +58,7 @@
         </MudPaper>
     </div>
 
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+    <MudPaper Class="lv-card mb-4" Elevation="0">
         <MudText Typo="Typo.h6" Class="mb-3">Ranking de mayor salida</MudText>
         <MudTable T="RotacionProductoDto" Items="_reporte.Ranking" Hover="true" Elevation="0">
             <HeaderContent>

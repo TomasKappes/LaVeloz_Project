@@ -47,7 +47,7 @@
             <MudTh>Teléfono</MudTh>
             <MudTh>Localidad</MudTh>
             <MudTh>Bicicletas</MudTh>
-            <MudTh Style="text-align: right;">Acciones</MudTh>
+            <MudTh Class="lv-col-actions">Acciones</MudTh>
         </HeaderContent>
         <RowTemplate Context="cliente">
             <MudTd DataLabel="Cliente">@cliente.Nombre</MudTd>
@@ -55,7 +55,7 @@
             <MudTd DataLabel="Teléfono">@cliente.Telefono</MudTd>
             <MudTd DataLabel="Localidad">@(string.IsNullOrWhiteSpace(cliente.Localidad) ? "—" : cliente.Localidad)</MudTd>
             <MudTd DataLabel="Bicicletas">@cliente.CantidadRodados</MudTd>
-            <MudTd DataLabel="Acciones" Style="text-align: right;">
+            <MudTd DataLabel="Acciones" Class="lv-col-actions">
                 <MudButton Href="@($"/clientes/{cliente.Id}/bicicletas")"
                            Size="Size.Small"
                            Variant="Variant.Text"

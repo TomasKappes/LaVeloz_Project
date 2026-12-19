@@ -16,7 +16,7 @@ else if (_detalle is not null)
 {
     <div class="lv-toolbar">
         <div>
-            <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Entrega y liquidación de taller</MudText>
+            <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Entrega y liquidación de taller</MudText>
             <MudText Typo="Typo.body2" Class="lv-muted">Taller / Entregas de taller / @_detalle.Codigo</MudText>
         </div>
         <div class="lv-toolbar-spacer"></div>
@@ -35,9 +35,9 @@ else if (_detalle is not null)
         </MudAlert>
     }
 
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
-        <div class="lv-toolbar" style="margin-bottom: 8px;">
-            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">@_detalle.Codigo</MudText>
+    <MudPaper Class="lv-card mb-4" Elevation="0">
+        <div class="lv-toolbar lv-toolbar-compact">
+            <MudText Typo="Typo.h6" Class="lv-title-inline">@_detalle.Codigo</MudText>
             <span class="lv-badge @Formato.ClaseBadgeEstadoOt(_detalle.Estado)">@Formato.EstadoOt(_detalle.Estado)</span>
         </div>
         <MudText Typo="Typo.body2"><strong>Cliente:</strong> @_detalle.ClienteNombre · <strong>Teléfono:</strong> @_detalle.ClienteTelefono</MudText>
@@ -67,7 +67,7 @@ else if (_detalle is not null)
     }
     else
     {
-        <MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+        <MudPaper Class="lv-card mb-4" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-3">Detalle de la liquidación</MudText>
 
             <MudText Typo="Typo.subtitle2" Class="mb-2">Repuestos asignados</MudText>
@@ -89,7 +89,7 @@ else if (_detalle is not null)
                 </NoRecordsContent>
             </MudTable>
 
-            <div class="lv-cards" style="margin-top: 16px; margin-bottom: 16px;">
+            <div class="lv-cards mt-4 mb-4">
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Repuestos</MudText>
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
@@ -131,7 +131,7 @@ else if (_detalle is not null)
                 Al confirmar se registra el ingreso en caja y la OT pasa a "Entregado y liquidado". Garantía de mano de obra: 30 días.
             </MudAlert>
 
-            <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+            <div class="lv-toolbar lv-toolbar-actions">
                 <div class="lv-toolbar-spacer"></div>
                 <MudButton OnClick="LiquidarAsync"
                            Variant="Variant.Filled"

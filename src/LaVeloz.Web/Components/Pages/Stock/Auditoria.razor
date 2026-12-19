@@ -16,7 +16,7 @@
     </MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+<MudPaper Class="lv-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Nuevo ajuste manual</MudText>
 
     <div class="lv-form-grid">
@@ -136,7 +136,7 @@
             <MudTh>Cant.</MudTh>
             <MudTh>Saldo</MudTh>
             <MudTh>Usuario</MudTh>
-            <MudTh Style="text-align: right;">Acción</MudTh>
+            <MudTh Class="lv-col-actions">Acción</MudTh>
         </HeaderContent>
         <RowTemplate Context="movimiento">
             <MudTd DataLabel="Fecha">@movimiento.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
@@ -150,7 +150,7 @@
             <MudTd DataLabel="Cantidad">@CantidadConSigno(movimiento.Cantidad)</MudTd>
             <MudTd DataLabel="Saldo">@movimiento.StockDespues</MudTd>
             <MudTd DataLabel="Usuario">@movimiento.UsuarioNombre</MudTd>
-            <MudTd DataLabel="Acción" Style="text-align: right;">
+            <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton OnClick="() => _movimientoDetalle = movimiento"
                            Size="Size.Small"
                            Variant="Variant.Text"
@@ -167,9 +167,9 @@
 
 @if (_movimientoDetalle is not null)
 {
-    <MudPaper Class="lv-card" Elevation="0" Style="margin-top: 16px;">
-        <div class="lv-toolbar" style="margin-bottom: 8px;">
-            <MudText Typo="Typo.h6" Style="margin-bottom: 0;">Detalle del movimiento</MudText>
+    <MudPaper Class="lv-card mt-4" Elevation="0">
+        <div class="lv-toolbar lv-toolbar-compact">
+            <MudText Typo="Typo.h6" Class="lv-title-inline">Detalle del movimiento</MudText>
             <div class="lv-toolbar-spacer"></div>
             <MudButton OnClick="() => _movimientoDetalle = null" Variant="Variant.Text">Cerrar</MudButton>
         </div>

@@ -9,7 +9,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Registrar venta en mostrador</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Registrar venta en mostrador</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Ventas / Nueva venta</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -26,7 +26,7 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
 }
 
-<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+<MudPaper Class="lv-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Datos de la venta</MudText>
     <div class="lv-form-grid">
         <MudSelect T="int"
@@ -71,7 +71,7 @@
                          Variant="Variant.Outlined"
                          Margin="Margin.Dense" />
     </div>
-    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0;">
+    <div class="lv-toolbar lv-toolbar-actions-sm">
         <div class="lv-toolbar-spacer"></div>
         <MudButton OnClick="AgregarItem" Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(_productoSeleccionadoId == 0)">
             Agregar a la venta
@@ -79,7 +79,7 @@
     </div>
 </MudPaper>
 
-<MudPaper Class="lv-card" Elevation="0" Style="margin-bottom: 16px;">
+<MudPaper Class="lv-card mb-4" Elevation="0">
     <MudText Typo="Typo.h6" Class="mb-3">Detalle de la venta</MudText>
 
     <MudTable T="ItemCarrito" Items="_carrito" Hover="true" Elevation="0">
@@ -88,14 +88,14 @@
             <MudTh>Cant.</MudTh>
             <MudTh>Precio unitario</MudTh>
             <MudTh>Subtotal</MudTh>
-            <MudTh Style="text-align: right;">Acción</MudTh>
+            <MudTh Class="lv-col-actions">Acción</MudTh>
         </HeaderContent>
         <RowTemplate Context="item">
             <MudTd DataLabel="Producto">@item.Codigo — @item.Descripcion</MudTd>
             <MudTd DataLabel="Cantidad">@item.Cantidad</MudTd>
             <MudTd DataLabel="Precio unitario">@Formato.Moneda(item.PrecioUnitario)</MudTd>
             <MudTd DataLabel="Subtotal">@Formato.Moneda(item.Subtotal)</MudTd>
-            <MudTd DataLabel="Acción" Style="text-align: right;">
+            <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton OnClick="() => _carrito.Remove(item)" Size="Size.Small" Variant="Variant.Text" Color="Color.Error">
                     Quitar
                 </MudButton>
@@ -108,7 +108,7 @@
 </MudPaper>
 
 <MudPaper Class="lv-card" Elevation="0">
-    <div class="lv-cards" style="margin-bottom: 16px;">
+    <div class="lv-cards mb-4">
         <div>
             <MudText Typo="Typo.caption" Class="lv-muted">Cantidad de artículos</MudText>
             <MudText Typo="Typo.h6">@_carrito.Sum(item => item.Cantidad)</MudText>
@@ -139,7 +139,7 @@
         </div>
     </div>
 
-    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+    <div class="lv-toolbar lv-toolbar-actions">
         <MudButton OnClick="LimpiarVenta" Variant="Variant.Text" Disabled="@_procesando">Cancelar venta</MudButton>
         <div class="lv-toolbar-spacer"></div>
         <MudButton OnClick="ConfirmarVentaAsync"

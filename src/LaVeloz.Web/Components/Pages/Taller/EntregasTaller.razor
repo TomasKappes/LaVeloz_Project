@@ -6,7 +6,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Entregas de taller</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Entregas de taller</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Taller / Entregas y liquidación</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -42,7 +42,7 @@
             <MudTh>Bicicleta</MudTh>
             <MudTh>Mecánico</MudTh>
             <MudTh>Finalizada</MudTh>
-            <MudTh Style="text-align: right;">Acción</MudTh>
+            <MudTh Class="lv-col-actions">Acción</MudTh>
         </HeaderContent>
         <RowTemplate Context="orden">
             <MudTd DataLabel="OT"><strong>@orden.Codigo</strong></MudTd>
@@ -50,7 +50,7 @@
             <MudTd DataLabel="Bicicleta">@orden.RodadoDescripcion</MudTd>
             <MudTd DataLabel="Mecánico">@orden.MecanicoNombre</MudTd>
             <MudTd DataLabel="Finalizada">@(orden.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudTd>
-            <MudTd DataLabel="Acción" Style="text-align: right;">
+            <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton Href="@($"/taller/{orden.Id}/entrega")"
                            Size="Size.Small"
                            Variant="Variant.Filled"
