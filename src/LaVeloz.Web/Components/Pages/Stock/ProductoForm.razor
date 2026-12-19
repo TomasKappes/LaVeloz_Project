@@ -3,97 +3,115 @@
 
 <EditForm Model="Model" OnValidSubmit="HandleValidSubmit" FormName="productoForm">
     <DataAnnotationsValidator />
-    <div class="lv-form-grid">
-        <MudTextField T="string"
-                      Label="Código *"
-                      @bind-Value="Model.Codigo"
-                      For="@(() => Model.Codigo)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <MudTextField T="string"
-                      Label="Marca"
-                      @bind-Value="Model.Marca"
-                      For="@(() => Model.Marca)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <div class="lv-form-full">
+    <MudGrid Spacing="3">
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Código *"
+                          @bind-Value="Model.Codigo"
+                          For="@(() => Model.Codigo)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Marca"
+                          @bind-Value="Model.Marca"
+                          For="@(() => Model.Marca)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12">
             <MudTextField T="string"
                           Label="Descripción *"
                           @bind-Value="Model.Descripcion"
                           For="@(() => Model.Descripcion)"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense" />
-        </div>
-        <MudTextField T="string"
-                      Label="Categoría *"
-                      HelperText="Ej.: Repuestos > Transmision"
-                      @bind-Value="Model.Categoria"
-                      For="@(() => Model.Categoria)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <MudSelect T="string"
-                   Label="Unidad *"
-                   @bind-Value="Model.Unidad"
-                   For="@(() => Model.Unidad)"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
-            @foreach (var unidad in Unidades)
-            {
-                <MudSelectItem Value="@unidad">@unidad</MudSelectItem>
-            }
-        </MudSelect>
-        <MudNumericField T="decimal"
-                         Label="Precio de costo *"
-                         @bind-Value="Model.PrecioCosto"
-                         For="@(() => Model.PrecioCosto)"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
-        <MudNumericField T="decimal"
-                         Label="Precio de venta *"
-                         @bind-Value="Model.PrecioVenta"
-                         For="@(() => Model.PrecioVenta)"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
-        @if (!EsEdicion)
-        {
-            <MudNumericField T="int"
-                             Label="Stock inicial"
-                             @bind-Value="Model.StockInicial"
-                             For="@(() => Model.StockInicial)"
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Categoría *"
+                          HelperText="Ej.: Repuestos > Transmision"
+                          @bind-Value="Model.Categoria"
+                          For="@(() => Model.Categoria)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudSelect T="string"
+                       Label="Unidad *"
+                       @bind-Value="Model.Unidad"
+                       For="@(() => Model.Unidad)"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                @foreach (var unidad in Unidades)
+                {
+                    <MudSelectItem Value="@unidad">@unidad</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudNumericField T="decimal"
+                             Label="Precio de costo *"
+                             @bind-Value="Model.PrecioCosto"
+                             For="@(() => Model.PrecioCosto)"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudNumericField T="decimal"
+                             Label="Precio de venta *"
+                             @bind-Value="Model.PrecioVenta"
+                             For="@(() => Model.PrecioVenta)"
+                             Variant="Variant.Outlined"
+                             Margin="Margin.Dense" />
+        </MudItem>
+        @if (!EsEdicion)
+        {
+            <MudItem xs="12" sm="6">
+                <MudNumericField T="int"
+                                 Label="Stock inicial"
+                                 @bind-Value="Model.StockInicial"
+                                 For="@(() => Model.StockInicial)"
+                                 Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" />
+            </MudItem>
         }
-        <MudNumericField T="int"
-                         Label="Stock mínimo *"
-                         @bind-Value="Model.StockMinimo"
-                         For="@(() => Model.StockMinimo)"
-                         Variant="Variant.Outlined"
-                         Margin="Margin.Dense" />
-        <MudSelect T="DisponibilidadProducto"
-                   Label="Disponible en *"
-                   @bind-Value="Model.Disponibilidad"
-                   For="@(() => Model.Disponibilidad)"
-                   Variant="Variant.Outlined"
-                   Margin="Margin.Dense">
-            <MudSelectItem Value="@DisponibilidadProducto.Venta">Venta</MudSelectItem>
-            <MudSelectItem Value="@DisponibilidadProducto.Taller">Taller</MudSelectItem>
-            <MudSelectItem Value="@DisponibilidadProducto.VentaYTaller">Venta y taller</MudSelectItem>
-        </MudSelect>
+        <MudItem xs="12" sm="6">
+            <MudNumericField T="int"
+                             Label="Stock mínimo *"
+                             @bind-Value="Model.StockMinimo"
+                             For="@(() => Model.StockMinimo)"
+                             Variant="Variant.Outlined"
+                             Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudSelect T="DisponibilidadProducto"
+                       Label="Disponible en *"
+                       @bind-Value="Model.Disponibilidad"
+                       For="@(() => Model.Disponibilidad)"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                <MudSelectItem Value="@DisponibilidadProducto.Venta">Venta</MudSelectItem>
+                <MudSelectItem Value="@DisponibilidadProducto.Taller">Taller</MudSelectItem>
+                <MudSelectItem Value="@DisponibilidadProducto.VentaYTaller">Venta y taller</MudSelectItem>
+            </MudSelect>
+        </MudItem>
         @if (EsEdicion && StockActual.HasValue)
         {
-            <div class="lv-form-full">
+            <MudItem xs="12">
                 <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
                     Stock actual: @StockActual unidades. El stock no se edita acá: cambia solo por ajustes manuales o movimientos automáticos.
                 </MudAlert>
-            </div>
+            </MudItem>
         }
-    </div>
+    </MudGrid>
 
     <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
         Al guardar, el artículo queda habilitado automáticamente para la venta directa y para asignarse en reparaciones del taller.
     </MudAlert>
 
-    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+    <div class="lv-toolbar lv-toolbar-actions">
         <div class="lv-toolbar-spacer"></div>
         <MudButton Href="/stock/catalogo" Variant="Variant.Text">Cancelar</MudButton>
         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">

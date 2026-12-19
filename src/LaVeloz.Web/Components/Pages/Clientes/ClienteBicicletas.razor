@@ -8,7 +8,7 @@
 
 <div class="lv-toolbar">
     <div>
-        <MudText Typo="Typo.h5" Class="lv-page-title" Style="margin-bottom: 0;">Bicicletas del cliente</MudText>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Bicicletas del cliente</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">Clientes / Bicicletas</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -135,7 +135,7 @@ else
                         </MudAlert>
                     }
 
-                    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+                    <div class="lv-toolbar lv-toolbar-actions">
                         @if (_rodadoEditandoId.HasValue)
                         {
                             <MudButton Href="@($"/clientes/{Id}/bicicletas")" Variant="Variant.Text">

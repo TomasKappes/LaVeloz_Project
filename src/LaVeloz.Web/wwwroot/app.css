@@ -327,6 +327,26 @@ body {
     flex: 1;
 }
 
+.lv-toolbar-actions {
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+.lv-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.lv-title-inline {
+    margin-bottom: 0 !important;
+}
+
+.lv-col-actions {
+    text-align: right;
+}
+
 .lv-banner {
     margin-bottom: 16px;
 }
@@ -690,4 +710,47 @@ body {
 .lv-module-link {
     justify-content: flex-start !important;
     text-align: left;
+}
+
+/* ===================== Ajustes globales MudBlazor ===================== */
+.mud-table {
+    font-size: .8125rem;
+}
+
+.mud-table th {
+    color: var(--lv-text-muted);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mud-table td {
+    color: var(--lv-text);
+}
+
+.mud-table .mud-table-cell {
+    padding: 12px 16px;
+}
+
+.mud-table-head .mud-table-cell {
+    background-color: var(--lv-surface-alt);
+}
+
+.mud-table-hover .mud-table-row:hover {
+    background-color: var(--lv-surface-alt);
+}
+
+.mud-alert {
+    border-radius: var(--lv-radius-sm);
+}
+
+.mud-dialog {
+    border-radius: 16px;
+}
+
+.mud-input-helper-text {
+    color: var(--lv-text-muted);
+    font-size: .75rem;
 }

@@ -3,46 +3,56 @@
 
 <EditForm Model="Model" OnValidSubmit="HandleValidSubmit" FormName="clienteForm">
     <DataAnnotationsValidator />
-    <div class="lv-form-grid">
-        <div class="lv-form-full">
+    <MudGrid Spacing="3">
+        <MudItem xs="12">
             <MudTextField T="string"
                           Label="Nombre y apellido *"
                           @bind-Value="Model.Nombre"
                           For="@(() => Model.Nombre)"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense" />
-        </div>
-        <MudTextField T="string"
-                      Label="DNI / CUIT *"
-                      @bind-Value="Model.Dni"
-                      For="@(() => Model.Dni)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <MudTextField T="string"
-                      Label="Teléfono / WhatsApp *"
-                      @bind-Value="Model.Telefono"
-                      For="@(() => Model.Telefono)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <MudTextField T="string"
-                      Label="Correo electrónico"
-                      @bind-Value="Model.Email"
-                      For="@(() => Model.Email)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <MudTextField T="string"
-                      Label="Domicilio"
-                      @bind-Value="Model.Domicilio"
-                      For="@(() => Model.Domicilio)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-        <MudTextField T="string"
-                      Label="Localidad"
-                      @bind-Value="Model.Localidad"
-                      For="@(() => Model.Localidad)"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense" />
-    </div>
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="DNI / CUIT *"
+                          @bind-Value="Model.Dni"
+                          For="@(() => Model.Dni)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Teléfono / WhatsApp *"
+                          @bind-Value="Model.Telefono"
+                          For="@(() => Model.Telefono)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Correo electrónico"
+                          @bind-Value="Model.Email"
+                          For="@(() => Model.Email)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Domicilio"
+                          @bind-Value="Model.Domicilio"
+                          For="@(() => Model.Domicilio)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField T="string"
+                          Label="Localidad"
+                          @bind-Value="Model.Localidad"
+                          For="@(() => Model.Localidad)"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </MudItem>
+    </MudGrid>
 
     @if (_mensajeDni is not null)
     {
@@ -51,7 +61,7 @@
         </MudAlert>
     }
 
-    <div class="lv-toolbar" style="margin-top: 16px; margin-bottom: 0;">
+    <div class="lv-toolbar lv-toolbar-actions">
         <MudButton OnClick="ValidarDniAsync"
                    Variant="Variant.Outlined"
                    Color="Color.Secondary"
