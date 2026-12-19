@@ -520,3 +520,59 @@ body {
     background: #F3F4F6;
     color: #374151;
 }
+
+/* ===================== Grilla de modulos (Home) ===================== */
+.lv-module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.lv-module-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lv-module-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.lv-module-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #FFF7ED;
+    color: #EA580C;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.lv-module-links {
+    display: grid;
+    gap: 8px;
+}
+
+.lv-module-link {
+    justify-content: flex-start !important;
+    text-align: left;
+}
+
+/* ===================== Grupos del menu lateral ===================== */
+.lv-nav .mud-nav-group {
+    margin-bottom: 2px;
+}
+
+.lv-nav .mud-nav-group .mud-nav-group-content {
+    padding-left: 10px;
+}
+
+.lv-nav .mud-nav-group .mud-nav-link {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}

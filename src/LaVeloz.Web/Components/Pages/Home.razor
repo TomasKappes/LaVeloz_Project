@@ -1,5 +1,7 @@
 ﻿@page "/"
 @attribute [Authorize]
+@using System.Security.Claims
+@using LaVeloz.Web.Components.Shared
 
 <PageTitle>Inicio - La Veloz</PageTitle>
 
@@ -12,120 +14,106 @@
             Sesión iniciada como <strong>@context.User.ObtenerEtiquetaRol()</strong>.
         </MudText>
 
-        <div class="lv-cards">
-            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Vendedor") || context.User.IsInRole("Dueno"))
-            {
-                <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Clientes y bicicletas</MudText>
-                    <MudText Typo="Typo.body2" Class="lv-muted">
-                        Alta, búsqueda y edición de fichas de clientes y sus rodados.
-                    </MudText>
-                    <MudButton Href="/clientes" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
-                        Ir a clientes
-                    </MudButton>
-                </MudPaper>
-            }
+        <div class="lv-module-grid">
             @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Dueno"))
             {
-                <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Taller</MudText>
-                    <MudText Typo="Typo.body2" Class="lv-muted">
-                        Ingreso de rodados, presupuestos, repuestos, tareas y entregas.
-                    </MudText>
-                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
-                        <MudButton Href="/taller" Variant="Variant.Filled" Color="Color.Primary">
-                            Panel del taller
-                        </MudButton>
-                        <MudButton Href="/taller/nueva-ot" Variant="Variant.Outlined" Color="Color.Primary">
-                            Nuevo ingreso
-                        </MudButton>
-                        @if (context.User.IsInRole("Dueno"))
-                        {
-                            <MudButton Href="/taller/entregas" Variant="Variant.Outlined" Color="Color.Secondary">
-                                Entregas
-                            </MudButton>
-                            <MudButton Href="/caja" Variant="Variant.Outlined" Color="Color.Secondary">
-                                Caja diaria
-                            </MudButton>
-                        }
-                    </div>
-                </MudPaper>
+                <ModuloCard Titulo="Taller"
+                            Descripcion="Ingreso de rodados, presupuestos y seguimiento de reparaciones."
+                            Icono="@Icons.Material.Filled.Build"
+                            Accesos="AccesosTaller" />
             }
-            @if (context.User.IsInRole("Vendedor"))
+
+            @if (context.User.IsInRole("Vendedor") || context.User.IsInRole("Dueno"))
             {
-                <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Caja diaria y ventas</MudText>
-                    <MudText Typo="Typo.body2" Class="lv-muted">
-                        Apertura, movimientos, arqueo, cierre de caja y venta simple de mostrador.
-                    </MudText>
-                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
-                        <MudButton Href="/caja" Variant="Variant.Filled" Color="Color.Primary">
-                            Ir a caja
-                        </MudButton>
-                        <MudButton Href="/ventas/nueva" Variant="Variant.Outlined" Color="Color.Primary">
-                            Nueva venta
-                        </MudButton>
-                    </div>
-                </MudPaper>
-                <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Entregas de taller</MudText>
-                    <MudText Typo="Typo.body2" Class="lv-muted">
-                        Órdenes finalizadas pendientes de entrega y cobro.
-                    </MudText>
-                    <MudButton Href="/taller/entregas" Variant="Variant.Filled" Color="Color.Primary" Class="mt-3">
-                        Ir a entregas
-                    </MudButton>
-                </MudPaper>
+                <ModuloCard Titulo="Ventas y Caja"
+                            Descripcion="Caja diaria, venta de mostrador y entregas de taller."
+                            Icono="@Icons.Material.Filled.AttachMoney"
+                            Accesos="AccesosVentas" />
             }
+
+            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Compras") || context.User.IsInRole("Dueno"))
+            {
+                <ModuloCard Titulo="Stock"
+                            Descripcion="Catálogo, alertas de reposición, movimientos y auditoría."
+                            Icono="@Icons.Material.Filled.Inventory2"
+                            Accesos="AccesosStock(context.User)" />
+            }
+
+            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Vendedor") || context.User.IsInRole("Dueno"))
+            {
+                <ModuloCard Titulo="Clientes"
+                            Descripcion="Fichas de clientes y bicicletas asociadas."
+                            Icono="@Icons.Material.Filled.People"
+                            Accesos="AccesosClientes" />
+            }
+
             @if (context.User.IsInRole("Compras") || context.User.IsInRole("Dueno"))
             {
-                <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Stock e inventario</MudText>
-                    <MudText Typo="Typo.body2" Class="lv-muted">
-                        Catálogo de productos, stock mínimo y control de existencias.
-                    </MudText>
-                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
-                        <MudButton Href="/stock/catalogo" Variant="Variant.Filled" Color="Color.Primary">
-                            Ir al catálogo
-                        </MudButton>
-                        <MudButton Href="/stock/reposicion" Variant="Variant.Outlined" Color="Color.Primary">
-                            Reposición y alertas
-                        </MudButton>
-                        <MudButton Href="/stock/movimientos" Variant="Variant.Outlined" Color="Color.Secondary">
-                            Movimientos
-                        </MudButton>
-                        <MudButton Href="/informes/rotacion" Variant="Variant.Outlined" Color="Color.Secondary">
-                            Rotación
-                        </MudButton>
-                        @if (context.User.IsInRole("Dueno"))
-                        {
-                            <MudButton Href="/stock/auditoria" Variant="Variant.Outlined" Color="Color.Secondary">
-                                Auditoría
-                            </MudButton>
-                        }
-                    </div>
-                </MudPaper>
-            }
-            @if (context.User.IsInRole("Dueno"))
-            {
-                <MudPaper Class="lv-card" Elevation="0">
-                    <MudText Typo="Typo.h6">Informes directivos</MudText>
-                    <MudText Typo="Typo.body2" Class="lv-muted">
-                        Rendimiento por sector, ingresos y egresos consolidados.
-                    </MudText>
-                    <div class="lv-toolbar" style="margin-top: 12px; margin-bottom: 0; gap: 8px;">
-                        <MudButton Href="/informes/por-sector" Variant="Variant.Filled" Color="Color.Primary">
-                            Por sector
-                        </MudButton>
-                        <MudButton Href="/informes/ingresos" Variant="Variant.Outlined" Color="Color.Primary">
-                            Ingresos
-                        </MudButton>
-                        <MudButton Href="/informes/egresos" Variant="Variant.Outlined" Color="Color.Primary">
-                            Egresos
-                        </MudButton>
-                    </div>
-                </MudPaper>
+                <ModuloCard Titulo="Reportes"
+                            Descripcion="Rendimiento por sector, rotación, ingresos y egresos."
+                            Icono="@Icons.Material.Filled.BarChart"
+                            Accesos="AccesosReportes(context.User)" />
             }
         </div>
     </Authorized>
 </AuthorizeView>
+
+@code {
+    private static readonly AccesoModulo[] AccesosTaller =
+    [
+        new("Panel del taller", "/taller"),
+        new("Ingreso de rodado", "/taller/nueva-ot")
+    ];
+
+    private static readonly AccesoModulo[] AccesosVentas =
+    [
+        new("Caja diaria", "/caja"),
+        new("Nueva venta", "/ventas/nueva"),
+        new("Entregas de taller", "/taller/entregas")
+    ];
+
+    private static readonly AccesoModulo[] AccesosClientes =
+    [
+        new("Clientes", "/clientes")
+    ];
+
+    private static IReadOnlyList<AccesoModulo> AccesosStock(ClaimsPrincipal usuario)
+    {
+        var accesos = new List<AccesoModulo>();
+
+        if (usuario.IsInRole("Compras") || usuario.IsInRole("Dueno"))
+        {
+            accesos.Add(new AccesoModulo("Catálogo de productos", "/stock/catalogo"));
+            accesos.Add(new AccesoModulo("Stock mínimo y alertas", "/stock/reposicion"));
+        }
+
+        accesos.Add(new AccesoModulo("Movimientos de stock", "/stock/movimientos"));
+
+        if (usuario.IsInRole("Dueno"))
+        {
+            accesos.Add(new AccesoModulo("Auditoría de inventario", "/stock/auditoria"));
+        }
+
+        return accesos;
+    }
+
+    private static IReadOnlyList<AccesoModulo> AccesosReportes(ClaimsPrincipal usuario)
+    {
+        var accesos = new List<AccesoModulo>();
+
+        if (usuario.IsInRole("Dueno"))
+        {
+            accesos.Add(new AccesoModulo("Reporte por sector", "/informes/por-sector"));
+        }
+
+        accesos.Add(new AccesoModulo("Rotación de productos", "/informes/rotacion"));
+
+        if (usuario.IsInRole("Dueno"))
+        {
+            accesos.Add(new AccesoModulo("Reporte de ingresos", "/informes/ingresos"));
+            accesos.Add(new AccesoModulo("Reporte de egresos", "/informes/egresos"));
+        }
+
+        return accesos;
+    }
+}

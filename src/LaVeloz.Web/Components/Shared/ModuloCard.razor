@@ -1,0 +1,33 @@
+@using LaVeloz.Web.Components.Shared
+
+<MudPaper Class="lv-card lv-module-card" Elevation="0">
+    <div class="lv-module-header">
+        <div class="lv-module-icon">
+            <MudIcon Icon="@Icono" Size="Size.Medium" />
+        </div>
+        <div>
+            <MudText Typo="Typo.h6" Style="margin-bottom: 2px;">@Titulo</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">@Descripcion</MudText>
+        </div>
+    </div>
+
+    <div class="lv-module-links">
+        @foreach (var acceso in Accesos)
+        {
+            <MudButton Href="@acceso.Href"
+                       Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       FullWidth="true"
+                       Class="lv-module-link">
+                @acceso.Titulo
+            </MudButton>
+        }
+    </div>
+</MudPaper>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = string.Empty;
+    [Parameter] public string Descripcion { get; set; } = string.Empty;
+    [Parameter] public string Icono { get; set; } = Icons.Material.Filled.List;
+    [Parameter] public IReadOnlyList<AccesoModulo> Accesos { get; set; } = [];
+}

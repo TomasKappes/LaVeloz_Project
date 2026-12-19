@@ -1,7 +1,10 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
 @using System.Globalization
 @using LaVeloz.Web.Auth
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
 
 <MudLayout>
     <MudAppBar Elevation="0" Color="Color.Surface" Class="lv-topbar">
@@ -42,66 +45,107 @@
             <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">
                 Inicio
             </MudNavLink>
+
             <AuthorizeView Roles="Mecanico,Dueno">
                 <Authorized>
-                    <MudNavLink Href="/taller" Icon="@Icons.Material.Filled.Build">
-                        Panel del taller
-                    </MudNavLink>
-                    <MudNavLink Href="/taller/nueva-ot" Icon="@Icons.Material.Filled.Add">
-                        Ingreso de rodado
-                    </MudNavLink>
-                    <MudNavLink Href="/stock/movimientos" Icon="@Icons.Material.Filled.List">
-                        Movimientos de stock
-                    </MudNavLink>
+                    <MudNavGroup Title="Taller"
+                                 Icon="@Icons.Material.Filled.Build"
+                                 @bind-Expanded="_grupoTallerAbierto">
+                        <MudNavLink Href="/taller" Icon="@Icons.Material.Filled.Build">
+                            Panel del taller
+                        </MudNavLink>
+                        <MudNavLink Href="/taller/nueva-ot" Icon="@Icons.Material.Filled.Add">
+                            Ingreso de rodado
+                        </MudNavLink>
+                    </MudNavGroup>
                 </Authorized>
             </AuthorizeView>
+
             <AuthorizeView Roles="Vendedor,Dueno">
                 <Authorized>
-                    <MudNavLink Href="/caja" Icon="@Icons.Material.Filled.AttachMoney">
-                        Caja diaria
-                    </MudNavLink>
-                    <MudNavLink Href="/ventas/nueva" Icon="@Icons.Material.Filled.ShoppingCart">
-                        Nueva venta
-                    </MudNavLink>
-                    <MudNavLink Href="/taller/entregas" Icon="@Icons.Material.Filled.List">
-                        Entregas de taller
-                    </MudNavLink>
+                    <MudNavGroup Title="Ventas y Caja"
+                                 Icon="@Icons.Material.Filled.AttachMoney"
+                                 @bind-Expanded="_grupoVentasAbierto">
+                        <MudNavLink Href="/caja" Icon="@Icons.Material.Filled.AttachMoney">
+                            Caja diaria
+                        </MudNavLink>
+                        <MudNavLink Href="/ventas/nueva" Icon="@Icons.Material.Filled.ShoppingCart">
+                            Nueva venta
+                        </MudNavLink>
+                        <MudNavLink Href="/taller/entregas" Icon="@Icons.Material.Filled.List">
+                            Entregas de taller
+                        </MudNavLink>
+                    </MudNavGroup>
                 </Authorized>
             </AuthorizeView>
+
+            <AuthorizeView Roles="Mecanico,Compras,Dueno">
+                <Authorized>
+                    <MudNavGroup Title="Stock"
+                                 Icon="@Icons.Material.Filled.Inventory2"
+                                 @bind-Expanded="_grupoStockAbierto">
+                        <AuthorizeView Roles="Compras,Dueno">
+                            <Authorized Context="stockCompras">
+                                <MudNavLink Href="/stock/catalogo" Icon="@Icons.Material.Filled.Inventory2">
+                                    Catálogo de productos
+                                </MudNavLink>
+                                <MudNavLink Href="/stock/reposicion" Icon="@Icons.Material.Filled.WarningAmber">
+                                    Stock mínimo y alertas
+                                </MudNavLink>
+                            </Authorized>
+                        </AuthorizeView>
+                        <MudNavLink Href="/stock/movimientos" Icon="@Icons.Material.Filled.List">
+                            Movimientos de stock
+                        </MudNavLink>
+                        <AuthorizeView Roles="Dueno">
+                            <Authorized Context="stockDueno">
+                                <MudNavLink Href="/stock/auditoria" Icon="@Icons.Material.Filled.History">
+                                    Auditoría de inventario
+                                </MudNavLink>
+                            </Authorized>
+                        </AuthorizeView>
+                    </MudNavGroup>
+                </Authorized>
+            </AuthorizeView>
+
             <AuthorizeView Roles="Mecanico,Vendedor,Dueno">
                 <Authorized>
-                    <MudNavLink Href="/clientes" Icon="@Icons.Material.Filled.People">
-                        Clientes
-                    </MudNavLink>
+                    <MudNavGroup Title="Clientes"
+                                 Icon="@Icons.Material.Filled.People"
+                                 @bind-Expanded="_grupoClientesAbierto">
+                        <MudNavLink Href="/clientes" Icon="@Icons.Material.Filled.People">
+                            Clientes
+                        </MudNavLink>
+                    </MudNavGroup>
                 </Authorized>
             </AuthorizeView>
+
             <AuthorizeView Roles="Compras,Dueno">
                 <Authorized>
-                    <MudNavLink Href="/stock/catalogo" Icon="@Icons.Material.Filled.Inventory2">
-                        Catálogo de productos
-                    </MudNavLink>
-                    <MudNavLink Href="/stock/reposicion" Icon="@Icons.Material.Filled.WarningAmber">
-                        Stock mínimo y alertas
-                    </MudNavLink>
-                    <MudNavLink Href="/informes/rotacion" Icon="@Icons.Material.Filled.BarChart">
-                        Rotación de productos
-                    </MudNavLink>
-                </Authorized>
-            </AuthorizeView>
-            <AuthorizeView Roles="Dueno">
-                <Authorized>
-                    <MudNavLink Href="/stock/auditoria" Icon="@Icons.Material.Filled.History">
-                        Auditoría de inventario
-                    </MudNavLink>
-                    <MudNavLink Href="/informes/por-sector" Icon="@Icons.Material.Filled.BarChart">
-                        Reporte por sector
-                    </MudNavLink>
-                    <MudNavLink Href="/informes/ingresos" Icon="@Icons.Material.Filled.BarChart">
-                        Reporte de ingresos
-                    </MudNavLink>
-                    <MudNavLink Href="/informes/egresos" Icon="@Icons.Material.Filled.BarChart">
-                        Reporte de egresos
-                    </MudNavLink>
+                    <MudNavGroup Title="Reportes"
+                                 Icon="@Icons.Material.Filled.BarChart"
+                                 @bind-Expanded="_grupoReportesAbierto">
+                        <AuthorizeView Roles="Dueno">
+                            <Authorized Context="reportesDuenoSector">
+                                <MudNavLink Href="/informes/por-sector" Icon="@Icons.Material.Filled.BarChart">
+                                    Por sector
+                                </MudNavLink>
+                            </Authorized>
+                        </AuthorizeView>
+                        <MudNavLink Href="/informes/rotacion" Icon="@Icons.Material.Filled.BarChart">
+                            Rotación de productos
+                        </MudNavLink>
+                        <AuthorizeView Roles="Dueno">
+                            <Authorized Context="reportesDuenoFinanzas">
+                                <MudNavLink Href="/informes/ingresos" Icon="@Icons.Material.Filled.BarChart">
+                                    Ingresos
+                                </MudNavLink>
+                                <MudNavLink Href="/informes/egresos" Icon="@Icons.Material.Filled.BarChart">
+                                    Egresos
+                                </MudNavLink>
+                            </Authorized>
+                        </AuthorizeView>
+                    </MudNavGroup>
                 </Authorized>
             </AuthorizeView>
         </MudNavMenu>
@@ -141,6 +185,72 @@
 
 @code {
     private bool _drawerOpen = true;
+    private bool _grupoTallerAbierto;
+    private bool _grupoVentasAbierto;
+    private bool _grupoStockAbierto;
+    private bool _grupoClientesAbierto;
+    private bool _grupoReportesAbierto;
+
+    protected override void OnInitialized()
+    {
+        AbrirGrupoSegunRuta(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _ = InvokeAsync(() =>
+        {
+            AbrirGrupoSegunRuta(e.Location);
+            StateHasChanged();
+        });
+    }
+
+    private void AbrirGrupoSegunRuta(string uri)
+    {
+        var ruta = new Uri(uri).AbsolutePath.ToLowerInvariant();
+
+        if (ruta == "/")
+        {
+            return;
+        }
+
+        if (ruta is "/taller" or "/taller/nueva-ot" ||
+            (ruta.StartsWith("/taller/") && !ruta.EndsWith("/entrega") && ruta != "/taller/entregas"))
+        {
+            _grupoTallerAbierto = true;
+            return;
+        }
+
+        if (ruta is "/caja" or "/ventas/nueva" or "/taller/entregas" ||
+            (ruta.StartsWith("/taller/") && ruta.EndsWith("/entrega")))
+        {
+            _grupoVentasAbierto = true;
+            return;
+        }
+
+        if (ruta.StartsWith("/stock/"))
+        {
+            _grupoStockAbierto = true;
+            return;
+        }
+
+        if (ruta.StartsWith("/clientes"))
+        {
+            _grupoClientesAbierto = true;
+            return;
+        }
+
+        if (ruta.StartsWith("/informes/"))
+        {
+            _grupoReportesAbierto = true;
+        }
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 
     private string FechaHoy
     {
