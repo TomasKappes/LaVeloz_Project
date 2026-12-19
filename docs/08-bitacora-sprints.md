@@ -269,25 +269,32 @@
 
 ## Sprint 6 - Mejoras UI/UX (en curso)
 
-**Fechas:** 2026-12-18 | **Estado:** En curso
+**Fechas:** 2026-12-18 | **Estado:** En curso (pulido visual integral entregado; pendientes dashboards y extras)
 **Objetivo:** pulir navegacion, consistencia visual y experiencia de uso, priorizando el rol Dueno que utiliza todas las funcionalidades.
 
 ### Commits
 - `1fd6270` - `feat(ui): navegacion agrupada por modulos en sidebar y home`
+- `9738347` - `feat(ui): tema teal, estilos globales y pulido de layout, login y home`
+- `b29ae0b` - `feat(ui): formularios MudGrid, estilos de tablas/filtros y pulido clientes/stock`
+- `7815763` - `feat(ui): pulido visual de taller, ventas, caja e informes y limpieza de estilos inline`
 
 ### Entregado hasta ahora
 - **Sidebar agrupado y colapsable** con `MudNavGroup`: Taller, Ventas y Caja, Stock, Clientes y Reportes; cada grupo muestra solo los accesos permitidos por rol y el grupo de la ruta activa se abre automaticamente al navegar.
 - **Home `/` organizada por modulos** con componente reutilizable `ModuloCard` (`Components/Shared/ModuloCard.razor`, `AccesoModulo.cs`): cada card tiene titulo, descripcion y accesos internos (ej. Reportes contiene Por sector, Rotacion, Ingresos y Egresos). El Dueno ve las 5 cards; los demas roles solo las suyas.
-- Nuevos estilos en `app.css` para la grilla de modulos y los grupos del menu lateral.
-- Sin cambios de backend, RBAC ni base de datos.
+- **Tema centralizado en `Theme/LaVelozTheme.cs`**: paleta teal `#0F766E` con acento de marca `#EA580C` reservado a logo/avatar, superficies neutras, bordes y estados semanticos; tipografia y `LayoutProperties`; se agregaron `Tertiary`, `LinesDefault` y `LinesInputs`.
+- **`wwwroot/app.css` reescrito con tokens `--lv-*`**: topbar/sidebar, contenido, cards, toolbars, login, badges, grilla CSS `auto-fit` para KPIs/modulos, utilidades de acciones/titulos y responsive. Se agregaron estilos globales para tablas (`MudTable`), alertas, dialogos y helper text.
+- **Login, MainLayout, Home y `ModuloCard`** pulidos; `ClienteForm` y `ProductoForm` migrados a `MudGrid Spacing="3"` + `MudItem`; toolbars de accion y columnas de acciones unificadas en Clientes, Stock, Taller, Ventas, Caja e Informes.
+- **Limpieza visual**: eliminados colores hardcodeados y estilos inline repetidos en los Razor; paneles inline de alta rapida con borde teal y clase `.lv-inline-panel`; diferencia de arqueo con `.lv-diff`.
+- Sin cambios de backend, RBAC, rutas, bindings, validaciones ni base de datos.
 
 ### Verificacion
-- `dotnet build` sin errores ni advertencias.
-- HTTP/SSR por rol: Dueno ve las 5 cards y todos los accesos permitidos; Vendedor solo Ventas y Caja + Clientes; Mecanico Taller + Stock (solo movimientos) + Clientes; Compras Stock + Reportes (solo rotacion) y sin enlaces restringidos. En `/caja` el grupo Ventas y Caja aparece con su acceso activo. Sin errores en logs.
+- `dotnet build` sin errores ni advertencias en las tres partes.
+- HTTP/SSR: demo Dueno -> `/` 200; `/taller`, `/taller/nueva-ot`, `/ventas/nueva`, `/caja`, `/informes/ingresos`, `/clientes/nuevo` y `/stock/catalogo/nuevo` 200 con UI renderizada; sin errores en logs.
+- Verificacion previa de navegacion agrupada por rol: Dueno 5 cards; Vendedor Ventas y Caja + Clientes; Mecanico Taller + Stock (solo movimientos) + Clientes; Compras Stock + Reportes (solo rotacion); `/caja` con grupo activo.
 - Validacion visual/manual en navegador pendiente.
 
 ### Pendiente Sprint 6
-- Resto de sugerencias de UI del desarrollador, dashboards Pag. 3-5, graficos/exportaciones, responsive y accesibilidad.
+- Dashboards Pag. 3-5, graficos y exportacion PDF/Excel; revision de accesibilidad y validacion manual por los 4 roles.
 - Luego Sprint 7: proyecto de tests automatizados (xUnit/NUnit).
 
 ---

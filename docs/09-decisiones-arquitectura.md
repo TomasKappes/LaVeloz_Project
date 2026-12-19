@@ -200,3 +200,13 @@
 - **Alternativas:** mantener las listas planas (problema de desorden); usar solo encabezados fijos (mas ruido visual para el Dueno); crear una pantalla `/direccion` separada (duplicaria la Home).
 - **Consecuencias:** la Home y el sidebar quedan consistentes y escalables para futuras pantallas; cualquier nuevo acceso debe agregarse al grupo correspondiente y a la matriz de roles; el pulido visual/dashboards continua en Sprint 6.
 - **Referencias:** `Components/Layout/MainLayout.razor`, `Components/Pages/Home.razor`, `Components/Shared/ModuloCard.razor`, `Components/Shared/AccesoModulo.cs`, `wwwroot/app.css`, commit `1fd6270`.
+
+### ADR-018 — Pulido visual centralizado: paleta teal y componentes compartidos
+
+- **Fecha:** 2026-12-18
+- **Estado:** Aceptada
+- **Contexto:** el MVP ya era funcional, pero las pantallas mezclaban estilos inline repetidos, naranjas heredados y grillas de formulario ad hoc; se priorizo una identidad visual coherente sin tocar logica ni backend.
+- **Decision:** centralizar la identidad visual en `Theme/LaVelozTheme.cs` (paleta teal `#0F766E`, acento de marca `#EA580C` solo en logo/avatar, superficies neutras, bordes, estados semanticos, tipografia y `LinesDefault`/`LinesInputs`/`Tertiary`) y en `wwwroot/app.css` (tokens `--lv-*`, layout, cards, toolbars, login, tablas, alertas y responsive). Migrar los formularios base (`ClienteForm`, `ProductoForm`) a `MudGrid`/`MudItem`, reemplazar estilos inline repetidos por clases utilitarias y eliminar colores hardcodeados en Razor. No se modifican bindings, validaciones, rutas, RBAC ni backend.
+- **Alternativas:** mantener el naranja original como color primario (competia con botones de accion y alertas); estilizar pantalla por pantalla con CSS aislado (duplicacion e inconsistencia); reescribir componentes con JavaScript (innecesario y fuera del stack).
+- **Consecuencias:** las pantallas comparten tema, espaciados y jerarquia visual; los ajustes futuros se hacen en el tema/`app.css`; el acento naranja queda reservado a marca; MudBlazor aporta inputs, selects, alertas y tablas estilizadas globalmente. Queda pendiente la validacion manual y completar dashboards/graficos/exportaciones en Sprint 6.
+- **Referencias:** `src/LaVeloz.Web/Theme/LaVelozTheme.cs`, `src/LaVeloz.Web/wwwroot/app.css`, `Components/Shared/ModuloCard.razor`, `Components/Pages/Clientes/ClienteForm.razor`, `Components/Pages/Stock/ProductoForm.razor`, commits `9738347`, `b29ae0b`, `7815763`.
