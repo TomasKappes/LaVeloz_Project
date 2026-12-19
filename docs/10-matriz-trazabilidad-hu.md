@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-18 (cierre Sprint 5 — MVP funcional completo).
+> **Ultima actualizacion:** 2026-12-18 (Sprint 6 en curso — navegacion agrupada entregada).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -78,7 +78,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | Pag. 26 - Rotacion de inventario | `/informes/rotacion` | Implementada (MVP, sin graficos) | HU6.3 |
 | Pag. 31 - Reporte de ingresos | `/informes/ingresos` | Implementada (MVP) | HU6.6 |
 | Pag. 32 - Reporte de egresos | `/informes/egresos` | Implementada (MVP) | HU6.7 |
-| Pag. 3 a 5 - Paneles Ventas/Compras/Direccion | `/` | Placeholder | Home generica por rol; pulido/dashboards pendiente (Sprint 6) |
+| Pag. 3 a 5 - Paneles Ventas/Compras/Direccion | `/` | Parcial (Home agrupada) | Home con tarjetas por modulo (`ModuloCard`) y sidebar colapsable por rol; KPIs/dashboards Pag. 3-5 pendientes (Sprint 6) |
 
 ---
 
@@ -87,7 +87,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | RNF | Estado | Detalle |
 |---|---|---|
 | **RNF1** - Seguridad de acceso | Implementado | Cookie Auth, `PasswordHasher`, RBAC, rutas protegidas, logout. |
-| **RNF2** - Facilidad de uso visual | Parcial | Tema LV, sidebar/topbar, cards, tablas, badges y banners; falta pulir dashboards y algunos componentes. |
+| **RNF2** - Facilidad de uso visual | Parcial | Tema LV, sidebar/topbar, cards, tablas, badges y banners; navegacion agrupada por modulos en sidebar y Home (`ModuloCard`, Sprint 6 en curso); falta pulir dashboards y algunos componentes. |
 | **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple (stock + caja en una transaccion). Falta cobertura de tests automatizados. |
 | **RNF4** - Disponibilidad | Parcial | `/health` real y arranque con BD caida; falta despliegue Docker de la app y monitoreo. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas y `AsNoTracking`; sin paginacion avanzada. |

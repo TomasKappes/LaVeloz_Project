@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-18 (cierre Sprint 5).
+> **Ultima actualizacion:** 2026-12-18 (Sprint 6 en curso).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -264,6 +264,31 @@
 - Sprint 6: pulido UI/UX, dashboards Pag. 3-5, graficos y exportacion PDF/Excel.
 - Validacion manual integral de los 4 roles en navegador.
 - Proyecto de tests automatizados (xUnit/NUnit) aun no creado.
+
+---
+
+## Sprint 6 - Mejoras UI/UX (en curso)
+
+**Fechas:** 2026-12-18 | **Estado:** En curso
+**Objetivo:** pulir navegacion, consistencia visual y experiencia de uso, priorizando el rol Dueno que utiliza todas las funcionalidades.
+
+### Commits
+- `1fd6270` - `feat(ui): navegacion agrupada por modulos en sidebar y home`
+
+### Entregado hasta ahora
+- **Sidebar agrupado y colapsable** con `MudNavGroup`: Taller, Ventas y Caja, Stock, Clientes y Reportes; cada grupo muestra solo los accesos permitidos por rol y el grupo de la ruta activa se abre automaticamente al navegar.
+- **Home `/` organizada por modulos** con componente reutilizable `ModuloCard` (`Components/Shared/ModuloCard.razor`, `AccesoModulo.cs`): cada card tiene titulo, descripcion y accesos internos (ej. Reportes contiene Por sector, Rotacion, Ingresos y Egresos). El Dueno ve las 5 cards; los demas roles solo las suyas.
+- Nuevos estilos en `app.css` para la grilla de modulos y los grupos del menu lateral.
+- Sin cambios de backend, RBAC ni base de datos.
+
+### Verificacion
+- `dotnet build` sin errores ni advertencias.
+- HTTP/SSR por rol: Dueno ve las 5 cards y todos los accesos permitidos; Vendedor solo Ventas y Caja + Clientes; Mecanico Taller + Stock (solo movimientos) + Clientes; Compras Stock + Reportes (solo rotacion) y sin enlaces restringidos. En `/caja` el grupo Ventas y Caja aparece con su acceso activo. Sin errores en logs.
+- Validacion visual/manual en navegador pendiente.
+
+### Pendiente Sprint 6
+- Resto de sugerencias de UI del desarrollador, dashboards Pag. 3-5, graficos/exportaciones, responsive y accesibilidad.
+- Luego Sprint 7: proyecto de tests automatizados (xUnit/NUnit).
 
 ---
 

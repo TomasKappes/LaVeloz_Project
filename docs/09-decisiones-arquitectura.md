@@ -190,3 +190,13 @@
 - **Alternativas:** venta con descuentos/recargos/Factura B (descartado para v1.0); reportes con graficos/exportacion (diferidos al pulido/version posterior); reabrir caja automaticamente al inicio (descartado por auditoria).
 - **Consecuencias:** MVP funcional de punta a punta sin migraciones nuevas; la caja seed condiciona la primera apertura hasta cerrarla; los reportes muestran solo datos existentes y sin exportacion; quedan para Sprint 6 el pulido visual, dashboards y graficos/exportaciones.
 - **Referencias:** `docs/00` §2, `docs/05` Pag. 11/12/25/26/31/32, `Application/Caja/`, `Application/Ventas/`, `Application/Reportes/`, `Infrastructure/Repositories/CajaRepository.cs`, `VentaRepository.cs`, `ReporteRepository.cs`, commits `ef5ab57`, `fe437ca`, `fbe33b4`.
+
+### ADR-017 — Navegacion agrupada por modulos y Home con tarjetas de modulo
+
+- **Fecha:** 2026-12-18
+- **Estado:** Aceptada
+- **Contexto:** el rol Dueno utiliza todas las funcionalidades y el menu lateral/Home tenian demasiados accesos planos mezclados, dificultando ubicar cada pantalla.
+- **Decision:** agrupar la navegacion por modulos (Taller, Ventas y Caja, Stock, Clientes, Reportes) en el sidebar mediante `MudNavGroup` colapsable con auto-apertura del grupo de la ruta activa; reemplazar la grilla plana de Home por tarjetas de modulo reutilizables (`ModuloCard` + `AccesoModulo`) que listan los accesos internos; filtrar grupos y accesos por los mismos roles ya existentes. No se cambian rutas, permisos ni backend.
+- **Alternativas:** mantener las listas planas (problema de desorden); usar solo encabezados fijos (mas ruido visual para el Dueno); crear una pantalla `/direccion` separada (duplicaria la Home).
+- **Consecuencias:** la Home y el sidebar quedan consistentes y escalables para futuras pantallas; cualquier nuevo acceso debe agregarse al grupo correspondiente y a la matriz de roles; el pulido visual/dashboards continua en Sprint 6.
+- **Referencias:** `Components/Layout/MainLayout.razor`, `Components/Pages/Home.razor`, `Components/Shared/ModuloCard.razor`, `Components/Shared/AccesoModulo.cs`, `wwwroot/app.css`, commit `1fd6270`.
