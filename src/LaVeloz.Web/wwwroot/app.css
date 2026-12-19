@@ -3,58 +3,80 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid #15803D;
 }
 
 .invalid {
-    outline: 1px solid #e50000;
+    outline: 1px solid #B91C1C;
 }
 
 .validation-message {
-    color: #e50000;
+    color: #B91C1C;
+    font-size: .75rem;
 }
 
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
+/* ===================== Tokens La Veloz ===================== */
+:root {
+    --lv-bg: #F4F6F8;
+    --lv-bg-subtle: #EEF1F5;
+    --lv-surface: #FFFFFF;
+    --lv-surface-alt: #F8FAFC;
+    --lv-border: #E2E8F0;
+    --lv-text: #0F172A;
+    --lv-text-muted: #64748B;
+    --lv-primary: #0F766E;
+    --lv-primary-dark: #115E59;
+    --lv-primary-soft: #CCFBF1;
+    --lv-accent: #EA580C;
+    --lv-sidebar: #0F172A;
+    --lv-sidebar-text: #CBD5E1;
+    --lv-sidebar-muted: #94A3B8;
+    --lv-sidebar-hover: rgba(255, 255, 255, .06);
+    --lv-sidebar-active: rgba(20, 184, 166, .16);
+    --lv-sidebar-active-text: #5EEAD4;
+    --lv-success: #15803D;
+    --lv-success-bg: #ECFDF5;
+    --lv-warning: #B45309;
+    --lv-warning-bg: #FFFBEB;
+    --lv-danger: #B91C1C;
+    --lv-danger-bg: #FEF2F2;
+    --lv-info: #1D4ED8;
+    --lv-info-bg: #EFF6FF;
+    --lv-neutral-bg: #F1F5F9;
+    --lv-neutral-text: #475569;
+    --lv-radius: 14px;
+    --lv-radius-sm: 10px;
+    --lv-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
 }
 
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
-    }
-
-.darker-border-checkbox.form-check-input {
-    border-color: #929292;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
-}
-
-/* ===================== Tema La Veloz ===================== */
+html,
 body {
-    background-color: #F3F4F6;
-    color: #111827;
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100%;
 }
 
+body {
+    margin: 0;
+    background-color: var(--lv-bg);
+    color: var(--lv-text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* ===================== Topbar / Sidebar ===================== */
 .lv-topbar {
-    border-bottom: 1px solid #E5E7EB;
+    border-bottom: 1px solid var(--lv-border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
 }
 
 .lv-topbar-title {
+    color: var(--lv-text);
     font-weight: 600;
     letter-spacing: .01em;
 }
 
 .lv-topbar-date {
-    color: #6B7280;
+    color: var(--lv-text-muted);
     margin-right: 16px;
 }
 
@@ -62,7 +84,7 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #F97316;
+    background: var(--lv-accent);
     color: #fff;
     font-weight: 700;
     font-size: 13px;
@@ -78,8 +100,8 @@ body {
 }
 
 .lv-sidebar {
-    background-color: #1F2937 !important;
-    color: #E5E7EB;
+    background-color: var(--lv-sidebar) !important;
+    color: var(--lv-sidebar-text);
 }
 
 .lv-sidebar .mud-drawer-content {
@@ -92,20 +114,21 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px 18px 12px;
+    padding: 20px 18px 12px;
 }
 
 .lv-logo {
     width: 42px;
     height: 42px;
-    border-radius: 10px;
-    background: #F97316;
+    border-radius: 12px;
+    background: var(--lv-accent);
     color: #fff;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, .28);
 }
 
 .lv-brand-title {
@@ -116,15 +139,15 @@ body {
 
 .lv-brand-subtitle {
     font-size: 11px;
-    color: #9CA3AF;
+    color: var(--lv-sidebar-muted);
 }
 
 .lv-role-tag {
     margin: 0 18px 12px;
     padding: 8px 10px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, .06);
-    color: #F97316;
+    background: rgba(20, 184, 166, .12);
+    color: var(--lv-sidebar-active-text);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -132,31 +155,50 @@ body {
 
 .lv-nav {
     flex: 1;
-    padding: 0 8px;
+    padding: 4px 8px 8px;
 }
 
 .lv-nav .mud-nav-link {
-    color: #D1D5DB;
+    color: var(--lv-sidebar-text);
     border-radius: 8px;
     padding: 10px 12px;
     font-size: 14px;
+    transition: background-color .15s ease, color .15s ease;
 }
 
 .lv-nav .mud-nav-link:hover {
-    background: rgba(255, 255, 255, .06);
+    background: var(--lv-sidebar-hover);
     color: #fff;
 }
 
 .lv-nav .mud-nav-link.active,
 .lv-nav .mud-nav-link.mud-nav-link-active {
-    background: rgba(249, 115, 22, .18);
-    color: #F97316;
+    background: var(--lv-sidebar-active);
+    color: var(--lv-sidebar-active-text);
     font-weight: 600;
 }
 
 .lv-nav .mud-nav-link.active .mud-icon-root,
 .lv-nav .mud-nav-link.mud-nav-link-active .mud-icon-root {
-    color: #F97316;
+    color: var(--lv-sidebar-active-text);
+}
+
+.lv-nav .mud-nav-group {
+    margin-bottom: 2px;
+}
+
+.lv-nav .mud-nav-group > .mud-nav-link {
+    font-weight: 600;
+}
+
+.lv-nav .mud-nav-group .mud-nav-group-content {
+    padding-left: 10px;
+}
+
+.lv-nav .mud-nav-group .mud-nav-group-content .mud-nav-link {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 13px;
 }
 
 .lv-sidebar-spacer {
@@ -185,7 +227,7 @@ body {
 }
 
 .lv-userrole {
-    color: #9CA3AF;
+    color: var(--lv-sidebar-muted);
     font-size: 10px;
     letter-spacing: .05em;
 }
@@ -197,52 +239,67 @@ body {
 
 .lv-logout-btn {
     width: 100%;
-    border: 1px solid rgba(255, 255, 255, .25);
+    border: 1px solid rgba(255, 255, 255, .18);
     background: transparent;
-    color: #E5E7EB;
+    color: var(--lv-sidebar-text);
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
 .lv-logout-btn:hover {
     background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .3);
     color: #fff;
 }
 
+/* ===================== Contenido general ===================== */
 .lv-main {
-    background-color: #F3F4F6;
+    background-color: var(--lv-bg);
     min-height: 100vh;
 }
 
 .lv-content {
-    padding: 24px;
-    max-width: 1400px;
+    padding: 28px;
+    max-width: 1440px;
     margin: 0 auto;
 }
 
 .lv-page-title {
     font-weight: 700;
-    color: #111827;
-    margin-bottom: 16px;
+    color: var(--lv-text);
+    letter-spacing: -.01em;
+    margin-bottom: 12px;
+}
+
+.lv-home-greeting {
+    color: var(--lv-text-muted);
+}
+
+.lv-home-greeting strong {
+    color: var(--lv-text);
+    font-weight: 600;
 }
 
 .lv-muted {
-    color: #6B7280;
+    color: var(--lv-text-muted);
 }
 
 .lv-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
 }
 
 .lv-card {
-    border: 1px solid #E5E7EB;
-    border-radius: 12px;
-    padding: 20px;
-    background: #fff;
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius);
+    padding: 24px;
+    background: var(--lv-surface);
+    box-shadow: var(--lv-shadow-card);
 }
 
 .lv-denied {
@@ -255,7 +312,7 @@ body {
 
 .lv-loading {
     padding: 24px;
-    color: #6B7280;
+    color: var(--lv-text-muted);
 }
 
 .lv-toolbar {
@@ -263,7 +320,7 @@ body {
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 .lv-toolbar-spacer {
@@ -277,11 +334,17 @@ body {
 .lv-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 16px 20px;
 }
 
 .lv-form-grid .lv-form-full {
     grid-column: 1 / -1;
+}
+
+@media (max-width: 960px) {
+    .lv-content {
+        padding: 20px;
+    }
 }
 
 @media (max-width: 800px) {
@@ -289,8 +352,18 @@ body {
         grid-template-columns: 1fr;
     }
 
+    .lv-toolbar {
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 640px) {
     .lv-content {
         padding: 16px;
+    }
+
+    .lv-card {
+        padding: 18px;
     }
 }
 
@@ -298,12 +371,15 @@ body {
 .lv-login {
     min-height: 100vh;
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1.05fr 1fr;
+    background: var(--lv-bg);
 }
 
 .lv-login-brand {
-    background: linear-gradient(145deg, #1F2937 0%, #111827 100%);
-    color: #F9FAFB;
+    background:
+        radial-gradient(circle at top left, rgba(234, 88, 12, .2), transparent 42%),
+        linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+    color: #F8FAFC;
     padding: 56px 48px;
     display: flex;
     flex-direction: column;
@@ -313,8 +389,8 @@ body {
 .lv-login-logo {
     width: 56px;
     height: 56px;
-    border-radius: 14px;
-    background: #F97316;
+    border-radius: 16px;
+    background: var(--lv-accent);
     color: #fff;
     font-weight: 800;
     font-size: 24px;
@@ -322,23 +398,25 @@ body {
     align-items: center;
     justify-content: center;
     margin-bottom: 24px;
+    box-shadow: 0 10px 26px rgba(234, 88, 12, .32);
 }
 
 .lv-login-brand h1 {
     font-size: 30px;
     font-weight: 700;
+    letter-spacing: -.02em;
     margin: 0 0 12px;
 }
 
 .lv-login-subtitle {
-    color: #D1D5DB;
+    color: #CBD5E1;
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.65;
     max-width: 460px;
 }
 
 .lv-login-loc {
-    color: #9CA3AF;
+    color: #94A3B8;
     font-size: 13px;
     margin-top: 8px;
 }
@@ -346,9 +424,13 @@ body {
 .lv-login-modules {
     margin-top: 28px;
     padding-left: 18px;
-    color: #D1D5DB;
+    color: #CBD5E1;
     font-size: 14px;
     line-height: 2;
+}
+
+.lv-login-modules li::marker {
+    color: var(--lv-accent);
 }
 
 .lv-login-panel {
@@ -356,86 +438,106 @@ body {
     align-items: center;
     justify-content: center;
     padding: 32px;
-    background: #F3F4F6;
+    background: var(--lv-bg);
 }
 
 .lv-login-card {
     width: 100%;
     max-width: 460px;
-    background: #fff;
-    border: 1px solid #E5E7EB;
-    border-radius: 14px;
-    padding: 32px;
-    box-shadow: 0 10px 30px rgba(17, 24, 39, .06);
+    background: var(--lv-surface);
+    border: 1px solid var(--lv-border);
+    border-radius: 16px;
+    padding: 36px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
 }
 
 .lv-login-title {
     font-weight: 700;
+    color: var(--lv-text);
     margin-bottom: 4px;
+}
+
+.lv-login-desc {
+    color: var(--lv-text-muted);
 }
 
 .lv-form {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-top: 18px;
+    margin-top: 20px;
 }
 
 .lv-label {
     font-size: 12px;
     font-weight: 600;
-    color: #374151;
-    margin-top: 8px;
+    color: #334155;
+    margin-top: 10px;
 }
 
 .lv-input {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid #D1D5DB;
-    border-radius: 8px;
-    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: var(--lv-radius-sm);
+    padding: 11px 13px;
     font-size: 14px;
-    color: #111827;
-    background: #fff;
+    color: var(--lv-text);
+    background: var(--lv-surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.lv-input:hover {
+    border-color: #94A3B8;
 }
 
 .lv-input:focus {
-    outline: 2px solid rgba(249, 115, 22, .35);
-    border-color: #F97316;
+    outline: none;
+    border-color: var(--lv-primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, .18);
 }
 
 .lv-btn-primary {
-    margin-top: 18px;
-    background: #F97316;
+    margin-top: 20px;
+    background: var(--lv-primary);
     color: #fff;
     border: none;
-    border-radius: 8px;
-    padding: 11px 16px;
+    border-radius: var(--lv-radius-sm);
+    padding: 12px 16px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    box-shadow: 0 6px 14px rgba(15, 118, 110, .22);
+    transition: background-color .15s ease, box-shadow .15s ease;
 }
 
 .lv-btn-primary:hover {
-    background: #EA580C;
+    background: var(--lv-primary-dark);
+    box-shadow: 0 8px 18px rgba(15, 118, 110, .28);
+}
+
+.lv-btn-primary:focus-visible,
+.lv-btn-demo:focus-visible {
+    outline: 2px solid var(--lv-primary);
+    outline-offset: 2px;
 }
 
 .lv-link {
     font-size: 12px;
-    color: #6B7280;
-    margin-top: 10px;
+    color: var(--lv-text-muted);
+    margin-top: 12px;
 }
 
 .lv-demo {
     margin-top: 24px;
-    padding-top: 18px;
-    border-top: 1px solid #E5E7EB;
+    padding-top: 20px;
+    border-top: 1px solid var(--lv-border);
 }
 
 .lv-demo-title {
     font-size: 11px;
     font-weight: 700;
-    color: #6B7280;
+    color: var(--lv-text-muted);
     letter-spacing: .08em;
     margin-bottom: 10px;
 }
@@ -443,7 +545,7 @@ body {
 .lv-demo-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
 }
 
 .lv-demo-grid form {
@@ -452,27 +554,28 @@ body {
 
 .lv-btn-demo {
     width: 100%;
-    border: 1px solid #E5E7EB;
-    background: #F9FAFB;
-    color: #111827;
-    border-radius: 8px;
-    padding: 9px 10px;
+    border: 1px solid var(--lv-border);
+    background: var(--lv-surface-alt);
+    color: var(--lv-text);
+    border-radius: 10px;
+    padding: 10px 12px;
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     text-align: left;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
 
 .lv-btn-demo:hover {
-    border-color: #F97316;
-    color: #EA580C;
-    background: #FFF7ED;
+    border-color: var(--lv-primary);
+    color: var(--lv-primary-dark);
+    background: #F0FDFA;
 }
 
 .lv-login-note {
-    margin-top: 18px;
+    margin-top: 20px;
     font-size: 11px;
-    color: #9CA3AF;
+    color: #94A3B8;
 }
 
 @media (max-width: 900px) {
@@ -481,98 +584,110 @@ body {
     }
 
     .lv-login-brand {
-        padding: 32px 24px;
+        padding: 36px 24px;
+    }
+
+    .lv-login-panel {
+        padding: 24px 16px 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    .lv-login-card {
+        padding: 26px 20px;
+    }
+
+    .lv-demo-grid {
+        grid-template-columns: 1fr;
     }
 }
 
 /* ===================== Badges ===================== */
 .lv-badge {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
+    line-height: 1.4;
     margin-left: 6px;
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 .lv-badge-danger {
-    background: #FEF2F2;
-    color: #DC2626;
+    background: var(--lv-danger-bg);
+    color: var(--lv-danger);
 }
 
 .lv-badge-warning {
-    background: #FFFBEB;
-    color: #D97706;
+    background: var(--lv-warning-bg);
+    color: var(--lv-warning);
 }
 
 .lv-badge-success {
-    background: #ECFDF5;
-    color: #059669;
+    background: var(--lv-success-bg);
+    color: var(--lv-success);
 }
 
 .lv-badge-info {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: var(--lv-info-bg);
+    color: var(--lv-info);
 }
 
 .lv-badge-neutral {
-    background: #F3F4F6;
-    color: #374151;
+    background: var(--lv-neutral-bg);
+    color: var(--lv-neutral-text);
 }
 
 /* ===================== Grilla de modulos (Home) ===================== */
 .lv-module-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 20px;
     align-items: start;
 }
 
 .lv-module-card {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
 }
 
 .lv-module-header {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 14px;
 }
 
 .lv-module-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    background: #FFF7ED;
-    color: #EA580C;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--lv-primary-soft);
+    color: var(--lv-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
 }
 
+.lv-module-heading {
+    min-width: 0;
+}
+
+.lv-module-title {
+    margin-bottom: 2px;
+    color: var(--lv-text);
+    font-weight: 600;
+}
+
 .lv-module-links {
     display: grid;
-    gap: 8px;
+    gap: 10px;
 }
 
 .lv-module-link {
     justify-content: flex-start !important;
     text-align: left;
-}
-
-/* ===================== Grupos del menu lateral ===================== */
-.lv-nav .mud-nav-group {
-    margin-bottom: 2px;
-}
-
-.lv-nav .mud-nav-group .mud-nav-group-content {
-    padding-left: 10px;
-}
-
-.lv-nav .mud-nav-group .mud-nav-link {
-    padding-top: 8px;
-    padding-bottom: 8px;
 }
