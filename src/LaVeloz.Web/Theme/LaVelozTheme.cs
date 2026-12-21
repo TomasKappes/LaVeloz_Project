@@ -19,6 +19,19 @@ public static class LaVelozTheme
     public const string TextoSecundario = "#64748B";
     public const string Sidebar = "#0F172A";
 
+    // Paleta oscura "slate": capas diferenciadas (fondo < sidebar < superficies)
+    // para que las tarjetas se despeguen del fondo y los campos se distingan.
+    public const string OscuroFondo = "#263548";
+    public const string OscuroFondoSecundario = "#1F2D3E";
+    public const string OscuroSuperficie = "#364A63";
+    public const string OscuroBarras = "#0F172A";
+    public const string OscuroBorde = "#556C8E";
+    public const string OscuroTexto = "#F8FAFC";
+    public const string OscuroTextoSecundario = "#94A3B8";
+    public const string OscuroPrimario = "#0D9488";
+    public const string OscuroPrimarioHover = "#14B8A6";
+    public const string OscuroContraste = "#0B1120";
+
     public static readonly MudTheme Tema = new()
     {
         PaletteLight = new PaletteLight
@@ -70,6 +83,60 @@ public static class LaVelozTheme
             InfoContrastText = "#FFFFFF",
             InfoDarken = "#1E40AF",
             InfoLighten = "#3B82F6"
+        },
+        // MudThemeProvider aplica PaletteDark automaticamente cuando el sistema
+        // operativo esta en modo oscuro (ObserveSystemDarkModeChange = true).
+        PaletteDark = new PaletteDark
+        {
+            Primary = OscuroPrimario,
+            PrimaryDarken = "#0F766E",
+            PrimaryLighten = OscuroPrimarioHover,
+            PrimaryContrastText = OscuroContraste,
+            Secondary = "#CBD5E1",
+            SecondaryDarken = "#94A3B8",
+            SecondaryLighten = "#E2E8F0",
+            SecondaryContrastText = OscuroContraste,
+            Tertiary = AcentoMarca,
+            TertiaryDarken = "#C2410C",
+            TertiaryLighten = "#FB923C",
+            TertiaryContrastText = OscuroContraste,
+            Background = OscuroFondo,
+            BackgroundGray = OscuroFondoSecundario,
+            Surface = OscuroSuperficie,
+            AppbarBackground = OscuroBarras,
+            AppbarText = OscuroTexto,
+            DrawerBackground = OscuroBarras,
+            DrawerText = "#CBD5E1",
+            DrawerIcon = "#94A3B8",
+            TextPrimary = OscuroTexto,
+            TextSecondary = OscuroTextoSecundario,
+            TextDisabled = "#64748B",
+            ActionDefault = "#CBD5E1",
+            ActionDisabled = "#475569",
+            ActionDisabledBackground = OscuroSuperficie,
+            LinesDefault = OscuroBorde,
+            LinesInputs = OscuroBorde,
+            Divider = OscuroBorde,
+            DividerLight = "#405572",
+            TableLines = OscuroBorde,
+            TableStriped = "#2F415A",
+            TableHover = "#405772",
+            Error = "#EF4444",
+            ErrorContrastText = OscuroContraste,
+            ErrorDarken = "#DC2626",
+            ErrorLighten = "#F87171",
+            Success = "#22C55E",
+            SuccessContrastText = OscuroContraste,
+            SuccessDarken = "#16A34A",
+            SuccessLighten = "#4ADE80",
+            Warning = "#F59E0B",
+            WarningContrastText = OscuroContraste,
+            WarningDarken = "#D97706",
+            WarningLighten = "#FBBF24",
+            Info = "#38BDF8",
+            InfoContrastText = OscuroContraste,
+            InfoDarken = "#0EA5E9",
+            InfoLighten = "#7DD3FC"
         },
         Typography = new Typography
         {

@@ -1,7 +1,9 @@
 ﻿@using LaVeloz.Web.Theme
 @using Microsoft.AspNetCore.Components.Authorization
 
-<MudThemeProvider Theme="LaVelozTheme.Tema" />
+<MudThemeProvider @ref="_themeProvider"
+                   @bind-IsDarkMode="_isDarkMode"
+                   Theme="LaVelozTheme.Tema" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -33,3 +35,21 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    private MudThemeProvider? _themeProvider;
+    private bool _isDarkMode;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _themeProvider is null)
+        {
+            return;
+        }
+
+        // MudBlazor observa cambios del sistema, pero la preferencia inicial
+        // del navegador se consulta explicitamente al hidratar la app.
+        _isDarkMode = await _themeProvider.GetSystemDarkModeAsync();
+        StateHasChanged();
+    }
+}

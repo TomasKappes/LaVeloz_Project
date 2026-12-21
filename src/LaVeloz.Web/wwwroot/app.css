@@ -3,37 +3,68 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #15803D;
+    outline: 1px solid var(--lv-success);
 }
 
 .invalid {
-    outline: 1px solid #B91C1C;
+    outline: 1px solid var(--lv-danger);
 }
 
 .validation-message {
-    color: #B91C1C;
+    color: var(--lv-danger);
     font-size: .75rem;
 }
 
 /* ===================== Tokens La Veloz ===================== */
 :root {
+    color-scheme: light;
+
     --lv-bg: #F4F6F8;
     --lv-bg-subtle: #EEF1F5;
     --lv-surface: #FFFFFF;
     --lv-surface-alt: #F8FAFC;
     --lv-border: #E2E8F0;
+    --lv-border-strong: #CBD5E1;
     --lv-text: #0F172A;
     --lv-text-muted: #64748B;
+    --lv-text-subtle: #94A3B8;
     --lv-primary: #0F766E;
     --lv-primary-dark: #115E59;
+    --lv-primary-hover: #115E59;
     --lv-primary-soft: #CCFBF1;
+    --lv-primary-contrast: #FFFFFF;
     --lv-accent: #EA580C;
+
+    /* Campos y foco: el mismo juego de tokens se invierte en modo oscuro. */
+    --lv-input-bg: #F8FAFC;
+    --lv-input-bg-focus: #FFFFFF;
+    --lv-input-bg-disabled: #EEF1F5;
+    --lv-input-border: #94A3B8;
+    --lv-input-border-hover: #64748B;
+    --lv-input-disabled-border: #CBD5E1;
+    --lv-input-label: #475569;
+    --lv-label: #334155;
+    --lv-input-login-bg: #FFFFFF;
+    --lv-input-login-border: #CBD5E1;
+    --lv-input-login-border-hover: #94A3B8;
+    --lv-focus-ring: rgba(15, 118, 110, .18);
+    --lv-focus-halo: rgba(15, 118, 110, .14);
+
+    --lv-inline-bg: #F8FFFE;
+    --lv-inline-border: #99F6E4;
+    --lv-demo-hover-bg: #F0FDFA;
+
+    --lv-table-head-bg: #F8FAFC;
+    --lv-table-hover-bg: #F8FAFC;
+    --lv-table-border: #E2E8F0;
+
     --lv-sidebar: #0F172A;
     --lv-sidebar-text: #CBD5E1;
     --lv-sidebar-muted: #94A3B8;
     --lv-sidebar-hover: rgba(255, 255, 255, .06);
     --lv-sidebar-active: rgba(20, 184, 166, .16);
     --lv-sidebar-active-text: #5EEAD4;
+
     --lv-success: #15803D;
     --lv-success-bg: #ECFDF5;
     --lv-warning: #B45309;
@@ -44,9 +75,88 @@ h1:focus {
     --lv-info-bg: #EFF6FF;
     --lv-neutral-bg: #F1F5F9;
     --lv-neutral-text: #475569;
+
     --lv-radius: 14px;
     --lv-radius-sm: 10px;
     --lv-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04);
+    --lv-shadow-entry-card: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px rgba(15, 23, 42, .06);
+    --lv-shadow-topbar: 0 1px 2px rgba(15, 23, 42, .03);
+    --lv-shadow-login: 0 18px 45px rgba(15, 23, 42, .08);
+    --lv-shadow-primary: 0 6px 14px rgba(15, 118, 110, .22);
+    --lv-shadow-primary-hover: 0 8px 18px rgba(15, 118, 110, .28);
+}
+
+/* Modo oscuro automatico segun el sistema operativo (MudThemeProvider usa
+   PaletteDark). Las capas se ordenan fondo < barras < tarjetas < campos. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+
+        --lv-bg: #263548;
+        --lv-bg-subtle: #1F2D3E;
+        --lv-surface: #364A63;
+        --lv-surface-alt: #2F415A;
+        --lv-border: #556C8E;
+        --lv-border-strong: #556C8E;
+        --lv-text: #F8FAFC;
+        --lv-text-muted: #94A3B8;
+        --lv-text-subtle: #94A3B8;
+        --lv-primary: #0D9488;
+        --lv-primary-dark: #0F766E;
+        --lv-primary-hover: #14B8A6;
+        --lv-primary-soft: rgba(13, 148, 136, .18);
+        --lv-primary-contrast: #0B1120;
+        --lv-accent: #EA580C;
+
+        --lv-input-bg: #0F172A;
+        --lv-input-bg-focus: #0F172A;
+        --lv-input-bg-disabled: #1B2638;
+        --lv-input-border: #556C8E;
+        --lv-input-border-hover: #6B84AA;
+        --lv-input-disabled-border: #556C8E;
+        --lv-input-label: #CBD5E1;
+        --lv-label: #CBD5E1;
+        --lv-input-login-bg: #0F172A;
+        --lv-input-login-border: #556C8E;
+        --lv-input-login-border-hover: #6B84AA;
+        --lv-focus-ring: rgba(20, 184, 166, .24);
+        --lv-focus-halo: rgba(20, 184, 166, .22);
+
+        --lv-inline-bg: rgba(13, 148, 136, .10);
+        --lv-inline-border: #0F766E;
+        --lv-demo-hover-bg: rgba(20, 184, 166, .12);
+
+        --lv-table-head-bg: #2F415A;
+        --lv-table-hover-bg: rgba(255, 255, 255, .06);
+        --lv-table-border: #556C8E;
+
+        --lv-success: #22C55E;
+        --lv-success-bg: rgba(34, 197, 94, .15);
+        --lv-warning: #F59E0B;
+        --lv-warning-bg: rgba(245, 158, 11, .15);
+        --lv-danger: #EF4444;
+        --lv-danger-bg: rgba(239, 68, 68, .15);
+        --lv-info: #38BDF8;
+        --lv-info-bg: rgba(56, 189, 248, .14);
+        --lv-neutral-bg: rgba(148, 163, 184, .16);
+        --lv-neutral-text: #CBD5E1;
+
+        --lv-info-border: rgba(56, 189, 248, .38);
+        --lv-success-border: rgba(34, 197, 94, .38);
+        --lv-warning-border: rgba(245, 158, 11, .38);
+        --lv-danger-border: rgba(239, 68, 68, .38);
+        --lv-ghost-text: #CBD5E1;
+        --lv-ghost-border: #556C8E;
+        --lv-ghost-hover-bg: rgba(255, 255, 255, .06);
+        --lv-ghost-hover-border: #6B84AA;
+
+        --lv-shadow-card: 0 2px 4px rgba(0, 0, 0, .30), 0 10px 28px rgba(0, 0, 0, .32);
+        --lv-shadow-entry-card: 0 2px 4px rgba(0, 0, 0, .32), 0 12px 32px rgba(0, 0, 0, .36);
+        --lv-shadow-topbar: 0 1px 2px rgba(0, 0, 0, .25);
+        --lv-shadow-login: 0 18px 45px rgba(0, 0, 0, .35);
+        --lv-shadow-primary: 0 6px 16px rgba(13, 148, 136, .30);
+        --lv-shadow-primary-hover: 0 8px 20px rgba(13, 148, 136, .38);
+    }
 }
 
 html,
@@ -56,7 +166,7 @@ body {
 
 body {
     margin: 0;
-    background-color: var(--lv-bg);
+    background-color: var(--lv-bg) !important;
     color: var(--lv-text);
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -66,7 +176,7 @@ body {
 /* ===================== Topbar / Sidebar ===================== */
 .lv-topbar {
     border-bottom: 1px solid var(--lv-border);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+    box-shadow: var(--lv-shadow-topbar);
 }
 
 .lv-topbar-title {
@@ -302,6 +412,24 @@ body {
     box-shadow: var(--lv-shadow-card);
 }
 
+/* MudPaper fija el fondo con la paleta de MudBlazor (se carga despues de
+   app.css); estos selectores aseguran que las tarjetas usen nuestros tokens. */
+.mud-paper.lv-card:not(.lv-inline-panel) {
+    background-color: var(--lv-surface);
+    box-shadow: var(--lv-shadow-card);
+    color: var(--lv-text);
+}
+
+.mud-paper.lv-entry-card {
+    background-color: var(--lv-surface);
+    box-shadow: var(--lv-shadow-entry-card);
+    color: var(--lv-text);
+}
+
+.mud-paper.lv-card.lv-inline-panel {
+    background-color: var(--lv-inline-bg);
+}
+
 .lv-denied {
     padding: 24px;
     display: flex;
@@ -370,11 +498,11 @@ body {
 }
 
 .lv-inline-panel {
-    background-color: #F8FFFE;
+    background-color: var(--lv-inline-bg);
 }
 
 .lv-card.lv-inline-panel {
-    border-color: #99F6E4;
+    border-color: var(--lv-inline-border);
 }
 
 .lv-narrow-card {
@@ -511,7 +639,7 @@ body {
     border: 1px solid var(--lv-border);
     border-radius: 16px;
     padding: 36px;
-    box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+    box-shadow: var(--lv-shadow-login);
 }
 
 .lv-login-title {
@@ -534,49 +662,49 @@ body {
 .lv-label {
     font-size: 12px;
     font-weight: 600;
-    color: #334155;
+    color: var(--lv-label);
     margin-top: 10px;
 }
 
 .lv-input {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--lv-input-login-border);
     border-radius: var(--lv-radius-sm);
     padding: 11px 13px;
     font-size: 14px;
     color: var(--lv-text);
-    background: var(--lv-surface);
+    background: var(--lv-input-login-bg);
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .lv-input:hover {
-    border-color: #94A3B8;
+    border-color: var(--lv-input-login-border-hover);
 }
 
 .lv-input:focus {
     outline: none;
     border-color: var(--lv-primary);
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, .18);
+    box-shadow: 0 0 0 3px var(--lv-focus-ring);
 }
 
 .lv-btn-primary {
     margin-top: 20px;
     background: var(--lv-primary);
-    color: #fff;
+    color: var(--lv-primary-contrast);
     border: none;
     border-radius: var(--lv-radius-sm);
     padding: 12px 16px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 6px 14px rgba(15, 118, 110, .22);
+    box-shadow: var(--lv-shadow-primary);
     transition: background-color .15s ease, box-shadow .15s ease;
 }
 
 .lv-btn-primary:hover {
-    background: var(--lv-primary-dark);
-    box-shadow: 0 8px 18px rgba(15, 118, 110, .28);
+    background: var(--lv-primary-hover);
+    box-shadow: var(--lv-shadow-primary-hover);
 }
 
 .lv-btn-primary:focus-visible,
@@ -631,14 +759,14 @@ body {
 
 .lv-btn-demo:hover {
     border-color: var(--lv-primary);
-    color: var(--lv-primary-dark);
-    background: #F0FDFA;
+    color: var(--lv-primary-hover);
+    background: var(--lv-demo-hover-bg);
 }
 
 .lv-login-note {
     margin-top: 20px;
     font-size: 11px;
-    color: #94A3B8;
+    color: var(--lv-text-subtle);
 }
 
 @media (max-width: 900px) {
@@ -780,10 +908,10 @@ body {
 
 .lv-entry-card {
     padding: 28px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--lv-border-strong);
     border-radius: 16px;
     background-color: var(--lv-surface);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px rgba(15, 23, 42, .06);
+    box-shadow: var(--lv-shadow-entry-card);
 }
 
 .lv-entry-title {
@@ -831,7 +959,7 @@ body {
     justify-content: center;
     min-height: 56px;
     padding: 4px 0 4px 16px;
-    border-left: 3px solid #CBD5E1;
+    border-left: 3px solid var(--lv-border-strong);
 }
 
 .lv-form-scope .lv-entry-info .mud-typography-caption {
@@ -871,23 +999,23 @@ body {
 
 .lv-form-scope .mud-input.mud-input-outlined {
     border-radius: 10px;
-    background-color: #F8FAFC;
+    background-color: var(--lv-input-bg);
     transition: background-color .15s ease, box-shadow .15s ease;
 }
 
 .lv-form-scope .mud-input.mud-input-outlined .mud-input-outlined-border {
-    border-color: #94A3B8;
+    border-color: var(--lv-input-border);
     border-width: 1.5px;
     border-radius: 10px;
 }
 
 .lv-form-scope .mud-input.mud-input-outlined:not(.mud-disabled):hover .mud-input-outlined-border {
-    border-color: #64748B;
+    border-color: var(--lv-input-border-hover);
 }
 
 .lv-form-scope .mud-input.mud-input-outlined:focus-within {
-    background-color: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, .14);
+    background-color: var(--lv-input-bg-focus);
+    box-shadow: 0 0 0 3px var(--lv-focus-halo);
 }
 
 .lv-form-scope .mud-input.mud-input-outlined:focus-within .mud-input-outlined-border,
@@ -897,12 +1025,12 @@ body {
 }
 
 .lv-form-scope .mud-input.mud-input-outlined.mud-disabled {
-    background-color: #EEF1F5;
+    background-color: var(--lv-input-bg-disabled);
     box-shadow: none;
 }
 
 .lv-form-scope .mud-input.mud-input-outlined.mud-disabled .mud-input-outlined-border {
-    border-color: #CBD5E1;
+    border-color: var(--lv-input-disabled-border);
     border-style: dashed;
 }
 
@@ -916,13 +1044,13 @@ body {
     font-size: 1rem;
 }
 
-.lv-form-scope .mud-input-label.mud-input-label-outlined {
-    color: #475569;
+.lv-form-scope .mud-input-label.mud-input-label-outlined.mud-input-label-inputcontrol {
+    color: var(--lv-input-label);
     font-size: 1rem;
 }
 
-.lv-form-scope .mud-input.mud-input-focused + .mud-input-label,
-.lv-form-scope .mud-input:focus-within + .mud-input-label {
+.lv-form-scope .mud-input.mud-input-outlined.mud-input-focused + .mud-input-label.mud-input-label-inputcontrol,
+.lv-form-scope .mud-input.mud-input-outlined:focus-within + .mud-input-label.mud-input-label-inputcontrol {
     color: var(--lv-primary);
 }
 
@@ -960,19 +1088,19 @@ body {
 .lv-form-scope .lv-input {
     min-height: 56px;
     padding: 14px 13px;
-    border: 1.5px solid #94A3B8;
+    border: 1.5px solid var(--lv-input-border);
     border-radius: 10px;
-    background-color: #F8FAFC;
+    background-color: var(--lv-input-bg);
     font-size: 1rem;
 }
 
 .lv-form-scope .lv-input:hover {
-    border-color: #64748B;
+    border-color: var(--lv-input-border-hover);
 }
 
 .lv-form-scope .lv-input:focus {
     border-color: var(--lv-primary);
-    background-color: #FFFFFF;
+    background-color: var(--lv-input-bg-focus);
 }
 
 .lv-form-scope .mud-button-label {
@@ -990,9 +1118,9 @@ body {
 
 .lv-form-scope .lv-inline-panel {
     padding: 24px;
-    border-color: #99F6E4;
+    border-color: var(--lv-inline-border);
     border-radius: 14px;
-    background-color: #F8FFFE;
+    background-color: var(--lv-inline-bg);
 }
 
 @media (max-width: 800px) {
@@ -1067,14 +1195,22 @@ body {
 
 .mud-table .mud-table-cell {
     padding: 12px 16px;
+    border-color: var(--lv-table-border);
 }
 
-.mud-table-head .mud-table-cell {
-    background-color: var(--lv-surface-alt);
+.mud-table .mud-table-root .mud-table-head .mud-table-cell,
+.mud-table .mud-table-head .mud-table-cell {
+    background-color: var(--lv-table-head-bg);
+    color: var(--lv-text-muted);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-.mud-table-hover .mud-table-row:hover {
-    background-color: var(--lv-surface-alt);
+.mud-table.mud-table-hover .mud-table-row:hover {
+    background-color: var(--lv-table-hover-bg);
 }
 
 .mud-alert {
@@ -1088,4 +1224,83 @@ body {
 .mud-input-helper-text {
     color: var(--lv-text-muted);
     font-size: .75rem;
+}
+
+/* ===================== Modo oscuro: componentes MudBlazor ===================== */
+@media (prefers-color-scheme: dark) {
+    /* Alertas outlined: fondo tenue y texto semantico brillante sobre oscuro. */
+    .mud-alert.mud-alert-outlined-info {
+        color: var(--lv-info);
+        background-color: var(--lv-info-bg);
+        border-color: var(--lv-info-border);
+    }
+
+    .mud-alert.mud-alert-outlined-info .mud-alert-icon {
+        color: var(--lv-info);
+    }
+
+    .mud-alert.mud-alert-outlined-success {
+        color: var(--lv-success);
+        background-color: var(--lv-success-bg);
+        border-color: var(--lv-success-border);
+    }
+
+    .mud-alert.mud-alert-outlined-success .mud-alert-icon {
+        color: var(--lv-success);
+    }
+
+    .mud-alert.mud-alert-outlined-warning {
+        color: var(--lv-warning);
+        background-color: var(--lv-warning-bg);
+        border-color: var(--lv-warning-border);
+    }
+
+    .mud-alert.mud-alert-outlined-warning .mud-alert-icon {
+        color: var(--lv-warning);
+    }
+
+    .mud-alert.mud-alert-outlined-error {
+        color: var(--lv-danger);
+        background-color: var(--lv-danger-bg);
+        border-color: var(--lv-danger-border);
+    }
+
+    .mud-alert.mud-alert-outlined-error .mud-alert-icon {
+        color: var(--lv-danger);
+    }
+
+    /* Botones ghost/secundarios: borde sutil y texto claro, claramente clickeables. */
+    .mud-button-root.mud-button-text.mud-button-text-default,
+    .mud-button-root.mud-button-text.mud-button-text-secondary {
+        color: var(--lv-ghost-text);
+        border: 1px solid var(--lv-ghost-border);
+        border-radius: var(--lv-radius-sm);
+        background-color: transparent;
+    }
+
+    .mud-button-root.mud-button-text.mud-button-text-default:hover,
+    .mud-button-root.mud-button-text.mud-button-text-secondary:hover {
+        color: var(--lv-text);
+        border-color: var(--lv-ghost-hover-border);
+        background-color: var(--lv-ghost-hover-bg);
+    }
+
+    .mud-button-root.mud-button-outlined.mud-button-outlined-default,
+    .mud-button-root.mud-button-outlined.mud-button-outlined-secondary {
+        color: var(--lv-ghost-text);
+        border-color: var(--lv-ghost-border);
+    }
+
+    .mud-button-root.mud-button-outlined.mud-button-outlined-default:hover,
+    .mud-button-root.mud-button-outlined.mud-button-outlined-secondary:hover {
+        color: var(--lv-text);
+        border-color: var(--lv-ghost-hover-border);
+        background-color: var(--lv-ghost-hover-bg);
+    }
+
+    /* Popovers y dialogos elevados con borde visible sobre el fondo. */
+    .mud-popover,
+    .mud-dialog {
+        border: 1px solid var(--lv-border);
+    }
 }
