@@ -18,4 +18,9 @@ public interface ICajaService
     Task<Result<CajaActualDto>> CerrarAsync(
         CerrarCajaRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<Result<CajaActualDto>> ReabrirAsync(
+        int usuarioId,
+        ReabrirCajaRequest request,
+        CancellationToken cancellationToken = default);
 }

@@ -13,5 +13,11 @@ public sealed class CajaConfiguration : IEntityTypeConfiguration<Caja>
 
         // Regla de negocio: una caja por dia.
         builder.HasIndex(caja => caja.Fecha).IsUnique();
+
+        // Auditoria de la unica reapertura manual posible por caja.
+        builder.HasOne(caja => caja.UsuarioReapertura)
+            .WithMany()
+            .HasForeignKey(caja => caja.UsuarioReaperturaId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -60,10 +60,18 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_cierre");
 
+                    b.Property<DateTime?>("FechaReapertura")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_reapertura");
+
                     b.Property<decimal>("MontoInicial")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("monto_inicial");
+
+                    b.Property<int?>("UsuarioReaperturaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuario_reapertura_id");
 
                     b.HasKey("Id")
                         .HasName("pk_caja");
@@ -71,6 +79,9 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                     b.HasIndex("Fecha")
                         .IsUnique()
                         .HasDatabaseName("ix_caja_fecha");
+
+                    b.HasIndex("UsuarioReaperturaId")
+                        .HasDatabaseName("ix_caja_usuario_reapertura_id");
 
                     b.ToTable("caja", (string)null);
                 });
@@ -849,6 +860,17 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_venta_item_venta_id");
 
                     b.ToTable("venta_item", (string)null);
+                });
+
+            modelBuilder.Entity("LaVeloz.Domain.Entities.Caja", b =>
+                {
+                    b.HasOne("LaVeloz.Domain.Entities.Usuario", "UsuarioReapertura")
+                        .WithMany()
+                        .HasForeignKey("UsuarioReaperturaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_caja_usuarios_usuario_reapertura_id");
+
+                    b.Navigation("UsuarioReapertura");
                 });
 
             modelBuilder.Entity("LaVeloz.Domain.Entities.MovimientoCaja", b =>

@@ -297,6 +297,11 @@
 - Dashboards Pag. 3-5, graficos y exportacion PDF/Excel; revision de accesibilidad y validacion manual por los 4 roles.
 - Luego Sprint 7: proyecto de tests automatizados (xUnit/NUnit).
 
+### Ajustes posteriores (2026-12-21)
+- **Modo oscuro global (`84f1936`):** `PaletteDark` slate en `LaVelozTheme` y tokens `--lv-*` oscuros en `app.css`; `Routes.razor` consulta la preferencia inicial del sistema y escucha cambios; `MainLayout` deja de forzar `Color.Surface` en la topbar. Verificado en Chrome headless con `prefers-color-scheme` claro/oscuro y cambio en vivo.
+- **Reapertura unica de caja diaria:** caja `Cerrada` del dia actual (mismo criterio UTC existente), Vendedor y Dueno, con confirmacion inline y registro de fecha/usuario de reapertura. Conserva `Id`, `MontoInicial`, movimientos y ultimo arqueo como referencia; permite operar y volver a cerrar; rechaza otro dia, caja abierta, segunda reapertura o existencia de otra caja abierta.
+- Migracion `AddReaperturaCaja` (`fecha_reapertura`, `usuario_reapertura_id` + FK), aplicada. Harness temporal de Caja: **16/16 checks OK**. SSR `/caja`: boton visible para Dueno y Vendedor, Mecanico en acceso denegado. Prueba interactiva en Chrome headless: confirmacion + reapertura OK. Sin cambios en la logica previa de cierre, ventas, taller ni reportes.
+
 ---
 
 ## Plantilla para Proximos Sprints

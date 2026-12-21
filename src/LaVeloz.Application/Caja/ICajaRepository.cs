@@ -29,4 +29,11 @@ public interface ICajaRepository
         decimal declaradoTarjeta,
         decimal declaradoTransferencia,
         CancellationToken cancellationToken = default);
+
+    Task<bool> ReabrirAsync(
+        int cajaId,
+        int usuarioId,
+        DateTime fechaReapertura,
+        DateOnly fechaActual,
+        CancellationToken cancellationToken = default);
 }

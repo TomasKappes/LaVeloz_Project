@@ -210,3 +210,23 @@
 - **Alternativas:** mantener el naranja original como color primario (competia con botones de accion y alertas); estilizar pantalla por pantalla con CSS aislado (duplicacion e inconsistencia); reescribir componentes con JavaScript (innecesario y fuera del stack).
 - **Consecuencias:** las pantallas comparten tema, espaciados y jerarquia visual; los ajustes futuros se hacen en el tema/`app.css`; el acento naranja queda reservado a marca; MudBlazor aporta inputs, selects, alertas y tablas estilizadas globalmente. Queda pendiente la validacion manual y completar dashboards/graficos/exportaciones en Sprint 6.
 - **Referencias:** `src/LaVeloz.Web/Theme/LaVelozTheme.cs`, `src/LaVeloz.Web/wwwroot/app.css`, `Components/Shared/ModuloCard.razor`, `Components/Pages/Clientes/ClienteForm.razor`, `Components/Pages/Stock/ProductoForm.razor`, commits `9738347`, `b29ae0b`, `7815763`.
+
+### ADR-019 — Modo oscuro slate automatico segun el sistema
+
+- **Fecha:** 2026-12-21
+- **Estado:** Aceptada
+- **Contexto:** `MudThemeProvider` aplica la paleta oscura por defecto cuando el sistema operativo esta en oscuro, pero el proyecto solo definia `PaletteLight` y `app.css` tenia tokens/colores claros fijos; el resultado mezclaba controles oscuros con fondos y tarjetas claros o casi negros sin separacion.
+- **Decision:** definir `PaletteDark` propia en `LaVelozTheme` (fondo `#263548`, tarjetas `#364A63`, bordes `#556C8E`, barras/inputs `#0F172A`, primario teal `#0D9488`/hover `#14B8A6`, semanticos brillantes y contraste oscuro) y tokens `--lv-*` con bloque `@media (prefers-color-scheme: dark)`. `Routes.razor` consulta `GetSystemDarkModeAsync` en la primera hidratacion y mantiene `@bind-IsDarkMode`; `MainLayout` quita el forzado `Color.Surface` del `MudAppBar`. Los estilos globales y de formularios/tablas/alertas/botones usan los tokens; los unicos hardcodeos restantes son marca/sidebar/login-brand intencionales.
+- **Alternativas:** dejar solo la paleta oscura por defecto de MudBlazor (bajo contraste y sin responder a los tokens propios); fijar la app siempre oscura (pierde el modo claro); agregar toggle manual (fuera del alcance pedido). Se eligio seguir automaticamente al SO.
+- **Consecuencias:** el modo claro queda igual y el oscuro usa capas diferenciadas en todas las pantallas; el tema se centraliza en `LaVelozTheme` + `app.css`; cualquier color nuevo debe usar tokens. Verificado con Chrome headless en claro/oscuro y cambio de preferencia en vivo.
+- **Referencias:** `src/LaVeloz.Web/Theme/LaVelozTheme.cs`, `src/LaVeloz.Web/wwwroot/app.css`, `src/LaVeloz.Web/Components/Routes.razor`, `src/LaVeloz.Web/Components/Layout/MainLayout.razor`, commit `84f1936`.
+
+### ADR-020 — Reapertura manual unica de la caja diaria cerrada
+
+- **Fecha:** 2026-12-21
+- **Estado:** Aceptada
+- **Contexto:** un cierre accidental o un movimiento de ultima hora dejaba la caja del dia cerrada e inoperable hasta la jornada siguiente; reabrir automaticamente al inicio se habia descartado por auditoria.
+- **Decision:** permitir una unica reapertura manual de una caja `Cerrada`, solo si su fecha calendario coincide con el dia actual (mismo criterio UTC usado por `CajaService`), para roles Vendedor y Dueno, mediante boton con confirmacion inline en `/caja`. La transicion de dominio `Caja.Reabrir` conserva `Id`, `MontoInicial`, movimientos y ultimo arqueo declarado como referencia, deja `Estado = Abierta`, y audita `fecha_reapertura` y `usuario_reapertura_id` (FK a `usuario`, `DeleteBehavior.Restrict`). El servicio rechaza caja inexistente/abierta, otro dia, segunda reapertura o existencia de otra caja abierta. El nuevo cierre recalcula y sobrescribe declarados, manteniendo la trazabilidad de la reapertura.
+- **Alternativas:** mantener caja cerrada sin reapertura (problema operativo); permitir reaperturas ilimitadas (mayor riesgo de auditoria); limitar a Dueno (menos resolutivo para el cajero). Se eligio una reapertura maxima con auditoria.
+- **Consecuencias:** se corrigen cierres accidentales y movimientos de ultima hora sin duplicar/borrar movimientos; tras el segundo cierre la caja ya no puede reabrirse; requiere migracion `AddReaperturaCaja`; reportes y flujos existentes no cambian.
+- **Referencias:** `src/LaVeloz.Domain/Entities/Caja.cs`, `src/LaVeloz.Application/Caja/` (`CajaService`, `ReabrirCajaRequest`, `CajaActualDto`), `src/LaVeloz.Infrastructure/Repositories/CajaRepository.cs`, `CajaConfiguration.cs`, migracion `AddReaperturaCaja`, `src/LaVeloz.Web/Components/Pages/Caja/CajaDiaria.razor`.

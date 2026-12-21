@@ -57,11 +57,53 @@ else
         <span class="lv-badge @(_caja.Estado == EstadoCaja.Abierta ? "lv-badge-success" : "lv-badge-neutral")">
             Caja @Formato.EstadoCajaTexto(_caja.Estado)
         </span>
-        @if (_caja.FechaCierre.HasValue)
+        @if (_caja.Estado == EstadoCaja.Cerrada && _caja.FechaCierre.HasValue)
         {
             <MudText Typo="Typo.caption" Class="lv-muted">Cerrada el @_caja.FechaCierre.Value.ToString("dd/MM/yyyy HH:mm")</MudText>
         }
+        @if (_caja.FechaReapertura.HasValue)
+        {
+            <MudText Typo="Typo.caption" Class="lv-muted">Reabierta el @_caja.FechaReapertura.Value.ToString("dd/MM/yyyy HH:mm")</MudText>
+        }
     </div>
+
+    @if (_caja.Estado == EstadoCaja.Cerrada && PuedeReabrir)
+    {
+        @if (!_confirmarReapertura)
+        {
+            <div class="lv-toolbar">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="() => _confirmarReapertura = true"
+                           Variant="Variant.Outlined"
+                           Color="Color.Warning"
+                           StartIcon="@Icons.Material.Filled.Refresh"
+                           Disabled="@_procesando">
+                    Reabrir caja del día
+                </MudButton>
+            </div>
+        }
+        else
+        {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                Se reabrirá la caja del <strong>@_caja.Fecha.ToString("dd/MM/yyyy")</strong> conservando todos los movimientos y el último arqueo como referencia.
+                Solo se permite <strong>una única reapertura</strong> por caja y únicamente durante el día de la jornada.
+            </MudAlert>
+            <div class="lv-toolbar lv-toolbar-tight">
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton OnClick="() => _confirmarReapertura = false"
+                           Variant="Variant.Text"
+                           Disabled="@_procesando">
+                    Cancelar
+                </MudButton>
+                <MudButton OnClick="ReabrirCajaAsync"
+                           Variant="Variant.Filled"
+                           Color="Color.Warning"
+                           Disabled="@_procesando">
+                    Confirmar reapertura
+                </MudButton>
+            </div>
+        }
+    }
 
     @if (_caja.Estado == EstadoCaja.Abierta && _caja.Fecha.Date != DateTime.UtcNow.Date)
     {
@@ -290,6 +332,11 @@ else
     private string _filtroConcepto = string.Empty;
     private string _filtroTipo = string.Empty;
     private string _filtroMedio = string.Empty;
+    private bool _confirmarReapertura;
+
+    private bool PuedeReabrir =>
+        _caja is { Estado: EstadoCaja.Cerrada, FechaReapertura: null } caja &&
+        DateOnly.FromDateTime(caja.Fecha) == DateOnly.FromDateTime(DateTime.UtcNow);
 
     private List<MovimientoCajaDto> MovimientosFiltrados
     {
@@ -348,6 +395,7 @@ else
 
     private async Task CargarAsync()
     {
+        _confirmarReapertura = false;
         _caja = await CajaService.ObtenerCajaActualAsync();
 
         if (_caja is not null)
@@ -433,6 +481,40 @@ else
             }
 
             _mensajeExito = "Movimiento registrado correctamente.";
+            await CargarAsync();
+        }
+        finally
+        {
+            _procesando = false;
+        }
+    }
+
+    private async Task ReabrirCajaAsync()
+    {
+        _error = null;
+        _mensajeExito = null;
+        if (_caja is null)
+        {
+            return;
+        }
+
+        _procesando = true;
+        try
+        {
+            var estado = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var usuarioId = estado.User.ObtenerUsuarioId();
+            var resultado = await CajaService.ReabrirAsync(
+                usuarioId,
+                new ReabrirCajaRequest { CajaId = _caja.Id });
+
+            if (!resultado.Exito || resultado.Valor is null)
+            {
+                _error = resultado.Error ?? "No se pudo reabrir la caja.";
+                _confirmarReapertura = false;
+                return;
+            }
+
+            _mensajeExito = "Caja reabierta correctamente. Podés registrar movimientos y volver a cerrarla cuando termines.";
             await CargarAsync();
         }
         finally

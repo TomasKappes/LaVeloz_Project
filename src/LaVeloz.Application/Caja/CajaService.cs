@@ -182,6 +182,73 @@ public sealed class CajaService : ICajaService
         }
     }
 
+    public async Task<Result<CajaActualDto>> ReabrirAsync(
+        int usuarioId,
+        ReabrirCajaRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var error = Validador.Validar(request);
+        if (error is not null)
+        {
+            return Result<CajaActualDto>.Fallo(error);
+        }
+
+        if (usuarioId <= 0)
+        {
+            return Result<CajaActualDto>.Fallo("No se pudo identificar al usuario de la sesion.");
+        }
+
+        var caja = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
+        if (caja is null)
+        {
+            return Result<CajaActualDto>.Fallo("La caja seleccionada no existe.");
+        }
+
+        if (caja.Estado != EstadoCaja.Cerrada)
+        {
+            return Result<CajaActualDto>.Fallo("La caja ya esta abierta.");
+        }
+
+        if (caja.FechaReapertura.HasValue)
+        {
+            return Result<CajaActualDto>.Fallo("La caja ya fue reabierta una vez; no se puede reabrir nuevamente.");
+        }
+
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        if (DateOnly.FromDateTime(caja.Fecha) != hoy)
+        {
+            return Result<CajaActualDto>.Fallo("Solo se puede reabrir una caja del dia actual.");
+        }
+
+        if (await _caja.ExisteAbiertaAsync(cancellationToken))
+        {
+            return Result<CajaActualDto>.Fallo("Ya hay una caja abierta. Cerrala antes de reabrir otra.");
+        }
+
+        try
+        {
+            var reabierta = await _caja.ReabrirAsync(
+                request.CajaId,
+                usuarioId,
+                DateTime.UtcNow,
+                hoy,
+                cancellationToken);
+            if (!reabierta)
+            {
+                return Result<CajaActualDto>.Fallo("La caja seleccionada ya no existe.");
+            }
+
+            var actualizada = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
+            return actualizada is null
+                ? Result<CajaActualDto>.Fallo("La caja seleccionada ya no existe.")
+                : Result<CajaActualDto>.Ok(Mapear(actualizada));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            return Result<CajaActualDto>.Fallo(ex.Message);
+        }
+    }
+
     private static CajaActualDto Mapear(LaVeloz.Domain.Entities.Caja caja)
     {
         var movimientos = caja.Movimientos
@@ -230,6 +297,7 @@ public sealed class CajaService : ICajaService
                     movimiento.MedioPago,
                     movimiento.Importe,
                     movimiento.Usuario.Nombre))
-                .ToList());
+                .ToList(),
+            caja.FechaReapertura);
     }
 }

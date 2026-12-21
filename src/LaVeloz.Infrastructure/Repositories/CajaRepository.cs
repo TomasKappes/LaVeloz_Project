@@ -120,6 +120,29 @@ public sealed class CajaRepository : ICajaRepository
         return true;
     }
 
+    public async Task<bool> ReabrirAsync(
+        int cajaId,
+        int usuarioId,
+        DateTime fechaReapertura,
+        DateOnly fechaActual,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var caja = await db.Cajas.FirstOrDefaultAsync(
+            candidato => candidato.Id == cajaId,
+            cancellationToken);
+
+        if (caja is null)
+        {
+            return false;
+        }
+
+        caja.Reabrir(usuarioId, fechaReapertura, fechaActual);
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     private static IQueryable<Caja> QueryCajaCompleta(AppDbContext db)
     {
         return db.Cajas

@@ -17,4 +17,5 @@ public sealed record CajaActualDto(
     decimal EfectivoRegistrado,
     decimal TarjetaRegistrado,
     decimal TransferenciaRegistrado,
-    List<MovimientoCajaDto> Movimientos);
+    List<MovimientoCajaDto> Movimientos,
+    DateTime? FechaReapertura);
