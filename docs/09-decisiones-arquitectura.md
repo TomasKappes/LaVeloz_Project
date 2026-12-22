@@ -1,7 +1,7 @@
 # 09 - Registro de Decisiones de Arquitectura (ADR)
 
 > Cada decision tecnica relevante queda registrada con contexto, decision, alternativas y consecuencias. Formato inspirado en ADR (Architecture Decision Records).
-> **Ultima actualizacion:** 2026-12-16 (cierre Sprint 4).
+> **Ultima actualizacion:** 2026-12-22 (Sprint 6 en curso).
 
 ---
 
@@ -230,3 +230,57 @@
 - **Alternativas:** mantener caja cerrada sin reapertura (problema operativo); permitir reaperturas ilimitadas (mayor riesgo de auditoria); limitar a Dueno (menos resolutivo para el cajero). Se eligio una reapertura maxima con auditoria.
 - **Consecuencias:** se corrigen cierres accidentales y movimientos de ultima hora sin duplicar/borrar movimientos; tras el segundo cierre la caja ya no puede reabrirse; requiere migracion `AddReaperturaCaja`; reportes y flujos existentes no cambian.
 - **Referencias:** `src/LaVeloz.Domain/Entities/Caja.cs`, `src/LaVeloz.Application/Caja/` (`CajaService`, `ReabrirCajaRequest`, `CajaActualDto`), `src/LaVeloz.Infrastructure/Repositories/CajaRepository.cs`, `CajaConfiguration.cs`, migracion `AddReaperturaCaja`, `src/LaVeloz.Web/Components/Pages/Caja/CajaDiaria.razor`.
+
+### ADR-021 — Ingreso de OT sin mecanico asignado (columna nullable reservada para v2.0)
+
+- **Fecha:** 2026-12-22
+- **Estado:** Aceptada
+- **Contexto:** el negocio indico que en el taller ningun mecanico toma la responsabilidad individual de una OT: el trabajo es responsabilidad de todos. La asignacion de un mecanico responsable se deja para la v2.0 o posterior. La columna `orden_trabajo.mecanico_id` era `NOT NULL` con FK y participaba del alta y de la validacion del ingreso.
+- **Decision:**
+  - Quitar el select "Mecanico asignado" de `NuevaOt.razor`, la propiedad `MecanicoId` de `CrearOrdenTrabajoRequest` y la validacion `EsMecanicoActivoAsync` en `OrdenTrabajoService.CrearAsync`; la OT se crea con `MecanicoId = null`.
+  - Quitar `MecanicoDto` y los metodos `ObtenerMecanicosAsync`/`EsMecanicoActivoAsync` de servicio e interfaz de repositorio (quedan sin uso; se restauran facilmente en v2.0).
+  - En `OrdenTrabajo`, `MecanicoId` pasa a `int?` y `Mecanico` a `Usuario?`; en `OrdenTrabajoConfiguration` la relacion queda opcional (`IsRequired(false)`, `DeleteBehavior.Restrict`). Se conserva la columna `mecanico_id`, la FK y el indice para no perder datos ni trabajo futuro.
+  - Migracion `MakeMecanicoNullableOrdenTrabajo` solo altera la columna a nullable (no elimina columna ni datos). Seed: `OT-0142`, `OT-0143` y `OT-0144` quedan con `MecanicoId = null`.
+  - Los DTOs de resumen/detalle conservan `MecanicoNombre` con fallback `"Sin asignar"` para que panel, seguimiento, presupuesto y entrega sigan funcionando sin cambios.
+  - El rol `Mecanico` y el usuario de sesion no se modifican: son autenticacion/RBAC, no asignacion de OT.
+- **Alternativas:** eliminar la columna y la FK (perdida de datos y retrabajo en v2.0); dejar `NOT NULL` con un mecanico por defecto (forzaria una asignacion ficticia); quitar tambien las columnas "Mecanico" de las demas pantallas (cambio visual mayor al pedido). Se eligio nullable para preservar la evolucion.
+- **Consecuencias:** el alta de OT ya no exige mecanico; las OT nuevas y el seed muestran "Sin asignar" en las pantallas existentes; la asignacion queda reservada para v2.0; no se modifica la maquina de estados ni el cobro.
+- **Referencias:** `src/LaVeloz.Domain/Entities/OrdenTrabajo.cs`, `src/LaVeloz.Application/Taller/` (`CrearOrdenTrabajoRequest`, `OrdenTrabajoService`, `OrdenTrabajoDetalleDto`), `src/LaVeloz.Infrastructure/Persistence/Configurations/OrdenTrabajoConfiguration.cs`, `Seed/DbSeeder.cs`, `Repositories/TallerRepository.cs`, migracion `MakeMecanicoNullableOrdenTrabajo`, `src/LaVeloz.Web/Components/Pages/Taller/NuevaOt.razor`.
+
+### ADR-022 — DNI opcional en la ficha de cliente
+
+- **Fecha:** 2026-12-22
+- **Estado:** Aceptada
+- **Contexto:** el cliente pidio que el DNI no sea obligatorio para guardar una ficha; para contactar alcanza con nombre y telefono, y el DNI suele no estar disponible en el momento del alta.
+- **Decision:**
+  - `Cliente.Dni` pasa a `string?` y la columna `cliente.dni` a nullable; en `ClienteConfiguration` se quita `IsRequired()` y se mantiene el indice unico `ix_cliente_dni` (PostgreSQL permite multiples `NULL`, por lo que varios clientes sin DNI conviven sin conflicto).
+  - En `GuardarClienteRequest` se quita `[Required]` del DNI y se conserva `StringLength(20)`. `ClienteService` normaliza vacio a `null` y solo valida duplicado cuando el DNI fue informado, tanto en alta como en edicion. Nombre y telefono siguen obligatorios.
+  - `ClienteDto.Dni` pasa a `string?`; `ClienteRepository` busca por DNI con guarda de `null`; en la UI el campo se muestra como "DNI / CUIT (opcional)" y los listados/selects muestran "—" o solo el nombre cuando no hay DNI.
+  - Migracion `MakeDniNullableCliente` solo altera la columna a nullable; los DNI existentes se conservan.
+- **Alternativas:** guardar cadena vacia y eliminar el indice unico (peor integridad y rompe el control de duplicados); eliminar el campo DNI (perdida de dato e imposibilidad de volver a usarlo); permitir DNI duplicados (rompe la ficha unica). Se eligio nullable manteniendo unicidad cuando el DNI se informa.
+- **Consecuencias:** se pueden crear clientes solo con nombre y telefono; si se carga DNI sigue habiendo control de duplicados; los clientes sin DNI se muestran con "—" en listados y selects.
+- **Referencias:** `src/LaVeloz.Domain/Entities/Cliente.cs`, `src/LaVeloz.Application/Clientes/` (`ClienteDto`, `GuardarClienteRequest`, `ClienteService`), `src/LaVeloz.Infrastructure/Persistence/Configurations/ClienteConfiguration.cs`, `Repositories/ClienteRepository.cs`, migracion `MakeDniNullableCliente`, `Components/Pages/Clientes/` y `NuevaOt.razor`/`NuevaVenta.razor`.
+
+### ADR-023 — Desglose de repuestos y mano de obra en entrega y liquidacion de taller
+
+- **Fecha:** 2026-12-22
+- **Estado:** Aceptada
+- **Contexto:** en la pantalla de entrega y liquidacion se mostraban los importes de repuestos, mano de obra y total a cobrar, pero el cobrador no tenia a mano el detalle de que repuestos se cambiaron ni que trabajos de mano de obra se realizaron para explicar el cobro al cliente.
+- **Decision:** en `EntregaOt.razor` agregar debajo de cada importe el desglose en lineas compactas: repuestos asignados como `Cant. × Descripcion — Subtotal` y mano de obra como `Descripcion — Subtotal` (o `Cant. × Descripcion — Subtotal` si la cantidad es mayor a 1). Se reutilizan `OrdenTrabajoDetalleDto.Repuestos` y los items `ManoObra` del presupuesto de referencia ya incluido en el DTO; cuando no hay items se muestra "Sin repuestos asignados" o "Sin mano de obra registrada". El mismo desglose se muestra en la tarjeta de OT ya entregada. Se agregan solo estilos `.lv-detail-lines`/`.lv-detail-line` en `app.css`; no se toca el calculo de totales ni la logica de cobro.
+- **Alternativas:** crear un endpoint/DTO nuevo de desglose (innecesario: los datos ya estaban en el detalle de la OT); ampliar solo la tabla existente de repuestos (no cubria la mano de obra); exportar un PDF al cliente (fuera del alcance). Se eligio extender la UI reutilizando los DTOs actuales.
+- **Consecuencias:** el cobrador ve el detalle antes de confirmar el cobro y tambien en el resumen posterior; no hay migraciones ni cambios de contrato; si en el futuro cambia el criterio de seleccion del presupuesto que define los totales, conviene unificar ese criterio en el DTO.
+- **Referencias:** `src/LaVeloz.Web/Components/Pages/Taller/EntregaOt.razor`, `src/LaVeloz.Application/Taller/OrdenTrabajoDetalleDto.cs`, `OrdenTrabajoService.cs`, `src/LaVeloz.Web/wwwroot/app.css`.
+
+### ADR-024 — Detalle de movimientos de caja bajo demanda en dialogo
+
+- **Fecha:** 2026-12-22
+- **Estado:** Aceptada
+- **Contexto:** en Caja diaria los movimientos mostraban hora, concepto, origen, medio, importe y usuario, pero no el detalle de los productos vendidos ni de la OT cobrada (repuestos y mano de obra), informacion que el cobrador necesita para explicar cada ingreso.
+- **Decision:**
+  - Hacer clickeables las filas de "Movimientos de la jornada" en `CajaDiaria.razor` (`MudTable.OnRowClick`) y abrir un `MudDialog` (`DetalleMovimientoDialog`) con los datos del movimiento y su desglose.
+  - Agregar `ICajaService.ObtenerDetalleMovimientoAsync(int movimientoId)` y el DTO `MovimientoCajaDetalleDto` (datos del movimiento + `Items` + `ManoObra` + observacion). El servicio resuelve el detalle con `OrigenTipo` + `OrigenReferencia`: `VentaMostrador` busca la `Venta` por codigo y devuelve productos (descripcion, cantidad, precio unitario, subtotal) y cliente; `CobroTaller` busca la `OrdenTrabajo` por codigo y devuelve cliente, bicicleta, repuestos asignados y mano de obra del presupuesto de referencia (mismo criterio `RequierePresupuesto`/`Aprobado` que la liquidacion); movimientos manuales o referencias inexistentes devuelven solo los datos del movimiento y una observacion informativa.
+  - `CajaRepository` agrega consultas de lectura `ObtenerMovimientoAsync`, `ObtenerVentaPorCodigoAsync` y `ObtenerOrdenPorCodigoAsync`; no se agregan columnas, FKs ni migraciones, y no se modifica la creacion de movimientos ni el cierre de caja.
+  - El dialogo muestra hora, medio de pago, usuario, importe, cliente/bicicleta y tablas de productos, repuestos y mano de obra; las filas clickeables usan cursor pointer (`.lv-clickable-rows`).
+- **Alternativas:** precargar el detalle de todos los movimientos en `CajaActualDto` (mas consultas y payload en cada carga); agregar FKs `venta_id`/`orden_trabajo_id` en `MovimientoCaja` (migracion y cambios en creacion/seed innecesarios porque los codigos son unicos); navegar a la pantalla de venta/OT (mas pasos para el cajero). Se eligio carga bajo demanda usando la referencia existente.
+- **Consecuencias:** la pantalla de caja mantiene una carga liviana y el detalle se consulta solo al hacer clic; movimientos historicos sin comprobante asociado (por ejemplo los del seed `V-2281`/`OT-0139`) muestran un aviso en lugar de fallar; si se agregan nuevos origenes de movimiento habra que extender el mapeo del servicio y del dialogo.
+- **Referencias:** `src/LaVeloz.Application/Caja/` (`ICajaService`, `CajaService`, `ICajaRepository`, `MovimientoCajaDetalleDto`, `MovimientoCajaDetalleItemDto`), `src/LaVeloz.Infrastructure/Repositories/CajaRepository.cs`, `src/LaVeloz.Web/Components/Pages/Caja/CajaDiaria.razor`, `DetalleMovimientoDialog.razor`, `wwwroot/app.css`.
