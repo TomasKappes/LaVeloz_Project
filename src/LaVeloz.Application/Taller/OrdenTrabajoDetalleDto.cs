@@ -11,7 +11,7 @@ public sealed record OrdenTrabajoDetalleDto(
     int RodadoId,
     string RodadoDescripcion,
     string? RodadoNumeroCuadro,
-    int MecanicoId,
+    int? MecanicoId,
     string MecanicoNombre,
     string FallaDeclarada,
     string? TrabajosSolicitados,

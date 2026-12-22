@@ -37,7 +37,7 @@
             <MudSelectItem Value="0">Consumidor final</MudSelectItem>
             @foreach (var cliente in _clientes)
             {
-                <MudSelectItem Value="@cliente.Id">@($"{cliente.Nombre} — {cliente.Dni}")</MudSelectItem>
+                <MudSelectItem Value="@cliente.Id">@DescripcionCliente(cliente)</MudSelectItem>
             }
         </MudSelect>
         <div>
@@ -290,5 +290,12 @@
         {
             _procesando = false;
         }
+    }
+
+    private static string DescripcionCliente(ClienteDto cliente)
+    {
+        return string.IsNullOrWhiteSpace(cliente.Dni)
+            ? cliente.Nombre
+            : $"{cliente.Nombre} — {cliente.Dni}";
     }
 }

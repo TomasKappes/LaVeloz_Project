@@ -14,8 +14,8 @@ public class OrdenTrabajo
     public Cliente Cliente { get; set; } = null!;
     public int RodadoId { get; set; }
     public Rodado Rodado { get; set; } = null!;
-    public int MecanicoId { get; set; }
-    public Usuario Mecanico { get; set; } = null!;
+    public int? MecanicoId { get; set; }
+    public Usuario? Mecanico { get; set; }
     public string FallaDeclarada { get; set; } = string.Empty;
     public string? TrabajosSolicitados { get; set; }
     public string? Diagnostico { get; set; }

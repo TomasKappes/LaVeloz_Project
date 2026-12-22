@@ -226,7 +226,6 @@ public static class DbSeeder
             Codigo = "OT-0142",
             ClienteId = ana.Id,
             RodadoId = rodadoAnaVenzo.Id,
-            MecanicoId = jp.Id,
             FallaDeclarada = "Frenos traseros no responden, cambios duros",
             FechaIngreso = Utc(2026, 11, 9, 9, 0),
             FechaEntregaEstimada = Utc(2026, 11, 11, 18, 0)
@@ -243,7 +242,6 @@ public static class DbSeeder
             Codigo = "OT-0143",
             ClienteId = pablo.Id,
             RodadoId = rodadoPablo.Id,
-            MecanicoId = jp.Id,
             FallaDeclarada = "Transmision gastada",
             FechaIngreso = Utc(2026, 11, 10, 10, 0),
             FechaEntregaEstimada = Utc(2026, 11, 13, 18, 0)
@@ -271,7 +269,6 @@ public static class DbSeeder
             Codigo = "OT-0144",
             ClienteId = marcela.Id,
             RodadoId = rodadoMarcela.Id,
-            MecanicoId = jp.Id,
             FallaDeclarada = "Revision general",
             FechaIngreso = Utc(2026, 11, 11, 9, 30),
             FechaEntregaEstimada = Utc(2026, 11, 13, 18, 0)

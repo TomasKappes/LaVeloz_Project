@@ -52,7 +52,7 @@
         _model = new GuardarClienteRequest
         {
             Nombre = cliente.Nombre,
-            Dni = cliente.Dni,
+            Dni = cliente.Dni ?? string.Empty,
             Telefono = cliente.Telefono,
             Email = cliente.Email ?? string.Empty,
             Domicilio = cliente.Domicilio ?? string.Empty,

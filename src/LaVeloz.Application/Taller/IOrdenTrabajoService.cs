@@ -16,8 +16,6 @@ public interface IOrdenTrabajoService
         int id,
         CancellationToken cancellationToken = default);
 
-    Task<List<MecanicoDto>> ObtenerMecanicosAsync(CancellationToken cancellationToken = default);
-
     Task<Result<OrdenTrabajoCreadaDto>> CrearAsync(
         CrearOrdenTrabajoRequest request,
         CancellationToken cancellationToken = default);

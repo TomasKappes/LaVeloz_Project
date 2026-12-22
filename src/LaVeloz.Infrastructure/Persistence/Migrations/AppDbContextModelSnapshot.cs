@@ -102,7 +102,6 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnName("activo");
 
                     b.Property<string>("Dni")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("dni");
@@ -329,7 +328,7 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_ingreso");
 
-                    b.Property<int>("MecanicoId")
+                    b.Property<int?>("MecanicoId")
                         .HasColumnType("integer")
                         .HasColumnName("mecanico_id");
 
@@ -928,7 +927,6 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .WithMany("OrdenesTrabajoAsignadas")
                         .HasForeignKey("MecanicoId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_orden_trabajo_usuarios_mecanico_id");
 
                     b.HasOne("LaVeloz.Domain.Entities.Rodado", "Rodado")

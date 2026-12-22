@@ -1,0 +1,185 @@
+@inject ICajaService CajaService
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Detalle del movimiento</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_cargando)
+        {
+            <div class="lv-loading">Cargando detalle...</div>
+        }
+        else if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true">@_error</MudAlert>
+        }
+        else if (_detalle is null)
+        {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">
+                No se encontró el movimiento seleccionado.
+            </MudAlert>
+        }
+        else
+        {
+            <MudText Typo="Typo.h6">@_detalle.Concepto</MudText>
+            <div class="lv-toolbar lv-toolbar-compact mt-1 mb-3">
+                <span class="lv-badge @(_detalle.Tipo == TipoMovimientoCaja.Ingreso ? "lv-badge-success" : "lv-badge-danger")">
+                    @Formato.TipoMovimientoCajaTexto(_detalle.Tipo)
+                </span>
+                <MudText Typo="Typo.caption" Class="lv-muted">@Formato.OrigenMovimientoCajaTexto(_detalle.OrigenTipo)</MudText>
+                @if (!string.IsNullOrWhiteSpace(_detalle.OrigenReferencia))
+                {
+                    <MudText Typo="Typo.caption" Class="lv-muted">@_detalle.OrigenReferencia</MudText>
+                }
+            </div>
+
+            <div class="lv-form-grid">
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Hora</MudText>
+                    <MudText Typo="Typo.body2">@_detalle.FechaHora.ToString("dd/MM/yyyy HH:mm")</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Medio de pago</MudText>
+                    <MudText Typo="Typo.body2">@Formato.MedioPagoTexto(_detalle.MedioPago)</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Usuario</MudText>
+                    <MudText Typo="Typo.body2">@_detalle.UsuarioNombre</MudText>
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Importe</MudText>
+                    <MudText Typo="Typo.body2" Class="lv-money">@Formato.Moneda(_detalle.Importe)</MudText>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_detalle.ClienteNombre))
+                {
+                    <div>
+                        <MudText Typo="Typo.caption" Class="lv-muted">Cliente</MudText>
+                        <MudText Typo="Typo.body2">@_detalle.ClienteNombre</MudText>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(_detalle.RodadoDescripcion))
+                {
+                    <div>
+                        <MudText Typo="Typo.caption" Class="lv-muted">Bicicleta</MudText>
+                        <MudText Typo="Typo.body2">@_detalle.RodadoDescripcion</MudText>
+                    </div>
+                }
+            </div>
+
+            @if (_detalle.OrigenTipo == OrigenMovimientoCaja.VentaMostrador)
+            {
+                <MudText Typo="Typo.subtitle2" Class="mt-4 mb-2">Productos vendidos</MudText>
+                @if (_detalle.Items.Count > 0)
+                {
+                    <MudTable T="MovimientoCajaDetalleItemDto" Items="_detalle.Items" Dense="true" Hover="true" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>Producto</MudTh>
+                            <MudTh>Cant.</MudTh>
+                            <MudTh>P. unit.</MudTh>
+                            <MudTh>Subtotal</MudTh>
+                        </HeaderContent>
+                        <RowTemplate Context="item">
+                            <MudTd DataLabel="Producto">@item.Descripcion</MudTd>
+                            <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+                            <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+                            <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Subtotal)</span></MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="lv-muted">La venta no tiene productos registrados.</MudText>
+                }
+            }
+            else if (_detalle.OrigenTipo == OrigenMovimientoCaja.CobroTaller)
+            {
+                <MudText Typo="Typo.subtitle2" Class="mt-4 mb-2">Repuestos incluidos</MudText>
+                @if (_detalle.Items.Count > 0)
+                {
+                    <MudTable T="MovimientoCajaDetalleItemDto" Items="_detalle.Items" Dense="true" Hover="true" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>Repuesto</MudTh>
+                            <MudTh>Cant.</MudTh>
+                            <MudTh>P. unit.</MudTh>
+                            <MudTh>Subtotal</MudTh>
+                        </HeaderContent>
+                        <RowTemplate Context="item">
+                            <MudTd DataLabel="Repuesto">@item.Descripcion</MudTd>
+                            <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+                            <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+                            <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Subtotal)</span></MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="lv-muted">Sin repuestos incluidos.</MudText>
+                }
+
+                <MudText Typo="Typo.subtitle2" Class="mt-4 mb-2">Mano de obra realizada</MudText>
+                @if (_detalle.ManoObra.Count > 0)
+                {
+                    <MudTable T="MovimientoCajaDetalleItemDto" Items="_detalle.ManoObra" Dense="true" Hover="true" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>Descripción</MudTh>
+                            <MudTh>Cant.</MudTh>
+                            <MudTh>P. unit.</MudTh>
+                            <MudTh>Subtotal</MudTh>
+                        </HeaderContent>
+                        <RowTemplate Context="item">
+                            <MudTd DataLabel="Descripción">@item.Descripcion</MudTd>
+                            <MudTd DataLabel="Cantidad"><span class="lv-data">@item.Cantidad</span></MudTd>
+                            <MudTd DataLabel="Precio unitario"><span class="lv-money">@Formato.Moneda(item.PrecioUnitario)</span></MudTd>
+                            <MudTd DataLabel="Subtotal"><span class="lv-money">@Formato.Moneda(item.Subtotal)</span></MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="lv-muted">Sin mano de obra registrada.</MudText>
+                }
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_detalle.Observacion))
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
+                    @_detalle.Observacion
+                </MudAlert>
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cerrar">Cerrar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public int MovimientoId { get; set; }
+
+    private MovimientoCajaDetalleDto? _detalle;
+    private bool _cargando = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _detalle = await CajaService.ObtenerDetalleMovimientoAsync(MovimientoId);
+        }
+        catch (Exception)
+        {
+            _error = "No se pudo cargar el detalle del movimiento.";
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private void Cerrar()
+    {
+        MudDialog.Close();
+    }
+}

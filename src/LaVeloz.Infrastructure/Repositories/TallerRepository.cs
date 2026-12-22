@@ -58,28 +58,6 @@ public sealed class TallerRepository : ITallerRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<Usuario>> ObtenerMecanicosAsync(CancellationToken cancellationToken = default)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-
-        return await db.Usuarios
-            .AsNoTracking()
-            .Where(usuario => usuario.Activo && usuario.Rol == RolUsuario.Mecanico)
-            .OrderBy(usuario => usuario.Nombre)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<bool> EsMecanicoActivoAsync(int usuarioId, CancellationToken cancellationToken = default)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-
-        return await db.Usuarios.AnyAsync(
-            usuario => usuario.Id == usuarioId &&
-                       usuario.Activo &&
-                       usuario.Rol == RolUsuario.Mecanico,
-            cancellationToken);
-    }
-
     public async Task<OrdenTrabajo> CrearOrdenAsync(
         OrdenTrabajo orden,
         CancellationToken cancellationToken = default)

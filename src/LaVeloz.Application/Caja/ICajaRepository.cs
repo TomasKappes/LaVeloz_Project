@@ -10,6 +10,12 @@ public interface ICajaRepository
 
     Task<LaVeloz.Domain.Entities.Caja?> ObtenerPorFechaAsync(DateOnly fecha, CancellationToken cancellationToken = default);
 
+    Task<MovimientoCaja?> ObtenerMovimientoAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<Venta?> ObtenerVentaPorCodigoAsync(string codigo, CancellationToken cancellationToken = default);
+
+    Task<OrdenTrabajo?> ObtenerOrdenPorCodigoAsync(string codigo, CancellationToken cancellationToken = default);
+
     Task<bool> ExisteAbiertaAsync(CancellationToken cancellationToken = default);
 
     Task<bool> ExisteFechaAsync(DateOnly fecha, CancellationToken cancellationToken = default);

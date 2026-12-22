@@ -51,7 +51,7 @@
         </HeaderContent>
         <RowTemplate Context="cliente">
             <MudTd DataLabel="Cliente">@cliente.Nombre</MudTd>
-            <MudTd DataLabel="DNI">@cliente.Dni</MudTd>
+            <MudTd DataLabel="DNI">@(string.IsNullOrWhiteSpace(cliente.Dni) ? "—" : cliente.Dni)</MudTd>
             <MudTd DataLabel="Teléfono">@cliente.Telefono</MudTd>
             <MudTd DataLabel="Localidad">@(string.IsNullOrWhiteSpace(cliente.Localidad) ? "—" : cliente.Localidad)</MudTd>
             <MudTd DataLabel="Bicicletas">@cliente.CantidadRodados</MudTd>

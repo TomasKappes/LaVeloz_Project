@@ -32,7 +32,7 @@
     }
 
     <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card mb-6">
-        <MudText Typo="Typo.h6" Class="lv-entry-title mb-4">Paso 1 — Cliente y bicicleta</MudText>
+        <MudText Typo="Typo.h6" Class="lv-entry-title mb-4">- Cliente y bicicleta</MudText>
 
         <div class="lv-toolbar lv-entry-search-row">
             <div class="lv-entry-search-field">
@@ -58,7 +58,7 @@
                            Variant="Variant.Outlined">
                     @foreach (var cliente in _clientes)
                     {
-                        <MudSelectItem Value="@cliente.Id">@($"{cliente.Nombre} — {cliente.Dni}")</MudSelectItem>
+                        <MudSelectItem Value="@cliente.Id">@DescripcionCliente(cliente)</MudSelectItem>
                     }
                 </MudSelect>
             </MudItem>
@@ -128,7 +128,7 @@
                                       Variant="Variant.Outlined" />
                     </div>
                     <MudTextField T="string"
-                                  Label="DNI / CUIT *"
+                                  Label="DNI / CUIT (opcional)"
                                   @bind-Value="_nuevoCliente.Dni"
                                   For="@(() => _nuevoCliente.Dni)"
                                   Variant="Variant.Outlined" />
@@ -238,7 +238,7 @@
     </MudPaper>
 
     <MudPaper Elevation="0" Outlined="true" Class="lv-entry-card mb-6">
-        <MudText Typo="Typo.h6" Class="lv-entry-title mb-4">Paso 2 — Motivo de ingreso</MudText>
+        <MudText Typo="Typo.h6" Class="lv-entry-title mb-4">— Motivo de ingreso</MudText>
 
         <MudGrid Spacing="3" Class="lv-entry-grid">
             <MudItem xs="12">
@@ -249,21 +249,9 @@
                                  Color="Color.Primary"
                                  Dense="true" />
                     <MudText Typo="Typo.caption" Class="lv-muted lv-entry-check-help">
-                        Si lo marcás, la OT nace en "En diagnóstico" y requiere presupuesto aprobado.
-                        Si no lo marcás, se crea directamente en "En reparación" y podés cargar un presupuesto interno opcional para la mano de obra.
+                        Marcar en caso que se requiera presupuesto aprobado antes de reparar.
                     </MudText>
                 </div>
-            </MudItem>
-            <MudItem xs="12" md="6">
-                <MudSelect T="int"
-                           Label="Mecánico asignado *"
-                           @bind-Value="_request.MecanicoId"
-                           Variant="Variant.Outlined">
-                    @foreach (var mecanico in _mecanicos)
-                    {
-                        <MudSelectItem Value="@mecanico.Id">@mecanico.Nombre</MudSelectItem>
-                    }
-                </MudSelect>
             </MudItem>
             <MudItem xs="12" md="6">
                 <div class="lv-entry-info">
@@ -316,7 +304,6 @@
     private CrearOrdenTrabajoRequest _request = new();
     private List<ClienteDto> _clientes = [];
     private List<RodadoDto> _rodados = [];
-    private List<MecanicoDto> _mecanicos = [];
     private string _filtroCliente = string.Empty;
     private string? _error;
     private string? _mensajeExito;
@@ -339,12 +326,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _mecanicos = await TallerService.ObtenerMecanicosAsync();
-        if (_mecanicos.Count > 0)
-        {
-            _request.MecanicoId = _mecanicos[0].Id;
-        }
-
         await BuscarClientesAsync();
     }
 
@@ -496,8 +477,7 @@
 
     private void LimpiarFormulario()
     {
-        var mecanicoId = _request.MecanicoId;
-        _request = new CrearOrdenTrabajoRequest { MecanicoId = mecanicoId };
+        _request = new CrearOrdenTrabajoRequest();
         _rodados = [];
         _error = null;
         _mensajeExito = null;
@@ -529,6 +509,13 @@
         {
             _guardando = false;
         }
+    }
+
+    private static string DescripcionCliente(ClienteDto cliente)
+    {
+        return string.IsNullOrWhiteSpace(cliente.Dni)
+            ? cliente.Nombre
+            : $"{cliente.Nombre} — {cliente.Dni}";
     }
 
     private static string DescripcionRodado(RodadoDto rodado)

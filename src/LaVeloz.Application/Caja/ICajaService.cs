@@ -6,6 +6,10 @@ public interface ICajaService
 {
     Task<CajaActualDto?> ObtenerCajaActualAsync(CancellationToken cancellationToken = default);
 
+    Task<MovimientoCajaDetalleDto?> ObtenerDetalleMovimientoAsync(
+        int movimientoId,
+        CancellationToken cancellationToken = default);
+
     Task<Result<CajaActualDto>> AbrirAsync(
         AbrirCajaRequest request,
         CancellationToken cancellationToken = default);

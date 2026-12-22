@@ -13,7 +13,7 @@
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudTextField T="string"
-                          Label="DNI / CUIT *"
+                          Label="DNI / CUIT (opcional)"
                           @bind-Value="Model.Dni"
                           For="@(() => Model.Dni)"
                           Variant="Variant.Outlined" />
@@ -88,7 +88,7 @@
     {
         if (string.IsNullOrWhiteSpace(Model.Dni))
         {
-            _mensajeDni = "Ingresá un DNI para validar.";
+            _mensajeDni = "El DNI es opcional. Ingresá uno si querés validarlo.";
             _severidadDni = Severity.Warning;
             return;
         }

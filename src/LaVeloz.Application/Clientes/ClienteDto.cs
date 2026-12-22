@@ -3,7 +3,7 @@ namespace LaVeloz.Application.Clientes;
 public sealed record ClienteDto(
     int Id,
     string Nombre,
-    string Dni,
+    string? Dni,
     string Telefono,
     string? Email,
     string? Domicilio,

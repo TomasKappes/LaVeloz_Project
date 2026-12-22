@@ -12,7 +12,7 @@ public sealed class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
         builder.HasKey(cliente => cliente.Id);
 
         builder.Property(cliente => cliente.Nombre).HasMaxLength(150).IsRequired();
-        builder.Property(cliente => cliente.Dni).HasMaxLength(20).IsRequired();
+        builder.Property(cliente => cliente.Dni).HasMaxLength(20);
         builder.HasIndex(cliente => cliente.Dni).IsUnique();
 
         builder.Property(cliente => cliente.Telefono).HasMaxLength(50).IsRequired();

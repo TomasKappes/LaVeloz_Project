@@ -12,10 +12,6 @@ public interface ITallerRepository
         IReadOnlyCollection<EstadoOrdenTrabajo>? estados,
         CancellationToken cancellationToken = default);
 
-    Task<List<Usuario>> ObtenerMecanicosAsync(CancellationToken cancellationToken = default);
-
-    Task<bool> EsMecanicoActivoAsync(int usuarioId, CancellationToken cancellationToken = default);
-
     Task<OrdenTrabajo> CrearOrdenAsync(
         OrdenTrabajo orden,
         CancellationToken cancellationToken = default);

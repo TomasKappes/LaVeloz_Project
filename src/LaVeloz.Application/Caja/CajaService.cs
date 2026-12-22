@@ -2,6 +2,7 @@ using LaVeloz.Application.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 
+
 namespace LaVeloz.Application.Caja;
 
 public sealed class CajaService : ICajaService
@@ -24,6 +25,127 @@ public sealed class CajaService : ICajaService
         var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
         var cajaHoy = await _caja.ObtenerPorFechaAsync(hoy, cancellationToken);
         return cajaHoy is null ? null : Mapear(cajaHoy);
+    }
+
+    public async Task<MovimientoCajaDetalleDto?> ObtenerDetalleMovimientoAsync(
+        int movimientoId,
+        CancellationToken cancellationToken = default)
+    {
+        var movimiento = await _caja.ObtenerMovimientoAsync(movimientoId, cancellationToken);
+        if (movimiento is null)
+        {
+            return null;
+        }
+
+        string? clienteNombre = null;
+        string? rodadoDescripcion = null;
+        List<MovimientoCajaDetalleItemDto> items = [];
+        List<MovimientoCajaDetalleItemDto> manoObra = [];
+        string? observacion = null;
+
+        if (movimiento.OrigenTipo == OrigenMovimientoCaja.VentaMostrador)
+        {
+            if (string.IsNullOrWhiteSpace(movimiento.OrigenReferencia))
+            {
+                observacion = "El movimiento no tiene una venta de referencia.";
+            }
+            else
+            {
+                var venta = await _caja.ObtenerVentaPorCodigoAsync(
+                    movimiento.OrigenReferencia,
+                    cancellationToken);
+
+                if (venta is null)
+                {
+                    observacion = "No se encontro la venta asociada a este movimiento.";
+                }
+                else
+                {
+                    clienteNombre = venta.Cliente?.Nombre ?? "Consumidor final";
+                    items = venta.Items
+                        .OrderBy(item => item.Id)
+                        .Select(item => new MovimientoCajaDetalleItemDto(
+                            $"{item.Producto.Codigo} — {item.Producto.Descripcion}",
+                            item.Cantidad,
+                            item.PrecioUnitario,
+                            item.Subtotal))
+                        .ToList();
+                }
+            }
+        }
+        else if (movimiento.OrigenTipo == OrigenMovimientoCaja.CobroTaller)
+        {
+            if (string.IsNullOrWhiteSpace(movimiento.OrigenReferencia))
+            {
+                observacion = "El movimiento no tiene una orden de trabajo de referencia.";
+            }
+            else
+            {
+                var orden = await _caja.ObtenerOrdenPorCodigoAsync(
+                    movimiento.OrigenReferencia,
+                    cancellationToken);
+
+                if (orden is null)
+                {
+                    observacion = "No se encontro la orden de trabajo asociada a este movimiento.";
+                }
+                else
+                {
+                    clienteNombre = orden.Cliente.Nombre;
+                    rodadoDescripcion = $"{orden.Rodado.Marca} {orden.Rodado.Modelo}";
+
+                    items = orden.Repuestos
+                        .OrderBy(repuesto => repuesto.Id)
+                        .Select(repuesto => new MovimientoCajaDetalleItemDto(
+                            $"{repuesto.Producto.Codigo} — {repuesto.Producto.Descripcion}",
+                            repuesto.Cantidad,
+                            repuesto.PrecioUnitario,
+                            repuesto.Cantidad * repuesto.PrecioUnitario))
+                        .ToList();
+
+                    var presupuestoReferencia = orden.RequierePresupuesto
+                        ? orden.Presupuestos
+                            .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
+                            .OrderByDescending(presupuesto => presupuesto.Version)
+                            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                            .FirstOrDefault()
+                        : orden.Presupuestos
+                            .OrderByDescending(presupuesto => presupuesto.Version)
+                            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                            .FirstOrDefault();
+
+                    manoObra = presupuestoReferencia?.Items
+                        .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
+                        .OrderBy(item => item.Id)
+                        .Select(item => new MovimientoCajaDetalleItemDto(
+                            item.Descripcion,
+                            item.Cantidad,
+                            item.PrecioUnitario,
+                            item.Subtotal))
+                        .ToList() ?? [];
+                }
+            }
+        }
+        else
+        {
+            observacion = "Movimiento manual sin comprobante asociado.";
+        }
+
+        return new MovimientoCajaDetalleDto(
+            movimiento.Id,
+            movimiento.FechaHora,
+            movimiento.Concepto,
+            movimiento.OrigenReferencia,
+            movimiento.Tipo,
+            movimiento.OrigenTipo,
+            movimiento.MedioPago,
+            movimiento.Importe,
+            movimiento.Usuario.Nombre,
+            clienteNombre,
+            rodadoDescripcion,
+            items,
+            manoObra,
+            observacion);
     }
 
     public async Task<Result<CajaActualDto>> AbrirAsync(

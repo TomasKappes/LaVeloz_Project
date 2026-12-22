@@ -44,6 +44,50 @@ public sealed class CajaRepository : ICajaRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<MovimientoCaja?> ObtenerMovimientoAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        return await db.MovimientosCaja
+            .AsNoTracking()
+            .Include(movimiento => movimiento.Usuario)
+            .FirstOrDefaultAsync(movimiento => movimiento.Id == id, cancellationToken);
+    }
+
+    public async Task<Venta?> ObtenerVentaPorCodigoAsync(
+        string codigo,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        return await db.Ventas
+            .AsNoTracking()
+            .Include(venta => venta.Cliente)
+            .Include(venta => venta.Items)
+                .ThenInclude(item => item.Producto)
+            .FirstOrDefaultAsync(venta => venta.Codigo == codigo, cancellationToken);
+    }
+
+    public async Task<OrdenTrabajo?> ObtenerOrdenPorCodigoAsync(
+        string codigo,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        return await db.OrdenesTrabajo
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(orden => orden.Cliente)
+            .Include(orden => orden.Rodado)
+            .Include(orden => orden.Repuestos)
+                .ThenInclude(repuesto => repuesto.Producto)
+            .Include(orden => orden.Presupuestos)
+                .ThenInclude(presupuesto => presupuesto.Items)
+            .FirstOrDefaultAsync(orden => orden.Codigo == codigo, cancellationToken);
+    }
+
     public async Task<bool> ExisteAbiertaAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);

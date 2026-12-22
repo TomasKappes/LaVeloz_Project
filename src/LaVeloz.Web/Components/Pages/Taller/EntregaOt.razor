@@ -53,7 +53,29 @@ else if (_detalle is not null)
             <MudText Typo="Typo.h6" Class="mb-2">OT ya entregada y liquidada</MudText>
             <MudText Typo="Typo.body2"><strong>Fecha de entrega:</strong> @(_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudText>
             <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
+            @if (_detalle.Repuestos.Count > 0)
+            {
+                <div class="lv-detail-lines">
+                    @foreach (var repuesto in _detalle.Repuestos)
+                    {
+                        <MudText Typo="Typo.caption" Class="lv-detail-line">
+                            @DetalleLinea(repuesto.Cantidad, repuesto.ProductoDescripcion, repuesto.Subtotal)
+                        </MudText>
+                    }
+                </div>
+            }
             <MudText Typo="Typo.body2"><strong>@(_detalle.RequierePresupuesto ? "Mano de obra aprobada" : "Mano de obra registrada"):</strong> @Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+            @if (ManoObraItems.Count > 0)
+            {
+                <div class="lv-detail-lines">
+                    @foreach (var item in ManoObraItems)
+                    {
+                        <MudText Typo="Typo.caption" Class="lv-detail-line">
+                            @DetalleLinea(item.Cantidad, item.Descripcion, item.Subtotal)
+                        </MudText>
+                    }
+                </div>
+            }
             <MudText Typo="Typo.h6" Class="mt-2">Total: @Formato.Moneda(_detalle.TotalLiquidacion)</MudText>
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-3">
                 Garantía de mano de obra: 30 días desde la entrega.
@@ -94,10 +116,40 @@ else if (_detalle is not null)
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Repuestos</MudText>
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
+                    @if (_detalle.Repuestos.Count > 0)
+                    {
+                        <div class="lv-detail-lines">
+                            @foreach (var repuesto in _detalle.Repuestos)
+                            {
+                                <MudText Typo="Typo.caption" Class="lv-detail-line">
+                                    @DetalleLinea(repuesto.Cantidad, repuesto.ProductoDescripcion, repuesto.Subtotal)
+                                </MudText>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="lv-detail-line">Sin repuestos asignados.</MudText>
+                    }
                 </div>
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">@(_detalle.RequierePresupuesto ? "Mano de obra aprobada" : "Mano de obra registrada")</MudText>
                     <MudText Typo="Typo.h6">@Formato.Moneda(_detalle.TotalManoObraAprobada)</MudText>
+                    @if (ManoObraItems.Count > 0)
+                    {
+                        <div class="lv-detail-lines">
+                            @foreach (var item in ManoObraItems)
+                            {
+                                <MudText Typo="Typo.caption" Class="lv-detail-line">
+                                    @DetalleLinea(item.Cantidad, item.Descripcion, item.Subtotal)
+                                </MudText>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption" Class="lv-detail-line">Sin mano de obra registrada.</MudText>
+                    }
                 </div>
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Total a cobrar</MudText>
@@ -154,6 +206,17 @@ else if (_detalle is not null)
     private string? _error;
     private bool _noEncontrado;
     private bool _procesando;
+
+    private List<PresupuestoItemDto> ManoObraItems =>
+        _detalle?.Presupuesto?.Items
+            .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
+            .ToList() ?? [];
+
+    private static string DetalleLinea(int cantidad, string descripcion, decimal subtotal)
+    {
+        var cantidadTexto = cantidad > 1 ? $"{cantidad} × " : string.Empty;
+        return $"{cantidadTexto}{descripcion} — {Formato.Moneda(subtotal)}";
+    }
 
     protected override async Task OnParametersSetAsync()
     {

@@ -29,7 +29,7 @@ public sealed class ClienteRepository : IClienteRepository
             var texto = filtro.Trim().ToLowerInvariant();
             query = query.Where(cliente =>
                 cliente.Nombre.ToLower().Contains(texto) ||
-                cliente.Dni.ToLower().Contains(texto) ||
+                (cliente.Dni != null && cliente.Dni.ToLower().Contains(texto)) ||
                 cliente.Telefono.ToLower().Contains(texto));
         }
 

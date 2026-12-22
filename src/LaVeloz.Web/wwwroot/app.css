@@ -404,6 +404,19 @@ body {
     gap: 16px;
 }
 
+.lv-detail-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+}
+
+.lv-detail-lines .lv-detail-line {
+    color: var(--lv-text-muted);
+    font-size: .8125rem;
+    line-height: 1.35;
+}
+
 .lv-card {
     border: 1px solid var(--lv-border);
     border-radius: var(--lv-radius);
@@ -1191,6 +1204,10 @@ body {
 
 .mud-table td {
     color: var(--lv-text);
+}
+
+.lv-clickable-rows tbody tr {
+    cursor: pointer;
 }
 
 .mud-table .mud-table-cell {

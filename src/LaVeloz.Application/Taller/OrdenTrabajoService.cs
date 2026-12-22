@@ -63,13 +63,6 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
         return orden is null ? null : MapearDetalle(orden);
     }
 
-    public async Task<List<MecanicoDto>> ObtenerMecanicosAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var mecanicos = await _taller.ObtenerMecanicosAsync(cancellationToken);
-        return mecanicos.Select(mecanico => new MecanicoDto(mecanico.Id, mecanico.Nombre)).ToList();
-    }
-
     public async Task<Result<OrdenTrabajoCreadaDto>> CrearAsync(
         CrearOrdenTrabajoRequest request,
         CancellationToken cancellationToken = default)
@@ -97,17 +90,11 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             return Result<OrdenTrabajoCreadaDto>.Fallo("La bicicleta seleccionada no pertenece al cliente.");
         }
 
-        if (!await _taller.EsMecanicoActivoAsync(request.MecanicoId, cancellationToken))
-        {
-            return Result<OrdenTrabajoCreadaDto>.Fallo("El mecanico seleccionado no es valido.");
-        }
-
         var ahora = DateTime.UtcNow;
         var orden = new OrdenTrabajo
         {
             ClienteId = request.ClienteId,
             RodadoId = request.RodadoId,
-            MecanicoId = request.MecanicoId,
             FallaDeclarada = request.FallaDeclarada.Trim(),
             TrabajosSolicitados = LimpiarOpcional(request.TrabajosSolicitados),
             RequierePresupuesto = request.RequierePresupuesto,
@@ -437,7 +424,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             orden.Codigo,
             orden.Cliente.Nombre,
             $"{orden.Rodado.Marca} {orden.Rodado.Modelo}",
-            orden.Mecanico.Nombre,
+            orden.Mecanico?.Nombre ?? "Sin asignar",
             orden.RequierePresupuesto,
             orden.Estado,
             orden.FechaIngreso,
@@ -506,7 +493,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             $"{orden.Rodado.Marca} {orden.Rodado.Modelo}",
             orden.Rodado.NumeroCuadro,
             orden.MecanicoId,
-            orden.Mecanico.Nombre,
+            orden.Mecanico?.Nombre ?? "Sin asignar",
             orden.FallaDeclarada,
             orden.TrabajosSolicitados,
             orden.Diagnostico,

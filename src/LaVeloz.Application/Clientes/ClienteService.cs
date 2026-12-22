@@ -50,8 +50,8 @@ public sealed class ClienteService : IClienteService
             return Result<int>.Fallo(error);
         }
 
-        var dni = request.Dni.Trim();
-        if (await _clientes.ExisteDniAsync(dni, null, cancellationToken))
+        var dni = LimpiarOpcional(request.Dni);
+        if (dni is not null && await _clientes.ExisteDniAsync(dni, null, cancellationToken))
         {
             return Result<int>.Fallo("Ya existe un cliente registrado con ese DNI.");
         }
@@ -81,8 +81,8 @@ public sealed class ClienteService : IClienteService
             return Result.Fallo(error);
         }
 
-        var dni = request.Dni.Trim();
-        if (await _clientes.ExisteDniAsync(dni, id, cancellationToken))
+        var dni = LimpiarOpcional(request.Dni);
+        if (dni is not null && await _clientes.ExisteDniAsync(dni, id, cancellationToken))
         {
             return Result.Fallo("Ya existe otro cliente registrado con ese DNI.");
         }

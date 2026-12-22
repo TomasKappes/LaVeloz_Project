@@ -32,6 +32,7 @@ public sealed class OrdenTrabajoConfiguration : IEntityTypeConfiguration<OrdenTr
         builder.HasOne(orden => orden.Mecanico)
             .WithMany(usuario => usuario.OrdenesTrabajoAsignadas)
             .HasForeignKey(orden => orden.MecanicoId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(orden => orden.Estado);

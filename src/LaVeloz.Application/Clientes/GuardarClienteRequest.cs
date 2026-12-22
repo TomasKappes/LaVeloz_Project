@@ -8,7 +8,7 @@ public sealed class GuardarClienteRequest
     [StringLength(150, ErrorMessage = "El nombre no puede superar los 150 caracteres.")]
     public string Nombre { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El DNI es obligatorio.")]
+    // El DNI es opcional: si se carga se guarda y se valida que no este duplicado.
     [StringLength(20, ErrorMessage = "El DNI no puede superar los 20 caracteres.")]
     public string Dni { get; set; } = string.Empty;
 
