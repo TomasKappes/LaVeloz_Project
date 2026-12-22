@@ -1,0 +1,86 @@
+# 11 - Informe de Revision Tecnica de la Implementacion v1.0
+
+> **Fecha:** 2026-12-22
+> **Contexto:** implementacion real para Bicicleteria "La Veloz". La demo de acceso por rol se mantiene intencionalmente mientras la aplicacion permanezca en entorno local/aislado para desarrollo y pruebas.
+> **Estado:** v1.0 en desarrollo (Sprint 6 en curso). Este documento es un diagnostico tecnico, no un cierre de version.
+> **Alcance:** revision de codigo (`src/`), documentacion (`docs/`) y configuracion del repositorio al 2026-12-22.
+
+---
+
+## 1. Resumen ejecutivo
+
+La v1.0 tiene implementada la funcionalidad priorizada del MVP (Taller, Stock, Caja, Venta simple y Reportes esenciales), con build limpio (0 errores, 0 advertencias), arquitectura en 4 capas, DTOs, EF Core con `IDbContextFactory`, migraciones y RBAC por rutas. El estado funcional es bueno.
+
+Los principales riesgos detectados no son de estructura sino de **seguridad, integridad bajo concurrencia, manejo del tiempo y sincronizacion documental**. Se registran aqui como deuda priorizada para corregir antes de desplegar o cerrar formalmente la v1.0.
+
+---
+
+## 2. Fortalezas actuales
+
+- Separacion correcta de capas: `Domain` sin dependencias, `Application` con contratos/DTOs, `Infrastructure` con EF Core y `Web` como composicion.
+- Entidades de dominio con maquina de estados para OT, presupuesto y caja.
+- `AddDbContextFactory` en lugar de `DbContext` scoped, adecuado para Blazor Server.
+- RBAC por pagina con `[Authorize(Roles = ...)]` y menu filtrado por rol.
+- Contrasenas con `PasswordHasher<Usuario>`, sin secretos commiteados.
+- Migraciones Code-First y seed idempotente dentro de transaccion.
+- Documentacion de trazabilidad (bitacora, ADRs y matriz de HU) muy completa.
+
+---
+
+## 3. Hallazgos priorizados
+
+| ID | Prioridad | Hallazgo | Referencia | Efecto |
+|---|---|---|---|---|
+| H-01 | P0 | `/auth/demo` se mapea siempre y permite obtener sesion de `Dueno` aunque el boton solo se muestre en Development. El seed corre siempre y crea usuarios con contrasena conocida `LaVeloz2026!`. | `Web/Auth/AuthEndpoints.cs`, `Web/Program.cs`, `Infrastructure/Persistence/Seed/DbSeeder.cs` | Si la app se expone fuera del entorno local, cualquier persona podria ingresar como administrador. |
+| H-02 | P1 | Sin control de concurrencia en stock, caja y liquidacion: dos ventas/repuestos pueden sobregirar stock y dos liquidaciones simultaneas pueden cobrar la misma OT. | `VentaRepository.cs`, `TallerRepository.cs` | Perdida de integridad y cobros duplicados. |
+| H-03 | P1 | El dia operativo y los reportes usan UTC; en Argentina (UTC-3) las operaciones desde las 21:00 caen en el dia siguiente. El indice unico de `Caja.Fecha` es por timestamp exacto, no por dia calendario, y no hay restriccion DB de una sola caja abierta. | `CajaService.cs`, `ReporteService.cs`, `CajaConfiguration.cs` | Cierres y reportes diarios incorrectos; la regla de caja por dia depende solo del servicio. |
+| H-04 | P1 | No existen tests automatizados; la evidencia actual son harness temporales y pruebas manuales. | Solucion completa | Alto riesgo de regresion al corregir H-02, H-03 y logica de negocio. |
+| H-05 | P2 | `/health` solo verifica conexion a PostgreSQL. Si faltan migraciones o tablas, el seed falla pero la app arranca y el endpoint puede responder sano. No hay Dockerfile de la app ni estrategia de migracion al desplegar. | `Web/Program.cs`, `Infrastructure/DependencyInjection.cs` | Falso positivo de disponibilidad en despliegue. |
+| H-06 | P2 | Movimientos manuales de caja aceptan cualquier combinacion de `Tipo` y `OrigenTipo` (ej. ingreso manual marcado como venta u OT). | `Application/Caja/CajaService.cs` | Datos inconsistentes en caja, reportes y detalle de movimientos. |
+| H-07 | P2 | Codigos `V-XXXX`/`OT-XXXX` se generan leyendo todos los codigos y calculando el maximo; errores de unicidad (`DbUpdateException`) no siempre se capturan como `Result`. | `VentaRepository.cs`, `TallerRepository.cs`, paginas Blazor | Colisiones bajo concurrencia y posible caida del circuit. |
+| H-08 | P3 | El calculo de mano de obra/presupuesto de referencia y la regla de disponibilidad de productos estan duplicados en varios servicios y repositorios. | `OrdenTrabajoService.cs`, `TallerRepository.cs`, `ReporteService.cs`, `CajaService.cs` | Riesgo de que cobro, pantalla y reportes se desincronicen. |
+| H-09 | P3 | La logica transaccional vive en repositorios de Infrastructure (ej. `TallerRepository`), mientras Application queda principalmente como validacion/mapeo. | `Infrastructure/Repositories/` | Deuda de diseno aceptable para el MVP, pero conviene documentarla y no acrecentarla. |
+| H-10 | P3 | Falta normalizacion de DNI/codigos (formato y mayusculas) y paginacion en listados grandes. | Servicios y repositorios | Duplicados semanticos y problemas de rendimiento con volumen. |
+
+**Nota sobre H-01:** la demo de acceso por rol es intencional durante el desarrollo y se mantiene mientras la aplicacion corra solo en local/aislado. Se deja para el final, como ultimo cambio previo al despliegue. Condicion de seguridad: no exponer la app a LAN/Internet antes de resolver H-01; al desplegar se desactiva fuera de Development y se retiran las credenciales demo.
+
+---
+
+## 4. Disparidades documentacion vs implementacion
+
+| Tema | Documento base | Implementacion / decision vigente |
+|---|---|---|
+| Mecanico obligatorio en OT | `docs/03`, `docs/06` | ADR-021: `MecanicoId` nullable y sin select en alta. |
+| DNI obligatorio | `docs/03`, `docs/06` | ADR-022: DNI opcional, unico cuando se informa. |
+| Finalizar OT con tareas pendientes | `docs/06` indica bloquear | ADR-013: se permite finalizar con aviso. |
+| Reapertura de caja | `docs/06` termina en `Cerrada` | ADR-020: reapertura unica auditada. |
+| Paleta primaria | `docs/04`: naranja | ADR-018: tema teal. |
+| Vendedor y movimientos de stock | `docs/04`: consulta permitida | La pagina lo permite, pero el sidebar y Home no muestran Stock a Vendedor. |
+| Estado del proyecto | `AGENTS.md`, `docs/08`, `docs/10` desactualizados en fechas/commits/ADR | Existen ADR-021 a ADR-024 y commits posteriores al 2026-12-21. |
+
+Recomendacion: no reescribir los documentos base; marcar las secciones reemplazadas con referencias a la ADR correspondiente y mantener `AGENTS.md`, `docs/08` y `docs/10` actualizados al cerrar cada cambio.
+
+---
+
+## 5. Camino recomendado
+
+1. **Sprint 7 - Tests (H-04):** proyecto xUnit con tests de dominio/servicios e integracion contra PostgreSQL antes de tocar concurrencia.
+2. **Integridad concurrente (H-02, H-07):** tokens de concurrencia o transacciones con bloqueo para venta, stock, caja y liquidacion; manejo de errores de unicidad como `Result`.
+3. **Fecha operativa y caja (H-03):** zona horaria `America/Argentina/Buenos_Aires`, conversion centralizada y migracion para unicidad por dia calendario y una caja abierta.
+4. **Salud y despliegue (H-05):** health que valide esquema/migraciones, aplicacion controlada de migraciones y Dockerfile.
+5. **Limpieza (H-06, H-08, H-09, H-10):** validar combinaciones de caja, centralizar calculos de OT y disponibilidad, normalizar datos y paginar.
+6. **Cierre de Sprint 6:** completar dashboards Pag. 3-5, accesibilidad, validacion manual y sincronizacion documental.
+7. **Ultimo paso antes de desplegar (H-01):** desactivar `/auth/demo` fuera de Development, no sembrar credenciales demo en produccion, cookie `Secure` y proteccion de login. Durante el desarrollo la demo se mantiene solo en entorno local/aislado.
+
+---
+
+## 6. Checklist antes de cerrar v1.0
+
+- [ ] Build sin errores ni advertencias.
+- [ ] Tests automatizados de dominio, servicios e integracion en verde.
+- [ ] Pruebas de concurrencia para stock, caja y liquidacion.
+- [ ] Fechas y reportes verificados en zona horaria de Argentina.
+- [ ] `/health` refleja disponibilidad real del esquema.
+- [ ] Documentacion base y estado del proyecto sincronizados con las ADRs vigentes.
+- [ ] Validacion manual completa por los 4 roles.
+- [ ] Ultimo paso antes de desplegar: `/auth/demo` y seed demo deshabilitados fuera de Development.
