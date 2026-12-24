@@ -186,9 +186,9 @@
 - **RDs asociados:** RD1.1, RD1.2, RD1.3, RD1.4.
 - **Criterios de aceptacion:**
   - El sistema permite registrar/buscar al cliente que entrega el rodado (por DNI o apellido) y crear una ficha nueva si no existe.
-  - Permite ingresar marca, modelo, color, numero de cuadro (si visible) y la falla declarada / trabajos solicitados, con mecanico asignado.
+  - Permite ingresar marca, modelo, color, numero de cuadro (si visible) y la falla declarada / trabajos solicitados, sin mecanico asignado obligatorio (ADR-021).
   - Al confirmar, genera automaticamente una **OT con codigo unico** (ej. OT-0146) con fecha estimada de entrega (48-72 h habiles).
-  - Toda OT recien creada nace en estado **"En diagnostico"**.
+  - Toda OT recien creada nace en estado **"En diagnostico"**, salvo que no requiera presupuesto previo, que nace **"En reparacion"** (ADR-014).
   - Las bicicletas ya asociadas al cliente se ofrecen seleccionables sin recargar datos (ver HU4.2).
 
 #### HU1.2 - Emision y Aprobacion de Presupuestos (Pag. 7)
@@ -316,8 +316,8 @@
 - **Para:** Disponer de una fuente unica de informacion y evitar perdida de datos de contacto.
 - **RDs asociados:** RD4.1, RD4.2, RD4.3.
 - **Criterios de aceptacion:**
-  - Permite registrar un nuevo cliente con datos obligatorios: nombre/apellido, DNI, telefono y correo electronico (+ domicilio, localidad opcionales).
-  - Antes de confirmar, **valida que el DNI no exista** previamente (banner de exito `✓`: "no existe en la base; se puede crear la ficha unica").
+  - Permite registrar un nuevo cliente con nombre/apellido y telefono obligatorios; DNI/CUIT y correo electronico son opcionales (ADR-022), al igual que domicilio y localidad.
+  - Antes de confirmar, **valida que el DNI no exista** si se informa (banner de exito `✓`: "no existe en la base; se puede crear la ficha unica").
   - Al superar la validacion, crea una ficha unica identificatoria; permite buscar por nombre/DNI/telefono y acciones Ver ficha/Editar.
 
 #### HU4.2 - Asociacion y Registro de Rodados por Cliente (Pag. 9)

@@ -1,4 +1,5 @@
 using LaVeloz.Application.Caja;
+using LaVeloz.Application.Common;
 using LaVeloz.Application.Ventas;
 using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Enums;
@@ -84,6 +85,43 @@ public class CajaYVentaTests : IntegrationTestBase
         });
         Assert.False(movimiento.Exito);
         Assert.Contains("cerrada", movimiento.Error);
+    }
+
+    [Fact]
+    public async Task Movimientos_manuales_de_caja_solo_aceptan_origenes_compatibles()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync();
+        var apertura = await _caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 500m });
+        Assert.True(apertura.Exito);
+        var cajaId = apertura.Valor!.Id;
+
+        async Task<Result<CajaActualDto>> RegistrarAsync(TipoMovimientoCaja tipo, OrigenMovimientoCaja origen)
+        {
+            return await _caja.RegistrarMovimientoAsync(usuario.Id, new RegistrarMovimientoCajaRequest
+            {
+                CajaId = cajaId,
+                Tipo = tipo,
+                OrigenTipo = origen,
+                MedioPago = MedioPago.Efectivo,
+                Concepto = "Movimiento manual",
+                Importe = 100m
+            });
+        }
+
+        var ingresoVenta = await RegistrarAsync(TipoMovimientoCaja.Ingreso, OrigenMovimientoCaja.VentaMostrador);
+        var ingresoTaller = await RegistrarAsync(TipoMovimientoCaja.Ingreso, OrigenMovimientoCaja.CobroTaller);
+        var egresoVenta = await RegistrarAsync(TipoMovimientoCaja.Egreso, OrigenMovimientoCaja.VentaMostrador);
+
+        Assert.False(ingresoVenta.Exito);
+        Assert.False(ingresoTaller.Exito);
+        Assert.False(egresoVenta.Exito);
+        Assert.Contains("origen", ingresoVenta.Error!);
+        Assert.Contains("origen", ingresoTaller.Error!);
+        Assert.Contains("origen", egresoVenta.Error!);
+
+        Assert.True((await RegistrarAsync(TipoMovimientoCaja.Ingreso, OrigenMovimientoCaja.Otro)).Exito);
+        Assert.True((await RegistrarAsync(TipoMovimientoCaja.Egreso, OrigenMovimientoCaja.Gasto)).Exito);
+        Assert.True((await RegistrarAsync(TipoMovimientoCaja.Egreso, OrigenMovimientoCaja.Retiro)).Exito);
     }
 
     [Fact]

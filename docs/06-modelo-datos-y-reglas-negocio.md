@@ -88,7 +88,7 @@ erDiagram
         string codigo UK
         int cliente_id FK
         int rodado_id FK
-        int mecanico_id FK
+        int? mecanico_id FK
         string falla_declarada
         string trabajos_solicitados
         string diagnostico
@@ -304,9 +304,9 @@ erDiagram
 | Campo | Tipo | Regla |
 |---|---|---|
 | `nombre` | VARCHAR NOT NULL | Nombre y apellido. |
-| `dni` | VARCHAR UNIQUE NOT NULL | **Validacion HU4.1:** no puede existir; reintento/ofrece ficha existente. Formato prototipo `32.456.789`. |
+| `dni` | VARCHAR UNIQUE NULL | **Validacion HU4.1:** opcional; si se informa no puede existir. Formato prototipo `32.456.789` (ADR-022). |
 | `telefono` | VARCHAR NOT NULL | Principal (WhatsApp). |
-| `email` | VARCHAR NOT NULL | Obligatorio en alta (HU4.1). |
+| `email` | VARCHAR NULL | Opcional en alta; si se informa se valida formato (ADR-022). |
 | `domicilio`, `localidad` | VARCHAR | Opcionales. |
 | `activo` | BOOLEAN | Baja logica RD4.5. |
 
@@ -320,10 +320,10 @@ erDiagram
 |---|---|
 | `codigo` | Unico visible `OT-0143`; generado por secuencia al confirmar ingreso (HU1.1). |
 | `cliente_id`, `rodado_id` | FK requeridos; el rodado debe pertenecer al cliente (o crearse en el alta). |
-| `mecanico_id` | Usuario asignado (JP). |
+| `mecanico_id` | Usuario asignado; nullable, sin asignacion obligatoria en v1.0 (ADR-021). |
 | `falla_declarada`, `trabajos_solicitados` | Texto de ingreso. |
 | `diagnostico` | Posterior a "En diagnostico" (ej. "Transmision gastada"). |
-| `estado` | Maquina de estado §4.1. Nace **"En diagnostico"**. |
+| `estado` | Maquina de estado §4.1. Nace **"En diagnostico"** o **"En reparacion"** si no requiere presupuesto previo (ADR-014). |
 | `fecha_entrega_estimada` | Ingreso + 48-72 h habiles por defecto (politica de taller). |
 
 ### 2.5 `PRESUPUESTO` + `PRESUPUESTO_ITEM`
@@ -431,7 +431,7 @@ stateDiagram-v2
 | `Finalizado` | Reparacion completa; cliente avisado. | *Solo ahora* registrar retiro/liquidacion (HU1.4). |
 | `Entregado y Liquidada` | Cobrada y entregada. | Consulta/impresion; garantia mano de obra 30 dias. |
 
-Reglas: transiciones **prohibidas** fuera del diagrama (ej. `En reparacion -> Entregado` directo bloqueado con banner `!`). Al pasar a `Finalizado`: registrar tareas y disparar notificacion (WhatsApp) al telefono del cliente.
+Reglas: transiciones **prohibidas** fuera del diagrama (ej. `En reparacion -> Entregado` directo bloqueado con banner `!`). Al pasar a `Finalizado`: registrar tareas y notificar (en v1.0 la notificacion WhatsApp es simulada en UI). Implementacion: si `RequierePresupuesto = false`, la OT nace en `En reparacion` sin pasar por diagnostico/aprobacion (ADR-014); se permite finalizar con tareas pendientes mostrando aviso (ADR-013).
 
 ### 4.2 Orden de Compra
 
@@ -471,10 +471,11 @@ stateDiagram-v2
     [*] --> Abierta : Abrir caja con monto inicial (HU6.1)
     Abierta --> Abierta : Registrar movimiento / venta / cobro OT
     Abierta --> Cerrada : Arqueo + Cerrar caja y generar planilla
+    Cerrada --> Abierta : Reapertura manual unica del dia (ADR-020)
     Cerrada --> [*]
 ```
 
-Invariante: como maximo **una caja `Abierta` por fecha** y solo una abierta a la vez. Venta/OT/reserva/devolucion sin caja abierta => error bloqueante ("Abrir caja" primero) o apertura asistida segun implementacion.
+Invariante: como maximo **una caja `Abierta` por fecha** y solo una abierta a la vez. Venta/OT/reserva/devolucion sin caja abierta => error bloqueante ("Abrir caja" primero) o apertura asistida segun implementacion. En implementacion la fecha es operativa en `America/Argentina/Buenos_Aires`, la unicidad por dia y la caja abierta unica se garantizan con indices en base (migracion `FixCajaFechaOperativa`); la reapertura manual unica se audita con fecha y usuario (ADR-020).
 
 ### 4.5 Reserva (complementaria, HU3.2)
 
@@ -556,10 +557,10 @@ Operaciones **atomicas** (todo o nada), con `MOVIMIENTO_STOCK` y `MOVIMIENTO_CAJ
 
 ### 5.4 Validaciones de formularios (resumen por pantalla)
 
-- **Cliente:** DNI unico (validar antes de guardar); nombre/telefono/email obligatorios.
+- **Cliente:** DNI unico si se informa; nombre/telefono obligatorios; email opcional con formato validado (ADR-022).
 - **Producto:** codigo unico; costo y venta obligatorios; enteros >= 0 en stocks.
 - **Presupuesto:** `cantidad >= 1`; `precio_unitario >= 0`; justificacion obligatoria en modificaciones/adicionales.
-- **OT:** cliente + rodado obligatorios; mecanico asignado; no avanzar a Finalizado sin tareas registradas.
+- **OT:** cliente + rodado obligatorios; mecanico opcional (ADR-021); se permite finalizar con tareas pendientes mostrando aviso (ADR-013).
 - **Venta:** al menos 1 item; cantidades <= stock libre; medio obligatorio; descuento >10% con autorizacion.
 - **Reserva:** cliente obligatorio; sena >= 30%; producto con stock libre >= 1.
 - **Proveedor:** razon social + CUIT unicos/obligatorios.

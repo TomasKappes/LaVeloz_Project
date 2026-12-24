@@ -31,7 +31,7 @@
                             Accesos="AccesosVentas" />
             }
 
-            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Compras") || context.User.IsInRole("Dueno"))
+            @if (context.User.IsInRole("Mecanico") || context.User.IsInRole("Vendedor") || context.User.IsInRole("Compras") || context.User.IsInRole("Dueno"))
             {
                 <ModuloCard Titulo="Stock"
                             Descripcion="Catálogo, alertas de reposición, movimientos y auditoría."

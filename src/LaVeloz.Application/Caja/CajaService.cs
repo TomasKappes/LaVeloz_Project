@@ -209,6 +209,12 @@ public sealed class CajaService : ICajaService
             return Result<CajaActualDto>.Fallo("No se pudo identificar al usuario de la sesion.");
         }
 
+        var errorOrigen = ValidarOrigenManual(request.Tipo, request.OrigenTipo);
+        if (errorOrigen is not null)
+        {
+            return Result<CajaActualDto>.Fallo(errorOrigen);
+        }
+
         var caja = await _caja.ObtenerPorIdAsync(request.CajaId, cancellationToken);
         if (caja is null)
         {
@@ -372,6 +378,22 @@ public sealed class CajaService : ICajaService
         {
             return Result<CajaActualDto>.Fallo(ex.Message);
         }
+    }
+
+    private static string? ValidarOrigenManual(
+        TipoMovimientoCaja tipo,
+        OrigenMovimientoCaja origen)
+    {
+        if (tipo == TipoMovimientoCaja.Egreso)
+        {
+            return origen is OrigenMovimientoCaja.Gasto or OrigenMovimientoCaja.Retiro or OrigenMovimientoCaja.Otro
+                ? null
+                : "Los egresos manuales solo pueden tener origen Gasto, Retiro u Otro.";
+        }
+
+        return origen == OrigenMovimientoCaja.Otro
+            ? null
+            : "Los ingresos manuales deben registrarse con origen Otro; las ventas y cobros de taller se generan automaticamente.";
     }
 
     private static CajaActualDto Mapear(LaVeloz.Domain.Entities.Caja caja)

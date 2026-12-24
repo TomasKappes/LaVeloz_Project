@@ -2,6 +2,7 @@
 
 > Design System extraido del prototipo Figma (`La_Veloz_Prototipos.pdf`, 32 pantallas) y matriz de navegacion/permisos por rol (RBAC).
 > Los valores hexadecimales son **aproximaciones fieles** del export de Figma (muestreo visual); al implementarlos, validar contraste AA y unificarlos como tokens CSS/Tailwind.
+> **Nota de implementacion (ADR-018):** la aplicacion usa tema teal `#0F766E` como color primario y reserva el acento naranja `#EA580C` para logo/avatar; el modo oscuro slate se rige por ADR-019.
 
 ---
 

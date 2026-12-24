@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests; Sprint 8: H-03 fecha/caja; Sprint 9: H-02/H-07 concurrencia y codigos).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests; Sprint 8: H-03 fecha/caja; Sprint 9: H-02/H-07 concurrencia y codigos; Sprint 10: H-06 caja y sync documental).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -367,6 +367,29 @@
 
 ### Pendientes
 - H-05 (health/despliegue), H-06/H-08/H-09/H-10 (validaciones, redundancia y limpieza).
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 10 - H-06 Validacion de Caja y Sincronizacion Documental
+
+**Fechas:** 2026-12-23 | **Estado:** Cerrado
+**Objetivo:** cerrar la validacion pendiente de movimientos manuales de caja y alinear la documentacion base con las ADRs y el comportamiento implementado.
+
+### Cambios por capa
+- **Application:** `CajaService.RegistrarMovimientoAsync` valida combinacion `Tipo`/`OrigenTipo`: egresos manuales solo `Gasto`/`Retiro`/`Otro`; ingresos manuales solo `Otro` (ventas y cobros de taller se generan automaticamente).
+- **Web:** el grupo Stock del sidebar y la Home incluyen a `Vendedor` con acceso de consulta a Movimientos de stock, alineado con la matriz RBAC de `docs/04`.
+- **Documentacion:** notas de vigencia/ADR en `docs/03`, `docs/04` y `docs/06` (mecanico nullable, DNI/email opcionales, finalizacion con tareas pendientes, reapertura de caja, fecha operativa Argentina, paleta teal); `docs/10` y `docs/11` actualizados.
+- **Tests:** nuevo test de origenes compatibles en caja; suite total: 54 tests.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **54/54 tests OK** contra PostgreSQL `laveloz_test`.
+
+### Pendientes
+- H-08/H-09/H-10 (redundancia de calculos, deuda arquitectonica y normalizacion/paginacion).
+- H-05 (health real de esquema/migraciones, Dockerfile y despliegue).
 - Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
 - H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 
