@@ -49,7 +49,7 @@
             <MudTd DataLabel="Cliente">@orden.ClienteNombre</MudTd>
             <MudTd DataLabel="Bicicleta">@orden.RodadoDescripcion</MudTd>
             <MudTd DataLabel="Mecánico">@orden.MecanicoNombre</MudTd>
-            <MudTd DataLabel="Finalizada">@(orden.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudTd>
+            <MudTd DataLabel="Finalizada">@(orden.FechaFinalizado is null ? "—" : Formato.FechaHora(orden.FechaFinalizado.Value))</MudTd>
             <MudTd DataLabel="Acción" Class="lv-col-actions">
                 <MudButton Href="@($"/taller/{orden.Id}/entrega")"
                            Size="Size.Small"

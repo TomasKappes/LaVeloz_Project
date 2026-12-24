@@ -1,4 +1,5 @@
 using LaVeloz.Application.Common;
+using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 
@@ -22,7 +23,7 @@ public sealed class CajaService : ICajaService
             return Mapear(abierta);
         }
 
-        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hoy = FechaNegocio.Hoy;
         var cajaHoy = await _caja.ObtenerPorFechaAsync(hoy, cancellationToken);
         return cajaHoy is null ? null : Mapear(cajaHoy);
     }
@@ -162,15 +163,17 @@ public sealed class CajaService : ICajaService
             return Result<CajaActualDto>.Fallo("Ya hay una caja abierta. Cerrala antes de abrir una nueva.");
         }
 
-        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hoy = FechaNegocio.Hoy;
         if (await _caja.ExisteFechaAsync(hoy, cancellationToken))
         {
             return Result<CajaActualDto>.Fallo("Ya existe una caja registrada para la fecha de hoy.");
         }
 
+        var ahora = DateTime.UtcNow;
         var nueva = new Domain.Entities.Caja
         {
-            Fecha = DateTime.UtcNow,
+            Fecha = ahora,
+            FechaOperativa = FechaNegocio.FechaOperativa(ahora),
             MontoInicial = request.MontoInicial
         };
 
@@ -336,8 +339,8 @@ public sealed class CajaService : ICajaService
             return Result<CajaActualDto>.Fallo("La caja ya fue reabierta una vez; no se puede reabrir nuevamente.");
         }
 
-        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
-        if (DateOnly.FromDateTime(caja.Fecha) != hoy)
+        var hoy = FechaNegocio.Hoy;
+        if (caja.FechaOperativa != hoy)
         {
             return Result<CajaActualDto>.Fallo("Solo se puede reabrir una caja del dia actual.");
         }
@@ -396,6 +399,7 @@ public sealed class CajaService : ICajaService
         return new CajaActualDto(
             caja.Id,
             caja.Fecha,
+            caja.FechaOperativa,
             caja.MontoInicial,
             caja.Estado,
             caja.FechaCierre,

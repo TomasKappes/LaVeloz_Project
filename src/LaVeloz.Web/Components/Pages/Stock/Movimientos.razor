@@ -63,7 +63,7 @@
             <MudTh>Detalle</MudTh>
         </HeaderContent>
         <RowTemplate Context="movimiento">
-            <MudTd DataLabel="Fecha">@movimiento.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+            <MudTd DataLabel="Fecha">@Formato.FechaHora(movimiento.Fecha)</MudTd>
             <MudTd DataLabel="Origen">
                 <span class="lv-badge @(movimiento.Tipo is TipoMovimientoStock.SalidaOt or TipoMovimientoStock.Venta ? "lv-badge-info" : "lv-badge-warning")">
                     @Formato.TipoMovimiento(movimiento.Tipo)
@@ -142,7 +142,7 @@
             DateOnly? hasta = null;
             if (int.TryParse(_periodo, out var dias))
             {
-                var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+                var hoy = FechaNegocio.Hoy;
                 desde = dias == 1 ? hoy : hoy.AddDays(-dias);
                 hasta = hoy;
             }

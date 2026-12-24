@@ -1,4 +1,4 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
 @using System.Globalization
@@ -257,7 +257,7 @@
     {
         get
         {
-            var texto = DateTime.Now.ToString("ddd dd/MM/yyyy", new CultureInfo("es-AR"));
+            var texto = FechaNegocio.AHoraLocal(DateTime.UtcNow).ToString("ddd dd/MM/yyyy", new CultureInfo("es-AR"));
             return char.ToUpper(texto[0]) + texto[1..];
         }
     }

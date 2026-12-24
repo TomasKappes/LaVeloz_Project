@@ -1,5 +1,6 @@
 using System.Globalization;
 using LaVeloz.Application.Stock;
+using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Enums;
 
 namespace LaVeloz.Web;
@@ -11,6 +12,26 @@ public static class Formato
     public static string Moneda(decimal valor)
     {
         return valor.ToString("C0", EsAr);
+    }
+
+    public static string FechaHora(DateTime fechaUtc)
+    {
+        return FechaNegocio.Formatear(fechaUtc, "dd/MM/yyyy HH:mm");
+    }
+
+    public static string Fecha(DateTime fechaUtc)
+    {
+        return FechaNegocio.Formatear(fechaUtc, "dd/MM/yyyy");
+    }
+
+    public static string Hora(DateTime fechaUtc)
+    {
+        return FechaNegocio.Formatear(fechaUtc, "HH:mm");
+    }
+
+    public static string FechaCorta(DateOnly fecha)
+    {
+        return fecha.ToString("dd/MM/yyyy", EsAr);
     }
 
     public static string Disponibilidad(DisponibilidadProducto disponibilidad)

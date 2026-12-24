@@ -36,10 +36,9 @@ public sealed class CajaRepository : ICajaRepository
     public async Task<Caja?> ObtenerPorFechaAsync(DateOnly fecha, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        var (desde, hasta) = RangoFecha(fecha);
 
         return await QueryCajaCompleta(db)
-            .Where(caja => caja.Fecha >= desde && caja.Fecha < hasta)
+            .Where(caja => caja.FechaOperativa == fecha)
             .OrderByDescending(caja => caja.Fecha)
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -98,10 +97,9 @@ public sealed class CajaRepository : ICajaRepository
     public async Task<bool> ExisteFechaAsync(DateOnly fecha, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        var (desde, hasta) = RangoFecha(fecha);
 
         return await db.Cajas.AnyAsync(
-            caja => caja.Fecha >= desde && caja.Fecha < hasta,
+            caja => caja.FechaOperativa == fecha,
             cancellationToken);
     }
 
@@ -196,9 +194,4 @@ public sealed class CajaRepository : ICajaRepository
                 .ThenInclude(movimiento => movimiento.Usuario);
     }
 
-    private static (DateTime Desde, DateTime Hasta) RangoFecha(DateOnly fecha)
-    {
-        var desde = fecha.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        return (desde, desde.AddDays(1));
-    }
 }

@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 6 con validacion manual y base de tests del Sprint 7).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 7: base de tests; Sprint 8: correccion H-03 de fecha operativa y caja).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -323,6 +323,29 @@
 ### Pendientes
 - Agregar tests especificos de H-02 (concurrencia) y H-03 (fecha operativa/caja) al corregirlos.
 - No hay tests de UI/endpoints HTTP todavia.
+
+---
+
+## Sprint 8 - Correccion H-03: Fecha Operativa y Caja
+
+**Fechas:** 2026-12-23 | **Estado:** Cerrado
+**Objetivo:** unificar el dia operativo en la zona horaria de Sunchales (`America/Argentina/Buenos_Aires`) y asegurar en base la regla de una caja por dia y una sola abierta.
+
+### Cambios por capa
+- **Domain:** nuevo `Domain/Common/FechaNegocio.cs` (fecha operativa, conversion local/UTC y rangos de dia); `Caja.FechaOperativa` y `Caja.Reabrir` validan contra esa fecha.
+- **Application:** `CajaService` usa `FechaNegocio.Hoy` y expone `FechaOperativa` en `CajaActualDto`; `ReporteService` calcula rangos con `FechaNegocio.RangoUtc`.
+- **Infrastructure:** `CajaConfiguration` usa indice unico por `fecha_operativa` y indice parcial unico `ix_caja_una_abierta`; `CajaRepository` y `InventarioRepository` filtran por fecha operativa; seed actualizado. Migracion `FixCajaFechaOperativa` con backfill Argentina y reubicacion de cajas historicas duplicadas.
+- **Web:** fechas y horas se muestran en hora Argentina via `Formato`; `CajaDiaria`, stock, informes, taller y layout usan la fecha operativa local.
+- **Tests:** 47 tests en verde; se agregaron casos de limite 22:00 Argentina, filtros de stock, restricciones DB de caja y duplicados de fecha operativa.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **47/47 tests OK** contra PostgreSQL `laveloz_test`.
+- Migracion `FixCajaFechaOperativa` aplicada en la base local `laveloz`; cajas historicas con `fecha_operativa` correcta.
+
+### Pendientes
+- H-02 (concurrencia en stock, caja y liquidaciones) y H-07 (codigos/errores de unicidad).
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
 
 ---
 

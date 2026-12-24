@@ -60,6 +60,10 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_cierre");
 
+                    b.Property<DateOnly>("FechaOperativa")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_operativa");
+
                     b.Property<DateTime?>("FechaReapertura")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_reapertura");
@@ -76,9 +80,14 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_caja");
 
-                    b.HasIndex("Fecha")
+                    b.HasIndex("Estado")
                         .IsUnique()
-                        .HasDatabaseName("ix_caja_fecha");
+                        .HasDatabaseName("ix_caja_una_abierta")
+                        .HasFilter("\"estado\" = 'Abierta'");
+
+                    b.HasIndex("FechaOperativa")
+                        .IsUnique()
+                        .HasDatabaseName("ix_caja_fecha_operativa");
 
                     b.HasIndex("UsuarioReaperturaId")
                         .HasDatabaseName("ix_caja_usuario_reapertura_id");

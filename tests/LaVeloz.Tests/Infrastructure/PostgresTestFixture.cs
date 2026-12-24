@@ -176,9 +176,11 @@ public sealed class PostgresTestFixture : IAsyncLifetime
     public async Task<Caja> CrearCajaAsync(decimal montoInicial = 1000m, DateTime? fecha = null)
     {
         await using var db = Factory.CreateDbContext();
+        var fechaCaja = fecha ?? DateTime.UtcNow;
         var caja = new Caja
         {
-            Fecha = fecha ?? DateTime.UtcNow,
+            Fecha = fechaCaja,
+            FechaOperativa = LaVeloz.Domain.Common.FechaNegocio.FechaOperativa(fechaCaja),
             MontoInicial = montoInicial
         };
         db.Cajas.Add(caja);

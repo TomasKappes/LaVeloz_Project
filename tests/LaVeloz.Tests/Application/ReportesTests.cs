@@ -66,6 +66,22 @@ public class ReportesTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Ingreso_de_las_22_hora_argentina_pertenece_al_dia_local_aunque_en_utc_sea_el_dia_siguiente()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync();
+        var fecha = new DateTime(2026, 12, 23, 1, 0, 0, DateTimeKind.Utc);
+        var caja = await Fixture.CrearCajaAsync(0m, fecha);
+        await AgregarMovimientoAsync(caja.Id, usuario.Id, fecha, "Venta nocturna", TipoMovimientoCaja.Ingreso,
+            OrigenMovimientoCaja.VentaMostrador, MedioPago.Efectivo, 700m);
+
+        var dia22 = await _reportes.ObtenerIngresosAsync(new DateOnly(2026, 12, 22), new DateOnly(2026, 12, 22));
+        var dia23 = await _reportes.ObtenerIngresosAsync(new DateOnly(2026, 12, 23), new DateOnly(2026, 12, 23));
+
+        Assert.Equal(700m, dia22.Total);
+        Assert.Equal(0m, dia23.Total);
+    }
+
+    [Fact]
     public async Task Reportes_por_sector_y_rotacion_integran_ventas_y_ordenes_entregadas()
     {
         var usuario = await Fixture.CrearUsuarioAsync();

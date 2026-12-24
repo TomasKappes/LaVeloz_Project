@@ -12,8 +12,8 @@
         <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Caja diaria: apertura, movimientos y cierre</MudText>
         <MudText Typo="Typo.body2" Class="lv-muted">
             @(_caja is null
-                ? $"Caja / Jornada {DateTime.Now:dd/MM/yyyy}"
-                : $"Caja / Jornada {_caja.Fecha:dd/MM/yyyy}")
+                ? $"Caja / Jornada {Formato.FechaCorta(FechaNegocio.Hoy)}"
+                : $"Caja / Jornada {Formato.FechaCorta(_caja.FechaOperativa)}")
         </MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
@@ -60,11 +60,11 @@ else
         </span>
         @if (_caja.Estado == EstadoCaja.Cerrada && _caja.FechaCierre.HasValue)
         {
-            <MudText Typo="Typo.caption" Class="lv-muted">Cerrada el @_caja.FechaCierre.Value.ToString("dd/MM/yyyy HH:mm")</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Cerrada el @Formato.FechaHora(_caja.FechaCierre.Value)</MudText>
         }
         @if (_caja.FechaReapertura.HasValue)
         {
-            <MudText Typo="Typo.caption" Class="lv-muted">Reabierta el @_caja.FechaReapertura.Value.ToString("dd/MM/yyyy HH:mm")</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Reabierta el @Formato.FechaHora(_caja.FechaReapertura.Value)</MudText>
         }
     </div>
 
@@ -86,7 +86,7 @@ else
         else
         {
             <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
-                Se reabrirá la caja del <strong>@_caja.Fecha.ToString("dd/MM/yyyy")</strong> conservando todos los movimientos y el último arqueo como referencia.
+                Se reabrirá la caja del <strong>@Formato.FechaCorta(_caja.FechaOperativa)</strong> conservando todos los movimientos y el último arqueo como referencia.
                 Solo se permite <strong>una única reapertura</strong> por caja y únicamente durante el día de la jornada.
             </MudAlert>
             <div class="lv-toolbar lv-toolbar-tight">
@@ -106,10 +106,10 @@ else
         }
     }
 
-    @if (_caja.Estado == EstadoCaja.Abierta && _caja.Fecha.Date != DateTime.UtcNow.Date)
+    @if (_caja.Estado == EstadoCaja.Abierta && _caja.FechaOperativa != FechaNegocio.Hoy)
     {
         <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
-            La caja abierta corresponde a la jornada @_caja.Fecha.ToString("dd/MM/yyyy"). Cerrala para poder abrir la caja de hoy.
+            La caja abierta corresponde a la jornada @Formato.FechaCorta(_caja.FechaOperativa). Cerrala para poder abrir la caja de hoy.
         </MudAlert>
     }
 
@@ -236,7 +236,7 @@ else
                 <MudTh>Usuario</MudTh>
             </HeaderContent>
             <RowTemplate Context="movimiento">
-                <MudTd DataLabel="Hora">@movimiento.FechaHora.ToString("HH:mm")</MudTd>
+                <MudTd DataLabel="Hora">@Formato.Hora(movimiento.FechaHora)</MudTd>
                 <MudTd DataLabel="Concepto">
                     @movimiento.Concepto
                     @if (!string.IsNullOrWhiteSpace(movimiento.OrigenReferencia))
@@ -341,7 +341,7 @@ else
 
     private bool PuedeReabrir =>
         _caja is { Estado: EstadoCaja.Cerrada, FechaReapertura: null } caja &&
-        DateOnly.FromDateTime(caja.Fecha) == DateOnly.FromDateTime(DateTime.UtcNow);
+        caja.FechaOperativa == FechaNegocio.Hoy;
 
     private List<MovimientoCajaDto> MovimientosFiltrados
     {

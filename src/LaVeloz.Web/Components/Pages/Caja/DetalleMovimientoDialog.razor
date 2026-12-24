@@ -36,7 +36,7 @@
             <div class="lv-form-grid">
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Hora</MudText>
-                    <MudText Typo="Typo.body2">@_detalle.FechaHora.ToString("dd/MM/yyyy HH:mm")</MudText>
+                    <MudText Typo="Typo.body2">@Formato.FechaHora(_detalle.FechaHora)</MudText>
                 </div>
                 <div>
                     <MudText Typo="Typo.caption" Class="lv-muted">Medio de pago</MudText>

@@ -33,7 +33,7 @@ Los principales riesgos detectados no son de estructura sino de **seguridad, int
 |---|---|---|---|---|
 | H-01 | P0 | `/auth/demo` se mapea siempre y permite obtener sesion de `Dueno` aunque el boton solo se muestre en Development. El seed corre siempre y crea usuarios con contrasena conocida `LaVeloz2026!`. | `Web/Auth/AuthEndpoints.cs`, `Web/Program.cs`, `Infrastructure/Persistence/Seed/DbSeeder.cs` | Si la app se expone fuera del entorno local, cualquier persona podria ingresar como administrador. |
 | H-02 | P1 | Sin control de concurrencia en stock, caja y liquidacion: dos ventas/repuestos pueden sobregirar stock y dos liquidaciones simultaneas pueden cobrar la misma OT. | `VentaRepository.cs`, `TallerRepository.cs` | Perdida de integridad y cobros duplicados. |
-| H-03 | P1 | El dia operativo y los reportes usan UTC; en Argentina (UTC-3) las operaciones desde las 21:00 caen en el dia siguiente. El indice unico de `Caja.Fecha` es por timestamp exacto, no por dia calendario, y no hay restriccion DB de una sola caja abierta. | `CajaService.cs`, `ReporteService.cs`, `CajaConfiguration.cs` | Cierres y reportes diarios incorrectos; la regla de caja por dia depende solo del servicio. |
+| H-03 | P1 | **Resuelto (Sprint 8):** dia operativo centralizado en `America/Argentina/Buenos_Aires`; `Caja.FechaOperativa` con indice unico por dia y parcial unico de caja abierta; reportes, movimientos de stock y UI usan fecha/hora Argentina. Migracion `FixCajaFechaOperativa` aplicada. | `Domain/Common/FechaNegocio.cs`, `CajaService.cs`, `ReporteService.cs`, `CajaConfiguration.cs` | Cierres y reportes diarios correctos; tests de limite 22:00 y restricciones DB en verde. |
 | H-04 | P1 | **Resuelto (base inicial, Sprint 7):** se creo `tests/LaVeloz.Tests` con 41 tests xUnit sobre PostgreSQL real, cubriendo dominio, servicios, repositorios, reportes, auth y seed. | `tests/LaVeloz.Tests/` | Red de seguridad para las funcionalidades actuales; ampliar tests al corregir H-02/H-03. |
 | H-05 | P2 | `/health` solo verifica conexion a PostgreSQL. Si faltan migraciones o tablas, el seed falla pero la app arranca y el endpoint puede responder sano. No hay Dockerfile de la app ni estrategia de migracion al desplegar. | `Web/Program.cs`, `Infrastructure/DependencyInjection.cs` | Falso positivo de disponibilidad en despliegue. |
 | H-06 | P2 | Movimientos manuales de caja aceptan cualquier combinacion de `Tipo` y `OrigenTipo` (ej. ingreso manual marcado como venta u OT). | `Application/Caja/CajaService.cs` | Datos inconsistentes en caja, reportes y detalle de movimientos. |
@@ -64,9 +64,9 @@ Recomendacion: no reescribir los documentos base; marcar las secciones reemplaza
 
 ## 5. Camino recomendado
 
-1. **Sprint 7 - Tests (H-04):** proyecto xUnit con tests de dominio/servicios e integracion contra PostgreSQL antes de tocar concurrencia.
-2. **Integridad concurrente (H-02, H-07):** tokens de concurrencia o transacciones con bloqueo para venta, stock, caja y liquidacion; manejo de errores de unicidad como `Result`.
-3. **Fecha operativa y caja (H-03):** zona horaria `America/Argentina/Buenos_Aires`, conversion centralizada y migracion para unicidad por dia calendario y una caja abierta.
+1. **[Hecho] Sprint 7 - Tests (H-04):** proyecto xUnit con tests de dominio/servicios e integracion contra PostgreSQL.
+2. **[Hecho] Fecha operativa y caja (H-03):** zona horaria `America/Argentina/Buenos_Aires`, conversion centralizada y migracion `FixCajaFechaOperativa` con unicidad por dia operativo y una caja abierta.
+3. **Integridad concurrente (H-02, H-07):** tokens de concurrencia o transacciones con bloqueo para venta, stock, caja y liquidacion; manejo de errores de unicidad como `Result`.
 4. **Salud y despliegue (H-05):** health que valide esquema/migraciones, aplicacion controlada de migraciones y Dockerfile.
 5. **Limpieza (H-06, H-08, H-09, H-10):** validar combinaciones de caja, centralizar calculos de OT y disponibilidad, normalizar datos y paginar.
 6. **Cierre de Sprint 6:** completar dashboards Pag. 3-5, accesibilidad, validacion manual y sincronizacion documental.
@@ -77,9 +77,9 @@ Recomendacion: no reescribir los documentos base; marcar las secciones reemplaza
 ## 6. Checklist antes de cerrar v1.0
 
 - [ ] Build sin errores ni advertencias.
-- [x] Tests automatizados de dominio, servicios e integracion en verde (base inicial: 41 tests; ampliar antes de H-02/H-03).
+- [x] Tests automatizados de dominio, servicios e integracion en verde (47 tests; ampliar al corregir H-02).
 - [ ] Pruebas de concurrencia para stock, caja y liquidacion.
-- [ ] Fechas y reportes verificados en zona horaria de Argentina.
+- [x] Fechas y reportes verificados en zona horaria de Argentina (H-03, Sprint 8).
 - [ ] `/health` refleja disponibilidad real del esquema.
 - [ ] Documentacion base y estado del proyecto sincronizados con las ADRs vigentes.
 - [ ] Validacion manual completa por los 4 roles.

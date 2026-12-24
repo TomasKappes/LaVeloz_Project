@@ -1,3 +1,4 @@
+using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 
@@ -214,8 +215,6 @@ public sealed class ReporteService : IReporteService
 
     private static (DateTime DesdeUtc, DateTime HastaExclusivaUtc) RangoUtc(DateOnly desde, DateOnly hasta)
     {
-        var inicio = desde.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var finExclusivo = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        return (inicio, finExclusivo);
+        return FechaNegocio.RangoUtc(desde, hasta);
     }
 }

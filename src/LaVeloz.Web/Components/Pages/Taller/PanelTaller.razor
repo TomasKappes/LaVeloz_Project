@@ -90,7 +90,7 @@
             <MudTd DataLabel="Estado">
                 <span class="lv-badge @Formato.ClaseBadgeEstadoOt(orden.Estado)">@Formato.EstadoOt(orden.Estado)</span>
             </MudTd>
-            <MudTd DataLabel="Entrega estimada">@orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")</MudTd>
+            <MudTd DataLabel="Entrega estimada">@Formato.Fecha(orden.FechaEntregaEstimada)</MudTd>
             <MudTd DataLabel="Acciones" Class="lv-col-actions">
                 @if (orden.Estado is EstadoOrdenTrabajo.EnDiagnostico or EstadoOrdenTrabajo.PorAprobar)
                 {

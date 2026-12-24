@@ -40,7 +40,12 @@ public class PresupuestoYCajaTests
     public void Caja_se_cierra_y_solo_puede_reabrirse_una_vez_el_mismo_dia()
     {
         var fecha = new DateTime(2026, 12, 22, 10, 0, 0, DateTimeKind.Utc);
-        var caja = new Caja { Fecha = fecha, MontoInicial = 1000m };
+        var caja = new Caja
+        {
+            Fecha = fecha,
+            FechaOperativa = DateOnly.FromDateTime(fecha),
+            MontoInicial = 1000m
+        };
 
         caja.Cerrar(50000m, 20000m, 10000m, fecha.AddHours(8));
 
@@ -64,7 +69,7 @@ public class PresupuestoYCajaTests
     public void Caja_no_puede_reabrirse_otro_dia()
     {
         var fecha = new DateTime(2026, 12, 21, 10, 0, 0, DateTimeKind.Utc);
-        var caja = new Caja { Fecha = fecha };
+        var caja = new Caja { Fecha = fecha, FechaOperativa = DateOnly.FromDateTime(fecha) };
         caja.Cerrar(0, 0, 0, fecha.AddHours(1));
 
         Assert.Throws<InvalidOperationException>(

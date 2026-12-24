@@ -72,7 +72,7 @@
                 <MudTh>Usuario</MudTh>
             </HeaderContent>
             <RowTemplate Context="fila">
-                <MudTd DataLabel="Fecha">@fila.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+                <MudTd DataLabel="Fecha">@Formato.FechaHora(fila.Fecha)</MudTd>
                 <MudTd DataLabel="Categoría">@Formato.OrigenMovimientoCajaTexto(fila.OrigenTipo)</MudTd>
                 <MudTd DataLabel="Concepto">@fila.Concepto</MudTd>
                 <MudTd DataLabel="Referencia">@(fila.OrigenReferencia ?? "—")</MudTd>
@@ -90,8 +90,8 @@
 
 @code {
     private ReporteEgresosDto? _reporte;
-    private DateOnly? _desde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
-    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? _desde = new(FechaNegocio.Hoy.Year, FechaNegocio.Hoy.Month, 1);
+    private DateOnly? _hasta = FechaNegocio.Hoy;
     private string _filtroCategoria = string.Empty;
     private string? _error;
     private bool _cargando;

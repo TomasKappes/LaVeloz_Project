@@ -133,7 +133,7 @@
             <MudTh Class="lv-col-actions">Acción</MudTh>
         </HeaderContent>
         <RowTemplate Context="movimiento">
-            <MudTd DataLabel="Fecha">@movimiento.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+            <MudTd DataLabel="Fecha">@Formato.FechaHora(movimiento.Fecha)</MudTd>
             <MudTd DataLabel="Tipo">
                 <span class="lv-badge @(movimiento.Tipo == TipoMovimientoStock.Ajuste ? "lv-badge-warning" : "lv-badge-info")">
                     @Formato.TipoMovimiento(movimiento.Tipo)
@@ -168,7 +168,7 @@
             <MudButton OnClick="() => _movimientoDetalle = null" Variant="Variant.Text">Cerrar</MudButton>
         </div>
         <MudText Typo="Typo.body2"><strong>Producto:</strong> @_movimientoDetalle.ProductoCodigo — @_movimientoDetalle.ProductoDescripcion</MudText>
-        <MudText Typo="Typo.body2"><strong>Fecha:</strong> @_movimientoDetalle.Fecha.ToString("dd/MM/yyyy HH:mm")</MudText>
+        <MudText Typo="Typo.body2"><strong>Fecha:</strong> @Formato.FechaHora(_movimientoDetalle.Fecha)</MudText>
         <MudText Typo="Typo.body2"><strong>Tipo:</strong> @Formato.TipoMovimiento(_movimientoDetalle.Tipo)</MudText>
         <MudText Typo="Typo.body2"><strong>Motivo:</strong> @Formato.MotivoAjusteTexto(_movimientoDetalle.Motivo)</MudText>
         <MudText Typo="Typo.body2"><strong>Origen:</strong> @(_movimientoDetalle.OrigenReferencia ?? "—")</MudText>
@@ -275,7 +275,7 @@
             DateOnly? hasta = null;
             if (int.TryParse(_periodo, out var dias))
             {
-                var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+                var hoy = FechaNegocio.Hoy;
                 desde = hoy.AddDays(-dias);
                 hasta = hoy;
             }

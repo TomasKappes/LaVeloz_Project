@@ -78,8 +78,8 @@
     private sealed record FilaRubro(string Rubro, decimal Monto, decimal Porcentaje);
 
     private ReporteSectorDto? _reporte;
-    private DateOnly? _desde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
-    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? _desde = new(FechaNegocio.Hoy.Year, FechaNegocio.Hoy.Month, 1);
+    private DateOnly? _hasta = FechaNegocio.Hoy;
     private string? _error;
     private bool _cargando;
 

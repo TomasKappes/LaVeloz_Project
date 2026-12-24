@@ -1,4 +1,5 @@
 using LaVeloz.Application.Stock;
+using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 using LaVeloz.Infrastructure.Persistence;
@@ -258,14 +259,14 @@ public sealed class InventarioRepository : IInventarioRepository
 
         if (desde.HasValue)
         {
-            var desdeUtc = desde.Value.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            var desdeUtc = FechaNegocio.InicioDiaUtc(desde.Value);
             query = query.Where(movimiento => movimiento.Fecha >= desdeUtc);
         }
 
         if (hasta.HasValue)
         {
-            var hastaUtc = hasta.Value.ToDateTime(new TimeOnly(23, 59, 59), DateTimeKind.Utc);
-            query = query.Where(movimiento => movimiento.Fecha <= hastaUtc);
+            var hastaExclusivaUtc = FechaNegocio.InicioDiaUtc(hasta.Value.AddDays(1));
+            query = query.Where(movimiento => movimiento.Fecha < hastaExclusivaUtc);
         }
 
         return await query

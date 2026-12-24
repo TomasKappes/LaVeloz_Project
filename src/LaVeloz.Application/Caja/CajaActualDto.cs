@@ -5,6 +5,7 @@ namespace LaVeloz.Application.Caja;
 public sealed record CajaActualDto(
     int Id,
     DateTime Fecha,
+    DateOnly FechaOperativa,
     decimal MontoInicial,
     EstadoCaja Estado,
     DateTime? FechaCierre,

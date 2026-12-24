@@ -1,3 +1,4 @@
+using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -277,9 +278,11 @@ public static class DbSeeder
         db.OrdenesTrabajo.AddRange(ot142, ot143, ot144);
         await db.SaveChangesAsync(cancellationToken);
 
+        var fechaCaja = Utc(2026, 11, 11, 8, 30);
         var caja = new Caja
         {
-            Fecha = Utc(2026, 11, 11, 8, 30),
+            Fecha = fechaCaja,
+            FechaOperativa = FechaNegocio.FechaOperativa(fechaCaja),
             MontoInicial = 50000
         };
         caja.Movimientos.Add(new MovimientoCaja

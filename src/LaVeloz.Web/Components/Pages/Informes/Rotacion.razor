@@ -104,8 +104,8 @@
 @code {
     private ReporteRotacionDto? _reporte;
     private List<string> _categorias = [];
-    private DateOnly? _desde = new(DateTime.Today.Year, DateTime.Today.Month, 1);
-    private DateOnly? _hasta = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? _desde = new(FechaNegocio.Hoy.Year, FechaNegocio.Hoy.Month, 1);
+    private DateOnly? _hasta = FechaNegocio.Hoy;
     private string _categoria = string.Empty;
     private string? _error;
     private bool _cargando;

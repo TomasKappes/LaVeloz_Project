@@ -1,4 +1,5 @@
 using LaVeloz.Application.Stock;
+using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 using LaVeloz.Infrastructure.Repositories;
 using LaVeloz.Tests.Infrastructure;
@@ -173,6 +174,37 @@ public class StockTests : IntegrationTestBase
             Justificacion = "   "
         });
         Assert.False(sinJustificacion.Exito);
+    }
+
+    [Fact]
+    public async Task Movimientos_de_stock_filtran_por_dia_operativo_argentino()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync();
+        var producto = await Fixture.CrearProductoAsync("R-001", stockActual: 1);
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            db.MovimientosStock.Add(new MovimientoStock
+            {
+                ProductoId = producto.Id,
+                UsuarioId = usuario.Id,
+                Fecha = new DateTime(2026, 12, 23, 1, 0, 0, DateTimeKind.Utc),
+                Tipo = TipoMovimientoStock.Ajuste,
+                Motivo = MotivoAjuste.Balance,
+                Justificacion = "Movimiento nocturno",
+                Cantidad = 1,
+                StockAntes = 0,
+                StockDespues = 1
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var dia22 = await _stock.BuscarMovimientosAsync(
+            null, null, new DateOnly(2026, 12, 22), new DateOnly(2026, 12, 22), producto.Id);
+        var dia23 = await _stock.BuscarMovimientosAsync(
+            null, null, new DateOnly(2026, 12, 23), new DateOnly(2026, 12, 23), producto.Id);
+
+        Assert.Single(dia22);
+        Assert.Empty(dia23);
     }
 
     [Fact]

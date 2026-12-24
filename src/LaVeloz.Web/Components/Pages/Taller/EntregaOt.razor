@@ -44,14 +44,14 @@ else if (_detalle is not null)
         <MudText Typo="Typo.body2"><strong>Cliente:</strong> @_detalle.ClienteNombre · <strong>Teléfono:</strong> @_detalle.ClienteTelefono</MudText>
         <MudText Typo="Typo.body2"><strong>Bicicleta:</strong> @_detalle.RodadoDescripcion</MudText>
         <MudText Typo="Typo.body2"><strong>Mecánico:</strong> @_detalle.MecanicoNombre</MudText>
-        <MudText Typo="Typo.body2"><strong>Finalizada:</strong> @(_detalle.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudText>
+        <MudText Typo="Typo.body2"><strong>Finalizada:</strong> @(_detalle.FechaFinalizado is null ? "—" : Formato.FechaHora(_detalle.FechaFinalizado.Value))</MudText>
     </MudPaper>
 
     @if (_detalle.Estado == EstadoOrdenTrabajo.Entregado)
     {
         <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.h6" Class="mb-2">OT ya entregada y liquidada</MudText>
-            <MudText Typo="Typo.body2"><strong>Fecha de entrega:</strong> @(_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</MudText>
+            <MudText Typo="Typo.body2"><strong>Fecha de entrega:</strong> @(_detalle.FechaEntregado is null ? "—" : Formato.FechaHora(_detalle.FechaEntregado.Value))</MudText>
             <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
             @if (_detalle.Repuestos.Count > 0)
             {

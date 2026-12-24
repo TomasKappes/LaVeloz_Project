@@ -1,5 +1,6 @@
 using LaVeloz.Application.Caja;
 using LaVeloz.Application.Ventas;
+using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Enums;
 using LaVeloz.Infrastructure.Repositories;
 using LaVeloz.Tests.Infrastructure;
@@ -25,6 +26,7 @@ public class CajaYVentaTests : IntegrationTestBase
         var usuario = await Fixture.CrearUsuarioAsync();
         var apertura = await _caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 1000m });
         Assert.True(apertura.Exito);
+        Assert.Equal(FechaNegocio.Hoy, apertura.Valor!.FechaOperativa);
         var cajaId = apertura.Valor!.Id;
 
         var movimiento = await _caja.RegistrarMovimientoAsync(usuario.Id, new RegistrarMovimientoCajaRequest
@@ -82,6 +84,29 @@ public class CajaYVentaTests : IntegrationTestBase
         });
         Assert.False(movimiento.Exito);
         Assert.Contains("cerrada", movimiento.Error);
+    }
+
+    [Fact]
+    public async Task No_se_puede_abrir_otra_caja_el_mismo_dia_local_aunque_la_anterior_este_cerrada()
+    {
+        var primera = await _caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 500m });
+        Assert.True(primera.Exito);
+        Assert.True((await _caja.CerrarAsync(new CerrarCajaRequest { CajaId = primera.Valor!.Id })).Exito);
+
+        var segunda = await _caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 500m });
+
+        Assert.False(segunda.Exito);
+        Assert.Contains("fecha de hoy", segunda.Error);
+    }
+
+    [Fact]
+    public async Task La_base_de_datos_impide_dos_cajas_en_el_mismo_dia_y_dos_cajas_abiertas()
+    {
+        var fecha = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+        await Fixture.CrearCajaAsync(100m, fecha);
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => Fixture.CrearCajaAsync(100m, fecha));
+        await Assert.ThrowsAsync<DbUpdateException>(() => Fixture.CrearCajaAsync(100m, fecha.AddDays(1)));
     }
 
     [Fact]

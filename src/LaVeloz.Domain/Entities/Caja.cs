@@ -6,6 +6,7 @@ public class Caja
 {
     public int Id { get; set; }
     public DateTime Fecha { get; set; }
+    public DateOnly FechaOperativa { get; set; }
     public decimal MontoInicial { get; set; }
     public EstadoCaja Estado { get; private set; } = EstadoCaja.Abierta;
     public decimal? DeclaradoEfectivo { get; private set; }
@@ -58,7 +59,7 @@ public class Caja
             throw new ArgumentException("El usuario de reapertura no es valido.");
         }
 
-        if (DateOnly.FromDateTime(Fecha) != fechaActual)
+        if (FechaOperativa != fechaActual)
         {
             throw new InvalidOperationException("Solo se puede reabrir una caja del dia actual.");
         }

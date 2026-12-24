@@ -50,8 +50,8 @@ else if (_detalle is not null)
         <MudText Typo="Typo.body2"><strong>Falla declarada:</strong> @_detalle.FallaDeclarada</MudText>
         <MudText Typo="Typo.body2"><strong>Diagnóstico:</strong> @(string.IsNullOrWhiteSpace(_detalle.Diagnostico) ? "Sin registrar" : _detalle.Diagnostico)</MudText>
         <MudText Typo="Typo.body2">
-            <strong>Ingreso:</strong> @_detalle.FechaIngreso.ToString("dd/MM/yyyy HH:mm") ·
-            <strong>Entrega estimada:</strong> @_detalle.FechaEntregaEstimada.ToString("dd/MM/yyyy")
+            <strong>Ingreso:</strong> @Formato.FechaHora(_detalle.FechaIngreso) ·
+            <strong>Entrega estimada:</strong> @Formato.Fecha(_detalle.FechaEntregaEstimada)
         </MudText>
     </MudPaper>
 
@@ -279,7 +279,7 @@ else if (_detalle is not null)
     else if (_detalle.Estado == EstadoOrdenTrabajo.Finalizado)
     {
         <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
-            Reparación finalizada el @_detalle.FechaFinalizado?.ToString("dd/MM/yyyy HH:mm").
+            Reparación finalizada el @(_detalle.FechaFinalizado is null ? "-" : Formato.FechaHora(_detalle.FechaFinalizado.Value)).
             Notificación simulada al cliente por WhatsApp (@_detalle.ClienteTelefono): "Tu bicicleta está lista para retirar."
         </MudAlert>
 
@@ -312,7 +312,7 @@ else if (_detalle is not null)
     else if (_detalle.Estado == EstadoOrdenTrabajo.Entregado)
     {
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
-            OT entregada y liquidada el @_detalle.FechaEntregado?.ToString("dd/MM/yyyy HH:mm"). Garantía de mano de obra: 30 días.
+            OT entregada y liquidada el @(_detalle.FechaEntregado is null ? "-" : Formato.FechaHora(_detalle.FechaEntregado.Value)). Garantía de mano de obra: 30 días.
         </MudAlert>
         <MudPaper Class="lv-entry-card" Elevation="0">
             <MudText Typo="Typo.body2"><strong>Repuestos:</strong> @Formato.Moneda(_detalle.TotalRepuestosAsignados)</MudText>
