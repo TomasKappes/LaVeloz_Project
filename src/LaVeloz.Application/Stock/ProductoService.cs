@@ -83,8 +83,15 @@ public sealed class ProductoService : IProductoService
             };
         }
 
-        var id = await _inventario.CrearProductoAsync(producto, movimientoInicial, cancellationToken);
-        return Result<int>.Ok(id);
+        try
+        {
+            var id = await _inventario.CrearProductoAsync(producto, movimientoInicial, cancellationToken);
+            return Result<int>.Ok(id);
+        }
+        catch (ConflictoDatosException ex)
+        {
+            return Result<int>.Fallo(ex.Message);
+        }
     }
 
     public async Task<Result> ActualizarAsync(
@@ -119,10 +126,17 @@ public sealed class ProductoService : IProductoService
             Activo = true
         };
 
-        var actualizado = await _inventario.ActualizarProductoAsync(producto, cancellationToken);
-        return actualizado
-            ? Result.Ok()
-            : Result.Fallo("El producto que intentas editar ya no existe.");
+        try
+        {
+            var actualizado = await _inventario.ActualizarProductoAsync(producto, cancellationToken);
+            return actualizado
+                ? Result.Ok()
+                : Result.Fallo("El producto que intentas editar ya no existe.");
+        }
+        catch (ConflictoDatosException ex)
+        {
+            return Result.Fallo(ex.Message);
+        }
     }
 
     private static ProductoDto Mapear(Producto producto)

@@ -1,3 +1,4 @@
+using LaVeloz.Application.Common;
 using LaVeloz.Application.Ventas;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
@@ -23,10 +24,14 @@ public sealed class VentaRepository : IVentaRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var caja = await db.Cajas
-            .OrderByDescending(candidato => candidato.Fecha)
-            .FirstOrDefaultAsync(candidato => candidato.Estado == EstadoCaja.Abierta, cancellationToken);
+        // La caja abierta se bloquea para que no se pueda cerrar mientras se
+        // registra la venta (ni registrar movimientos despues del cierre).
+        var cajasAbiertas = await db.Cajas
+            .FromSqlRaw("SELECT * FROM caja WHERE estado = 'Abierta' ORDER BY fecha DESC LIMIT 1 FOR UPDATE")
+            .ToListAsync(cancellationToken);
+        var caja = cajasAbiertas.FirstOrDefault();
 
         if (caja is null)
         {
@@ -42,31 +47,29 @@ public sealed class VentaRepository : IVentaRepository
             throw new InvalidOperationException("Las cantidades de la venta deben ser mayores a cero.");
         }
 
-        var productoIds = cantidades.Keys.ToList();
-        var productos = await db.Productos
-            .Where(producto => productoIds.Contains(producto.Id))
-            .ToListAsync(cancellationToken);
-
-        var codigos = await db.Ventas
-            .AsNoTracking()
-            .Select(venta => venta.Codigo)
-            .ToListAsync(cancellationToken);
-
-        var ultimoNumero = 0;
-        foreach (var codigo in codigos)
+        // Bloquear los productos en orden de id evita deadlocks entre ventas
+        // concurrentes que comparten mas de un producto.
+        var productos = new List<Producto>();
+        foreach (var productoId in cantidades.Keys.OrderBy(id => id))
         {
-            if (codigo.StartsWith("V-", StringComparison.OrdinalIgnoreCase) &&
-                int.TryParse(codigo[2..], out var numero) &&
-                numero > ultimoNumero)
+            var productosBloqueados = await db.Productos
+                .FromSqlInterpolated($"SELECT * FROM producto WHERE id = {productoId} FOR UPDATE")
+                .ToListAsync(cancellationToken);
+            var producto = productosBloqueados.FirstOrDefault();
+
+            if (producto is null)
             {
-                ultimoNumero = numero;
+                throw new InvalidOperationException("Uno de los productos seleccionados no existe.");
             }
+
+            productos.Add(producto);
         }
 
         var ahora = DateTime.UtcNow;
+        var numero = await ContadorCodigoStore.SiguienteAsync(db, ContadorCodigoStore.Venta, cancellationToken);
         var venta = new Venta
         {
-            Codigo = $"V-{ultimoNumero + 1:D4}",
+            Codigo = $"V-{numero:D4}",
             ClienteId = clienteId,
             VendedorId = vendedorId,
             MedioPago = medioPago,
@@ -75,11 +78,7 @@ public sealed class VentaRepository : IVentaRepository
 
         foreach (var (productoId, cantidad) in cantidades)
         {
-            var producto = productos.FirstOrDefault(candidato => candidato.Id == productoId);
-            if (producto is null)
-            {
-                throw new InvalidOperationException("Uno de los productos seleccionados no existe.");
-            }
+            var producto = productos.First(candidato => candidato.Id == productoId);
 
             if (!producto.Activo)
             {
@@ -139,7 +138,16 @@ public sealed class VentaRepository : IVentaRepository
             UsuarioId = vendedorId
         });
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("No se pudo registrar la venta por un conflicto de datos. Reintenta la operacion.");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return venta;
     }
 }

@@ -1,3 +1,4 @@
+using LaVeloz.Application.Common;
 using LaVeloz.Application.Taller;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
@@ -63,26 +64,26 @@ public sealed class TallerRepository : ITallerRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var codigos = await db.OrdenesTrabajo
-            .AsNoTracking()
-            .Select(candidato => candidato.Codigo)
-            .ToListAsync(cancellationToken);
+        var numero = await ContadorCodigoStore.SiguienteAsync(
+            db,
+            ContadorCodigoStore.OrdenTrabajo,
+            cancellationToken);
 
-        var ultimoNumero = 0;
-        foreach (var codigo in codigos)
+        orden.Codigo = $"OT-{numero:D4}";
+        db.OrdenesTrabajo.Add(orden);
+
+        try
         {
-            if (codigo.StartsWith("OT-", StringComparison.OrdinalIgnoreCase) &&
-                int.TryParse(codigo[3..], out var numero) &&
-                numero > ultimoNumero)
-            {
-                ultimoNumero = numero;
-            }
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("No se pudo generar un codigo unico para la OT. Reintenta la operacion.");
         }
 
-        orden.Codigo = $"OT-{ultimoNumero + 1:D4}";
-        db.OrdenesTrabajo.Add(orden);
-        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return orden;
     }
 
@@ -254,11 +255,9 @@ public sealed class TallerRepository : ITallerRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var orden = await db.OrdenesTrabajo
-            .Include(candidato => candidato.Repuestos)
-            .FirstOrDefaultAsync(candidato => candidato.Id == ordenId, cancellationToken);
-
+        var orden = await BloquearOrdenAsync(db, ordenId, cancellationToken);
         if (orden is null)
         {
             return false;
@@ -269,16 +268,17 @@ public sealed class TallerRepository : ITallerRepository
             throw new InvalidOperationException("Solo se pueden asignar repuestos a una OT en reparacion.");
         }
 
-        if (orden.Repuestos.Any(repuesto => repuesto.ProductoId == productoId))
+        var yaAsignado = await db.OrdenesTrabajoRepuestos.AnyAsync(
+            repuesto => repuesto.OrdenTrabajoId == ordenId && repuesto.ProductoId == productoId,
+            cancellationToken);
+
+        if (yaAsignado)
         {
             throw new InvalidOperationException("El repuesto ya esta asignado a esta OT.");
         }
 
-        var producto = await db.Productos.FirstOrDefaultAsync(
-            candidato => candidato.Id == productoId && candidato.Activo,
-            cancellationToken);
-
-        if (producto is null)
+        var producto = await BloquearProductoAsync(db, productoId, cancellationToken);
+        if (producto is null || !producto.Activo)
         {
             throw new InvalidOperationException("El producto seleccionado no existe o esta inactivo.");
         }
@@ -319,6 +319,7 @@ public sealed class TallerRepository : ITallerRepository
         });
 
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return true;
     }
 
@@ -329,11 +330,9 @@ public sealed class TallerRepository : ITallerRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var orden = await db.OrdenesTrabajo
-            .Include(candidato => candidato.Repuestos)
-            .FirstOrDefaultAsync(candidato => candidato.Id == ordenId, cancellationToken);
-
+        var orden = await BloquearOrdenAsync(db, ordenId, cancellationToken);
         if (orden is null)
         {
             return false;
@@ -344,16 +343,16 @@ public sealed class TallerRepository : ITallerRepository
             throw new InvalidOperationException("Solo se pueden quitar repuestos de una OT en reparacion.");
         }
 
-        var repuesto = orden.Repuestos.FirstOrDefault(candidato => candidato.Id == repuestoId);
+        var repuesto = await db.OrdenesTrabajoRepuestos.FirstOrDefaultAsync(
+            candidato => candidato.Id == repuestoId && candidato.OrdenTrabajoId == ordenId,
+            cancellationToken);
+
         if (repuesto is null)
         {
             return false;
         }
 
-        var producto = await db.Productos.FirstOrDefaultAsync(
-            candidato => candidato.Id == repuesto.ProductoId,
-            cancellationToken);
-
+        var producto = await BloquearProductoAsync(db, repuesto.ProductoId, cancellationToken);
         if (producto is null)
         {
             throw new InvalidOperationException("El producto del repuesto ya no existe.");
@@ -377,6 +376,7 @@ public sealed class TallerRepository : ITallerRepository
 
         db.OrdenesTrabajoRepuestos.Remove(repuesto);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return true;
     }
 
@@ -573,13 +573,11 @@ public sealed class TallerRepository : ITallerRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var orden = await db.OrdenesTrabajo
-            .Include(candidato => candidato.Repuestos)
-            .Include(candidato => candidato.Presupuestos)
-            .ThenInclude(presupuesto => presupuesto.Items)
-            .FirstOrDefaultAsync(candidato => candidato.Id == ordenId, cancellationToken);
-
+        // Bloquear la OT serializa dos liquidaciones simultaneas: la segunda
+        // espera y, al releer el estado actualizado, ya no la encuentra Finalizada.
+        var orden = await BloquearOrdenAsync(db, ordenId, cancellationToken);
         if (orden is null)
         {
             return null;
@@ -589,6 +587,12 @@ public sealed class TallerRepository : ITallerRepository
         {
             throw new InvalidOperationException("Solo se puede entregar y liquidar una OT finalizada.");
         }
+
+        await db.Entry(orden).Collection(candidato => candidato.Repuestos).LoadAsync(cancellationToken);
+        await db.Entry(orden).Collection(candidato => candidato.Presupuestos)
+            .Query()
+            .Include(presupuesto => presupuesto.Items)
+            .LoadAsync(cancellationToken);
 
         var totalRepuestos = orden.Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
 
@@ -616,9 +620,12 @@ public sealed class TallerRepository : ITallerRepository
             throw new InvalidOperationException("La OT no tiene importes a cobrar.");
         }
 
-        var caja = await db.Cajas
-            .OrderByDescending(candidato => candidato.Fecha)
-            .FirstOrDefaultAsync(candidato => candidato.Estado == EstadoCaja.Abierta, cancellationToken);
+        // La caja abierta tambien se bloquea para que no se cierre mientras
+        // se esta cobrando la OT.
+        var cajasAbiertas = await db.Cajas
+            .FromSqlRaw("SELECT * FROM caja WHERE estado = 'Abierta' ORDER BY fecha DESC LIMIT 1 FOR UPDATE")
+            .ToListAsync(cancellationToken);
+        var caja = cajasAbiertas.FirstOrDefault();
 
         if (caja is null)
         {
@@ -642,7 +649,32 @@ public sealed class TallerRepository : ITallerRepository
 
         db.MovimientosCaja.Add(movimiento);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return movimiento;
+    }
+
+    private static async Task<OrdenTrabajo?> BloquearOrdenAsync(
+        AppDbContext db,
+        int ordenId,
+        CancellationToken cancellationToken)
+    {
+        var ordenes = await db.OrdenesTrabajo
+            .FromSqlInterpolated($"SELECT * FROM orden_trabajo WHERE id = {ordenId} FOR UPDATE")
+            .ToListAsync(cancellationToken);
+
+        return ordenes.FirstOrDefault();
+    }
+
+    private static async Task<Producto?> BloquearProductoAsync(
+        AppDbContext db,
+        int productoId,
+        CancellationToken cancellationToken)
+    {
+        var productos = await db.Productos
+            .FromSqlInterpolated($"SELECT * FROM producto WHERE id = {productoId} FOR UPDATE")
+            .ToListAsync(cancellationToken);
+
+        return productos.FirstOrDefault();
     }
 
     private static IQueryable<OrdenTrabajo> QueryOrdenCompleta(AppDbContext db)

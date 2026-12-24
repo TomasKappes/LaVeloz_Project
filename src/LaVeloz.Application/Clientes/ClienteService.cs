@@ -66,8 +66,15 @@ public sealed class ClienteService : IClienteService
             Localidad = LimpiarOpcional(request.Localidad)
         };
 
-        var id = await _clientes.CrearAsync(cliente, cancellationToken);
-        return Result<int>.Ok(id);
+        try
+        {
+            var id = await _clientes.CrearAsync(cliente, cancellationToken);
+            return Result<int>.Ok(id);
+        }
+        catch (ConflictoDatosException ex)
+        {
+            return Result<int>.Fallo(ex.Message);
+        }
     }
 
     public async Task<Result> ActualizarAsync(
@@ -99,10 +106,17 @@ public sealed class ClienteService : IClienteService
             Activo = true
         };
 
-        var actualizado = await _clientes.ActualizarAsync(cliente, cancellationToken);
-        return actualizado
-            ? Result.Ok()
-            : Result.Fallo("El cliente que intentas editar ya no existe.");
+        try
+        {
+            var actualizado = await _clientes.ActualizarAsync(cliente, cancellationToken);
+            return actualizado
+                ? Result.Ok()
+                : Result.Fallo("El cliente que intentas editar ya no existe.");
+        }
+        catch (ConflictoDatosException ex)
+        {
+            return Result.Fallo(ex.Message);
+        }
     }
 
     private static ClienteDto Mapear(Cliente cliente)

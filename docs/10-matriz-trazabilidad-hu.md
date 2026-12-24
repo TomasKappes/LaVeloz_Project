@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests automatizados; Sprint 8: H-03 fecha operativa y caja resuelto).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 8: H-03 fecha/caja; Sprint 9: H-02/H-07 concurrencia y codigos resueltos).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -88,7 +88,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 |---|---|---|
 | **RNF1** - Seguridad de acceso | Implementado | Cookie Auth, `PasswordHasher`, RBAC, rutas protegidas, logout. |
 | **RNF2** - Facilidad de uso visual | Parcial | Tema teal centralizado (`LaVelozTheme` + `app.css`), sidebar/topbar, cards, tablas, badges, banners, formularios `MudGrid`, utilidades de acciones y responsive; navegacion agrupada (`ModuloCard`); modo oscuro slate automatico por sistema con capas diferenciadas (ADR-019); falta dashboards Pag. 3-5 y validacion manual. |
-| **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple (stock + caja en una transaccion). Cobertura inicial con 47 tests automatizados (dominio, servicios e integracion PostgreSQL); ampliar al corregir H-02. |
+| **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple. H-02/H-07 resueltos con transacciones, bloqueos `FOR UPDATE`, contador transaccional de codigos y traduccion de conflictos a `Result`. Cobertura: 53 tests automatizados, incluidos 5 de concurrencia. |
 | **RNF4** - Disponibilidad | Parcial | `/health` real y arranque con BD caida; falta despliegue Docker de la app y monitoreo. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas y `AsNoTracking`; sin paginacion avanzada. |
 | **RNF6** - Respaldo / exportacion | Pendiente | No implementado; fuera del alcance actual. |
@@ -112,5 +112,6 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | 6 (ajustes) | Modo oscuro slate automatico verificado en Chrome headless (claro/oscuro y cambio en vivo); reapertura unica de caja: migracion `AddReaperturaCaja`, harness 16/16, HTTP/SSR `/caja` por rol y prueba interactiva headless del boton/confirmacion | OK en codigo; validacion manual confirmada por el desarrollador |
 | 7 | Proyecto `tests/LaVeloz.Tests` (xUnit) con PostgreSQL real `laveloz_test`; dominio, servicios, repositorios, reportes, auth y seed; `dotnet build` limpio y `dotnet test` | **41/41 tests OK** |
 | 8 | H-03: `FechaNegocio` Argentina, `Caja.FechaOperativa`, migracion `FixCajaFechaOperativa` (indices unicos + backfill), filtros locales de stock/reportes y UI en hora Argentina; tests de limite horario y restricciones DB | **47/47 tests OK**; migracion aplicada en `laveloz` |
+| 9 | H-02/H-07: transacciones y `SELECT ... FOR UPDATE` en venta/stock/caja/liquidacion, `contador_codigo` con `AddContadorCodigo`, conflicto de unicidad como `Result`; tests de concurrencia | **53/53 tests OK**; migracion aplicada en `laveloz` |
 
-**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha, incluida la fecha operativa argentina de H-03. Los tests de concurrencia (H-02) se agregaran al corregir ese hallazgo.
+**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha, incluidas fecha operativa argentina (H-03) y concurrencia/codigos (H-02/H-07).

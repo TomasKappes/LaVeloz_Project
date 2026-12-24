@@ -284,3 +284,17 @@
 - **Alternativas:** precargar el detalle de todos los movimientos en `CajaActualDto` (mas consultas y payload en cada carga); agregar FKs `venta_id`/`orden_trabajo_id` en `MovimientoCaja` (migracion y cambios en creacion/seed innecesarios porque los codigos son unicos); navegar a la pantalla de venta/OT (mas pasos para el cajero). Se eligio carga bajo demanda usando la referencia existente.
 - **Consecuencias:** la pantalla de caja mantiene una carga liviana y el detalle se consulta solo al hacer clic; movimientos historicos sin comprobante asociado (por ejemplo los del seed `V-2281`/`OT-0139`) muestran un aviso en lugar de fallar; si se agregan nuevos origenes de movimiento habra que extender el mapeo del servicio y del dialogo.
 - **Referencias:** `src/LaVeloz.Application/Caja/` (`ICajaService`, `CajaService`, `ICajaRepository`, `MovimientoCajaDetalleDto`, `MovimientoCajaDetalleItemDto`), `src/LaVeloz.Infrastructure/Repositories/CajaRepository.cs`, `src/LaVeloz.Web/Components/Pages/Caja/CajaDiaria.razor`, `DetalleMovimientoDialog.razor`, `wwwroot/app.css`.
+
+### ADR-025 - Concurrencia con bloqueos FOR UPDATE y contadores transaccionales
+
+- **Fecha:** 2026-12-23
+- **Estado:** Aceptada
+- **Contexto:** H-02 y H-07 del informe de revision: ventas, repuestos, ajustes, liquidaciones y caja podian pisarse bajo concurrencia; los codigos `V-XXXX`/`OT-XXXX` se generaban leyendo todos los registros y calculando el maximo, y los errores de unicidad podian llegar sin manejar a la UI.
+- **Decision:**
+  - Las operaciones criticas se ejecutan en una transaccion explicita dentro del repositorio y bloquean las filas necesarias con `SELECT ... FOR UPDATE`: venta (caja abierta y productos ordenados por id), asignar/quitar repuesto (OT y producto), ajuste de stock (producto), liquidacion (OT y caja abierta) y caja (movimiento, cierre y reapertura).
+  - Se fija un orden de bloqueo consistente (caja -> productos ordenados; OT -> producto; OT -> caja abierta) para evitar deadlocks.
+  - Se agrega la tabla `contador_codigo` con `UPDATE ... RETURNING ultimo` dentro de la misma transaccion que crea la venta u OT. La migracion `AddContadorCodigo` inicializa los contadores con el maximo existente y el seed los sincroniza.
+  - Se agrega `ConflictoDatosException` en Application: los repositorios traducen `DbUpdateException` de unicidad y los servicios lo devuelven como `Result.Fallo` con mensaje de negocio.
+- **Alternativas:** tokens de concurrencia optimistas (`xmin`) con reintentos (mas cambios en entidades y reintentos de UI); aislamiento serializable (mas errores de serializacion a manejar); secuencias PostgreSQL (simples pero dejan huecos por rollback); mantener generacion por maximo (sigue siendo propensa a colisiones). Se eligio bloqueo pesimista por operacion y contador transaccional sin huecos.
+- **Consecuencias:** las operaciones simultaneas se serializan solo sobre las filas afectadas; una venta no puede sobregirar stock, una OT no se cobra dos veces y no se registran movimientos despues de cerrar caja. Los tests de concurrencia cubren venta/stock, doble liquidacion, cierre con venta, apertura simultanea y correlatividad de codigos. La contencion es aceptable para un comercio minorista de un solo local.
+- **Referencias:** `VentaRepository.cs`, `TallerRepository.cs`, `CajaRepository.cs`, `InventarioRepository.cs`, `ContadorCodigoStore.cs`, migracion `AddContadorCodigo`, `tests/LaVeloz.Tests/Application/ConcurrenciaTests.cs`.

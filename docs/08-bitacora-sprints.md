@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 7: base de tests; Sprint 8: correccion H-03 de fecha operativa y caja).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests; Sprint 8: H-03 fecha/caja; Sprint 9: H-02/H-07 concurrencia y codigos).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -346,6 +346,29 @@
 ### Pendientes
 - H-02 (concurrencia en stock, caja y liquidaciones) y H-07 (codigos/errores de unicidad).
 - Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+
+---
+
+## Sprint 9 - Correccion H-02 y H-07: Concurrencia y Codigos
+
+**Fechas:** 2026-12-23 | **Estado:** Cerrado
+**Objetivo:** evitar carreras en stock/caja/liquidaciones y generar codigos correlativos sin colisiones, devolviendo conflictos de datos como `Result.Fallo`.
+
+### Cambios por capa
+- **Application:** `ConflictoDatosException` en `Common`; servicios de clientes, rodados, productos, taller y caja traducen conflictos de unicidad/concurrencia a `Result`; `CajaService.AbrirAsync` deja de capturar `Exception` generica.
+- **Infrastructure:** `contador_codigo` + `ContadorCodigoStore` (`UPDATE ... RETURNING` dentro de la transaccion); migracion `AddContadorCodigo` con inicializacion por maximo existente y sincronizacion en seed; `VentaRepository`, `TallerRepository`, `CajaRepository` e `InventarioRepository` usan transacciones explicitas y `SELECT ... FOR UPDATE` con orden de bloqueo determinista; repositorios de clientes/rodados/inventario traducen `DbUpdateException`.
+- **Base de datos:** migracion `AddContadorCodigo` aplicada en `laveloz`; contadores iniciales `venta=7`, `orden_trabajo=153`.
+- **Tests:** `ConcurrenciaTests` cubre sobreventa de stock, doble liquidacion, venta vs cierre de caja, apertura simultanea y codigos OT concurrentes; seed verifica continuidad de codigos. Suite: 53 tests.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **53/53 tests OK** contra PostgreSQL `laveloz_test`.
+- Migracion `AddContadorCodigo` aplicada en la base local `laveloz`.
+
+### Pendientes
+- H-05 (health/despliegue), H-06/H-08/H-09/H-10 (validaciones, redundancia y limpieza).
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 
 ---
 

@@ -81,6 +81,8 @@ public sealed class PostgresTestFixture : IAsyncLifetime
                 cliente,
                 usuario
             RESTART IDENTITY CASCADE;
+
+            UPDATE contador_codigo SET ultimo = 0;
             """);
     }
 

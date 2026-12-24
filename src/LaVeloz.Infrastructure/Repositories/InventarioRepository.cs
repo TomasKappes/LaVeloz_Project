@@ -1,3 +1,4 @@
+using LaVeloz.Application.Common;
 using LaVeloz.Application.Stock;
 using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Entities;
@@ -98,7 +99,15 @@ public sealed class InventarioRepository : IInventarioRepository
 
         // Un unico SaveChanges: producto + movimiento inicial se guardan
         // en la misma transaccion (si falla uno, no queda nada a medias).
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("Ya existe un producto con ese codigo.");
+        }
+
         return producto.Id;
     }
 
@@ -128,7 +137,15 @@ public sealed class InventarioRepository : IInventarioRepository
         existente.Unidad = producto.Unidad;
         existente.Disponibilidad = producto.Disponibilidad;
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("Ya existe otro producto con ese codigo.");
+        }
+
         return true;
     }
 
@@ -193,10 +210,12 @@ public sealed class InventarioRepository : IInventarioRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var producto = await db.Productos.FirstOrDefaultAsync(
-            candidato => candidato.Id == productoId,
-            cancellationToken);
+        var productos = await db.Productos
+            .FromSqlInterpolated($"SELECT * FROM producto WHERE id = {productoId} FOR UPDATE")
+            .ToListAsync(cancellationToken);
+        var producto = productos.FirstOrDefault();
 
         if (producto is null)
         {
@@ -221,6 +240,7 @@ public sealed class InventarioRepository : IInventarioRepository
 
         db.MovimientosStock.Add(movimiento);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return movimiento;
     }
 

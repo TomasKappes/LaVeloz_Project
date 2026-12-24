@@ -1,4 +1,5 @@
 using LaVeloz.Application.Clientes;
+using LaVeloz.Application.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -66,7 +67,15 @@ public sealed class ClienteRepository : IClienteRepository
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
         db.Clientes.Add(cliente);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("Ya existe un cliente registrado con ese DNI.");
+        }
+
         return cliente.Id;
     }
 
@@ -91,7 +100,15 @@ public sealed class ClienteRepository : IClienteRepository
         existente.Localidad = cliente.Localidad;
         existente.Activo = cliente.Activo;
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("Ya existe otro cliente registrado con ese DNI.");
+        }
+
         return true;
     }
 }

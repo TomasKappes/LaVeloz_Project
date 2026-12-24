@@ -870,6 +870,23 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                     b.ToTable("venta_item", (string)null);
                 });
 
+            modelBuilder.Entity("LaVeloz.Infrastructure.Persistence.ContadorCodigo", b =>
+                {
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("Ultimo")
+                        .HasColumnType("integer")
+                        .HasColumnName("ultimo");
+
+                    b.HasKey("Nombre")
+                        .HasName("pk_contador_codigo");
+
+                    b.ToTable("contador_codigo", (string)null);
+                });
+
             modelBuilder.Entity("LaVeloz.Domain.Entities.Caja", b =>
                 {
                     b.HasOne("LaVeloz.Domain.Entities.Usuario", "UsuarioReapertura")

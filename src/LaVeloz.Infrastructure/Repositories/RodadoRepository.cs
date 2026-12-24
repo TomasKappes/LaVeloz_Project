@@ -1,4 +1,5 @@
 using LaVeloz.Application.Clientes;
+using LaVeloz.Application.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -58,7 +59,15 @@ public sealed class RodadoRepository : IRodadoRepository
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
         db.Rodados.Add(rodado);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("Este cliente ya tiene un rodado con ese numero de cuadro.");
+        }
+
         return rodado.Id;
     }
 
@@ -82,7 +91,15 @@ public sealed class RodadoRepository : IRodadoRepository
         existente.NumeroCuadro = rodado.NumeroCuadro;
         existente.Observaciones = rodado.Observaciones;
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictoDatosException("Este cliente ya tiene otro rodado con ese numero de cuadro.");
+        }
+
         return true;
     }
 }

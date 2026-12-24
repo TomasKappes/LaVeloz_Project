@@ -182,9 +182,9 @@ public sealed class CajaService : ICajaService
             var creada = await _caja.AbrirAsync(nueva, cancellationToken);
             return Result<CajaActualDto>.Ok(Mapear(creada));
         }
-        catch (Exception)
+        catch (ConflictoDatosException ex)
         {
-            return Result<CajaActualDto>.Fallo("No se pudo abrir la caja. Verifica si ya existe una caja para hoy.");
+            return Result<CajaActualDto>.Fallo(ex.Message);
         }
     }
 

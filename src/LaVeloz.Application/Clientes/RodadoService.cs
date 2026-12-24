@@ -63,8 +63,15 @@ public sealed class RodadoService : IRodadoService
             Observaciones = LimpiarOpcional(request.Observaciones)
         };
 
-        var id = await _rodados.CrearAsync(rodado, cancellationToken);
-        return Result<int>.Ok(id);
+        try
+        {
+            var id = await _rodados.CrearAsync(rodado, cancellationToken);
+            return Result<int>.Ok(id);
+        }
+        catch (ConflictoDatosException ex)
+        {
+            return Result<int>.Fallo(ex.Message);
+        }
     }
 
     public async Task<Result> ActualizarAsync(
@@ -103,10 +110,17 @@ public sealed class RodadoService : IRodadoService
             Observaciones = LimpiarOpcional(request.Observaciones)
         };
 
-        var actualizado = await _rodados.ActualizarAsync(rodado, cancellationToken);
-        return actualizado
-            ? Result.Ok()
-            : Result.Fallo("El rodado que intentas editar ya no existe.");
+        try
+        {
+            var actualizado = await _rodados.ActualizarAsync(rodado, cancellationToken);
+            return actualizado
+                ? Result.Ok()
+                : Result.Fallo("El rodado que intentas editar ya no existe.");
+        }
+        catch (ConflictoDatosException ex)
+        {
+            return Result.Fallo(ex.Message);
+        }
     }
 
     private static RodadoDto Mapear(Rodado rodado)

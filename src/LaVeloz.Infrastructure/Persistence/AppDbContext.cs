@@ -28,6 +28,7 @@ public sealed class AppDbContext : DbContext
     public DbSet<MovimientoCaja> MovimientosCaja => Set<MovimientoCaja>();
     public DbSet<Venta> Ventas => Set<Venta>();
     public DbSet<VentaItem> VentasItems => Set<VentaItem>();
+    public DbSet<ContadorCodigo> ContadoresCodigo => Set<ContadorCodigo>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

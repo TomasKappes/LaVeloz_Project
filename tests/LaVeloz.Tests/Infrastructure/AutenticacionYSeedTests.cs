@@ -1,6 +1,8 @@
+using LaVeloz.Application.Taller;
 using LaVeloz.Domain.Enums;
 using LaVeloz.Infrastructure.Autenticacion;
 using LaVeloz.Infrastructure.Persistence.Seed;
+using LaVeloz.Infrastructure.Repositories;
 using LaVeloz.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -65,5 +67,30 @@ public class AutenticacionYSeedTests : IntegrationTestBase
         Assert.Equal(8, await db.Productos.CountAsync());
         Assert.Equal(3, await db.OrdenesTrabajo.CountAsync());
         Assert.Equal(1, await db.Cajas.CountAsync());
+    }
+
+    [Fact]
+    public async Task Crear_ot_despues_del_seed_continua_desde_el_ultimo_codigo()
+    {
+        await DbSeeder.SeedAsync(Fixture.Factory);
+
+        await using var db = Fixture.Factory.CreateDbContext();
+        var cliente = await db.Clientes.Include(c => c.Rodados).FirstAsync();
+        var rodado = cliente.Rodados.First();
+        var ordenes = new OrdenTrabajoService(
+            new TallerRepository(Fixture.Factory),
+            new ClienteRepository(Fixture.Factory),
+            new RodadoRepository(Fixture.Factory));
+
+        var creada = await ordenes.CrearAsync(new CrearOrdenTrabajoRequest
+        {
+            ClienteId = cliente.Id,
+            RodadoId = rodado.Id,
+            FallaDeclarada = "Nueva OT",
+            RequierePresupuesto = false
+        });
+
+        Assert.True(creada.Exito);
+        Assert.Equal("OT-0145", creada.Valor!.Codigo);
     }
 }

@@ -320,6 +320,7 @@ public static class DbSeeder
 
         db.Cajas.Add(caja);
         await db.SaveChangesAsync(cancellationToken);
+        await ContadorCodigoStore.SincronizarAsync(db, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 

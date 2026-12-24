@@ -109,9 +109,16 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             orden.IniciarReparacionSinPresupuesto();
         }
 
-        var creada = await _taller.CrearOrdenAsync(orden, cancellationToken);
-        return Result<OrdenTrabajoCreadaDto>.Ok(
-            new OrdenTrabajoCreadaDto(creada.Id, creada.Codigo, creada.FechaEntregaEstimada));
+        try
+        {
+            var creada = await _taller.CrearOrdenAsync(orden, cancellationToken);
+            return Result<OrdenTrabajoCreadaDto>.Ok(
+                new OrdenTrabajoCreadaDto(creada.Id, creada.Codigo, creada.FechaEntregaEstimada));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result<OrdenTrabajoCreadaDto>.Fallo(ex.Message);
+        }
     }
 
     public async Task<Result> RegistrarDiagnosticoAsync(

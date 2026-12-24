@@ -32,12 +32,12 @@ Los principales riesgos detectados no son de estructura sino de **seguridad, int
 | ID | Prioridad | Hallazgo | Referencia | Efecto |
 |---|---|---|---|---|
 | H-01 | P0 | `/auth/demo` se mapea siempre y permite obtener sesion de `Dueno` aunque el boton solo se muestre en Development. El seed corre siempre y crea usuarios con contrasena conocida `LaVeloz2026!`. | `Web/Auth/AuthEndpoints.cs`, `Web/Program.cs`, `Infrastructure/Persistence/Seed/DbSeeder.cs` | Si la app se expone fuera del entorno local, cualquier persona podria ingresar como administrador. |
-| H-02 | P1 | Sin control de concurrencia en stock, caja y liquidacion: dos ventas/repuestos pueden sobregirar stock y dos liquidaciones simultaneas pueden cobrar la misma OT. | `VentaRepository.cs`, `TallerRepository.cs` | Perdida de integridad y cobros duplicados. |
+| H-02 | P1 | **Resuelto (Sprint 9):** transacciones explicitas y `SELECT ... FOR UPDATE` en venta, asignar/quitar repuesto, ajuste de stock, liquidacion y caja, con orden de bloqueo determinista. Tests de concurrencia en verde (sobreventa, doble cobro, cierre vs venta, apertura simultanea). | `VentaRepository.cs`, `TallerRepository.cs`, `CajaRepository.cs`, `InventarioRepository.cs` | Stock, caja y liquidaciones integros bajo operaciones simultaneas. |
 | H-03 | P1 | **Resuelto (Sprint 8):** dia operativo centralizado en `America/Argentina/Buenos_Aires`; `Caja.FechaOperativa` con indice unico por dia y parcial unico de caja abierta; reportes, movimientos de stock y UI usan fecha/hora Argentina. Migracion `FixCajaFechaOperativa` aplicada. | `Domain/Common/FechaNegocio.cs`, `CajaService.cs`, `ReporteService.cs`, `CajaConfiguration.cs` | Cierres y reportes diarios correctos; tests de limite 22:00 y restricciones DB en verde. |
-| H-04 | P1 | **Resuelto (base inicial, Sprint 7):** se creo `tests/LaVeloz.Tests` con 41 tests xUnit sobre PostgreSQL real, cubriendo dominio, servicios, repositorios, reportes, auth y seed. | `tests/LaVeloz.Tests/` | Red de seguridad para las funcionalidades actuales; ampliar tests al corregir H-02/H-03. |
+| H-04 | P1 | **Resuelto (base inicial, Sprint 7; ampliado en Sprints 8-9):** `tests/LaVeloz.Tests` con 53 tests xUnit sobre PostgreSQL real, cubriendo dominio, servicios, repositorios, reportes, auth, seed y concurrencia. | `tests/LaVeloz.Tests/` | Red de seguridad para las funcionalidades actuales; ampliar al corregir H-05 y H-06/H-08-H-10. |
 | H-05 | P2 | `/health` solo verifica conexion a PostgreSQL. Si faltan migraciones o tablas, el seed falla pero la app arranca y el endpoint puede responder sano. No hay Dockerfile de la app ni estrategia de migracion al desplegar. | `Web/Program.cs`, `Infrastructure/DependencyInjection.cs` | Falso positivo de disponibilidad en despliegue. |
 | H-06 | P2 | Movimientos manuales de caja aceptan cualquier combinacion de `Tipo` y `OrigenTipo` (ej. ingreso manual marcado como venta u OT). | `Application/Caja/CajaService.cs` | Datos inconsistentes en caja, reportes y detalle de movimientos. |
-| H-07 | P2 | Codigos `V-XXXX`/`OT-XXXX` se generan leyendo todos los codigos y calculando el maximo; errores de unicidad (`DbUpdateException`) no siempre se capturan como `Result`. | `VentaRepository.cs`, `TallerRepository.cs`, paginas Blazor | Colisiones bajo concurrencia y posible caida del circuit. |
+| H-07 | P2 | **Resuelto (Sprint 9):** tabla `contador_codigo` con `UPDATE ... RETURNING` dentro de la transaccion (`AddContadorCodigo`); `ConflictoDatosException` traduce errores de unicidad a `Result.Fallo` en clientes, rodados, productos, taller y caja. | `ContadorCodigoStore.cs`, `ConflictoDatosException.cs`, repositorios | Codigos `V-XXXX`/`OT-XXXX` sin colisiones y errores de datos controlados en la UI. |
 | H-08 | P3 | El calculo de mano de obra/presupuesto de referencia y la regla de disponibilidad de productos estan duplicados en varios servicios y repositorios. | `OrdenTrabajoService.cs`, `TallerRepository.cs`, `ReporteService.cs`, `CajaService.cs` | Riesgo de que cobro, pantalla y reportes se desincronicen. |
 | H-09 | P3 | La logica transaccional vive en repositorios de Infrastructure (ej. `TallerRepository`), mientras Application queda principalmente como validacion/mapeo. | `Infrastructure/Repositories/` | Deuda de diseno aceptable para el MVP, pero conviene documentarla y no acrecentarla. |
 | H-10 | P3 | Falta normalizacion de DNI/codigos (formato y mayusculas) y paginacion en listados grandes. | Servicios y repositorios | Duplicados semanticos y problemas de rendimiento con volumen. |
@@ -66,7 +66,7 @@ Recomendacion: no reescribir los documentos base; marcar las secciones reemplaza
 
 1. **[Hecho] Sprint 7 - Tests (H-04):** proyecto xUnit con tests de dominio/servicios e integracion contra PostgreSQL.
 2. **[Hecho] Fecha operativa y caja (H-03):** zona horaria `America/Argentina/Buenos_Aires`, conversion centralizada y migracion `FixCajaFechaOperativa` con unicidad por dia operativo y una caja abierta.
-3. **Integridad concurrente (H-02, H-07):** tokens de concurrencia o transacciones con bloqueo para venta, stock, caja y liquidacion; manejo de errores de unicidad como `Result`.
+3. **[Hecho] Integridad concurrente (H-02, H-07):** transacciones y bloqueos `FOR UPDATE` en venta, stock, caja y liquidacion; contador transaccional de codigos y manejo de errores de unicidad como `Result`.
 4. **Salud y despliegue (H-05):** health que valide esquema/migraciones, aplicacion controlada de migraciones y Dockerfile.
 5. **Limpieza (H-06, H-08, H-09, H-10):** validar combinaciones de caja, centralizar calculos de OT y disponibilidad, normalizar datos y paginar.
 6. **Cierre de Sprint 6:** completar dashboards Pag. 3-5, accesibilidad, validacion manual y sincronizacion documental.
@@ -77,8 +77,8 @@ Recomendacion: no reescribir los documentos base; marcar las secciones reemplaza
 ## 6. Checklist antes de cerrar v1.0
 
 - [ ] Build sin errores ni advertencias.
-- [x] Tests automatizados de dominio, servicios e integracion en verde (47 tests; ampliar al corregir H-02).
-- [ ] Pruebas de concurrencia para stock, caja y liquidacion.
+- [x] Tests automatizados de dominio, servicios e integracion en verde (53 tests).
+- [x] Pruebas de concurrencia para stock, caja y liquidacion (Sprint 9).
 - [x] Fechas y reportes verificados en zona horaria de Argentina (H-03, Sprint 8).
 - [ ] `/health` refleja disponibilidad real del esquema.
 - [ ] Documentacion base y estado del proyecto sincronizados con las ADRs vigentes.
