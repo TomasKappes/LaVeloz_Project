@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-21 (Sprint 6 en curso — pulido visual, modo oscuro slate y reapertura unica de caja entregados).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 7: base de tests automatizados de la v1.0 entregada).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -36,7 +36,7 @@
 
 ## 2. HUs pendientes de la v1.0
 
-Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en el MVP. Lo pendiente es completar el **Sprint 6** (dashboards Pag. 3-5, graficos/exportaciones y validacion manual) y los tests automatizados.
+Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en el MVP. Lo pendiente de Sprint 6 es completar los dashboards Pag. 3-5 y graficos/exportaciones; la base de tests automatizados se entrego en Sprint 7 (41 tests).
 
 ---
 
@@ -44,11 +44,11 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 
 | HU | Estado | Motivo / notas |
 |---|---|---|
-| **HU3.2** - Senas y reservas | Diferida v2.0 | `docs/00` §3: ventas avanzadas diferidas. |
-| **HU3.3** - Devoluciones y notas de credito | Diferida v2.0 | `docs/00` §3: ventas avanzadas diferidas. |
-| **HU4.4** - Cuentas corrientes y saldos | Diferida v2.0 | `docs/00` §3: finanzas avanzadas diferidas. |
+| **HU3.2** - Senas y reservas | Diferida v2.0 | `docs/00` Â§3: ventas avanzadas diferidas. |
+| **HU3.3** - Devoluciones y notas de credito | Diferida v2.0 | `docs/00` Â§3: ventas avanzadas diferidas. |
+| **HU4.4** - Cuentas corrientes y saldos | Diferida v2.0 | `docs/00` Â§3: finanzas avanzadas diferidas. |
 | **HU6.5** - Reporte de deudas y cobros pendientes | Diferida v2.0 | Depende de cuentas corrientes/reservas. |
-| **HU5.1 a HU5.4** - Proveedores, ordenes de compra, recepcion y seguimiento | Diferida v2.0 | `docs/00` §3: compras y proveedores diferidos; el ingreso de stock en v1.0 se hace por ajuste manual (HU2.4). |
+| **HU5.1 a HU5.4** - Proveedores, ordenes de compra, recepcion y seguimiento | Diferida v2.0 | `docs/00` Â§3: compras y proveedores diferidos; el ingreso de stock en v1.0 se hace por ajuste manual (HU2.4). |
 | **HU3.4** - Historial comercial de comprobantes | Fuera de v1.0 | No listada en prioridades de `docs/00`. |
 | **HU4.3** - Historial de compras y servicios del cliente | Fuera de v1.0 | `docs/00` solo pide clientes/rodados minimos. |
 | **HU6.4** - Evolucion historica de ventas | Fuera de v1.0 | No listada en prioridades de `docs/00`. |
@@ -88,7 +88,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 |---|---|---|
 | **RNF1** - Seguridad de acceso | Implementado | Cookie Auth, `PasswordHasher`, RBAC, rutas protegidas, logout. |
 | **RNF2** - Facilidad de uso visual | Parcial | Tema teal centralizado (`LaVelozTheme` + `app.css`), sidebar/topbar, cards, tablas, badges, banners, formularios `MudGrid`, utilidades de acciones y responsive; navegacion agrupada (`ModuloCard`); modo oscuro slate automatico por sistema con capas diferenciadas (ADR-019); falta dashboards Pag. 3-5 y validacion manual. |
-| **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple (stock + caja en una transaccion). Falta cobertura de tests automatizados. |
+| **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple (stock + caja en una transaccion). Cobertura inicial con 41 tests automatizados (dominio, servicios e integracion PostgreSQL); ampliar al corregir H-02/H-03. |
 | **RNF4** - Disponibilidad | Parcial | `/health` real y arranque con BD caida; falta despliegue Docker de la app y monitoreo. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas y `AsNoTracking`; sin paginacion avanzada. |
 | **RNF6** - Respaldo / exportacion | Pendiente | No implementado; fuera del alcance actual. |
@@ -109,6 +109,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | 4 | Harness de servicios de Taller (46 checks: OT, presupuesto, stock, tareas, liquidacion y caja), HTTP/SSR por rol; ajustes posteriores `a7505e0` (alta rapida cliente/bicicleta inline), `203d677` (presupuesto previo opcional, harness 23 checks: ambos flujos y liquidaciones) y `5a496cc` (mano de obra y presupuesto dentro de Seguimiento, harness 24 checks) verificados por build/SSR | OK en codigo; validacion manual en navegador pendiente |
 | 5 | Harness Caja (13 checks), Venta simple (12 checks), Reportes (7 checks con datos controlados); HTTP/SSR de `/caja`, `/ventas/nueva` y los 4 informes por rol; sin migraciones nuevas | OK en codigo; validacion manual en navegador pendiente |
 | 6 | Navegacion agrupada, tema teal/estilos globales, formularios `MudGrid` y limpieza de estilos inline; `dotnet build` limpio; HTTP/SSR Dueno en `/`, `/taller`, `/taller/nueva-ot`, `/ventas/nueva`, `/caja`, `/informes/ingresos`, `/clientes/nuevo`, `/stock/catalogo/nuevo`; sin cambios backend/DB | OK en codigo; validacion manual en navegador pendiente |
-| 6 (ajustes) | Modo oscuro slate automatico verificado en Chrome headless (claro/oscuro y cambio en vivo); reapertura unica de caja: migracion `AddReaperturaCaja`, harness 16/16, HTTP/SSR `/caja` por rol y prueba interactiva headless del boton/confirmacion | OK en codigo; validacion manual en navegador pendiente |
+| 6 (ajustes) | Modo oscuro slate automatico verificado en Chrome headless (claro/oscuro y cambio en vivo); reapertura unica de caja: migracion `AddReaperturaCaja`, harness 16/16, HTTP/SSR `/caja` por rol y prueba interactiva headless del boton/confirmacion | OK en codigo; validacion manual confirmada por el desarrollador |
+| 7 | Proyecto `tests/LaVeloz.Tests` (xUnit) con PostgreSQL real `laveloz_test`; dominio, servicios, repositorios, reportes, auth y seed; `dotnet build` limpio y `dotnet test` | **41/41 tests OK** |
 
-**Nota:** no existe todavia un proyecto de tests automatizados (xUnit/NUnit). La evidencia proviene de harness temporales contra PostgreSQL (eliminados al finalizar), pruebas HTTP/SSR con cookies por rol y validacion manual del desarrollador.
+**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha. Los tests de concurrencia (H-02) y zona horaria/caja (H-03) se agregaran al corregir esos hallazgos.

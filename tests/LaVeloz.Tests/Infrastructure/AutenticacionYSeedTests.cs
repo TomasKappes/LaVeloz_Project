@@ -1,0 +1,69 @@
+using LaVeloz.Domain.Enums;
+using LaVeloz.Infrastructure.Autenticacion;
+using LaVeloz.Infrastructure.Persistence.Seed;
+using LaVeloz.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
+namespace LaVeloz.Tests.Infrastructure;
+
+[Collection("Postgres")]
+public class AutenticacionYSeedTests : IntegrationTestBase
+{
+    public AutenticacionYSeedTests(PostgresTestFixture fixture) : base(fixture)
+    {
+    }
+
+    [Fact]
+    public async Task Login_valida_password_y_usuario_activo()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync("lgomez", RolUsuario.Vendedor);
+        var auth = new AutenticacionService(Fixture.Factory);
+
+        var correcto = await auth.IniciarSesionAsync("  LGOMEZ ", PostgresTestFixture.TestPassword);
+        Assert.NotNull(correcto);
+        Assert.Equal(usuario.Id, correcto.Id);
+        Assert.Equal(RolUsuario.Vendedor, correcto.Rol);
+
+        Assert.Null(await auth.IniciarSesionAsync("lgomez", "password-incorrecta"));
+        Assert.Null(await auth.IniciarSesionAsync("no-existe", PostgresTestFixture.TestPassword));
+    }
+
+    [Fact]
+    public async Task Usuario_inactivo_no_puede_iniciar_sesion_ni_ser_demo()
+    {
+        await Fixture.CrearUsuarioAsync("inactivo", RolUsuario.Vendedor, activo: false);
+        var auth = new AutenticacionService(Fixture.Factory);
+
+        Assert.Null(await auth.IniciarSesionAsync("inactivo", PostgresTestFixture.TestPassword));
+        Assert.Null(await auth.ObtenerUsuarioDemoAsync(RolUsuario.Vendedor));
+    }
+
+    [Fact]
+    public async Task Demo_devuelve_usuario_activo_del_rol_solicitado()
+    {
+        var vendedor = await Fixture.CrearUsuarioAsync("lgomez", RolUsuario.Vendedor);
+        await Fixture.CrearUsuarioAsync("admin", RolUsuario.Dueno);
+        var auth = new AutenticacionService(Fixture.Factory);
+
+        var sesion = await auth.ObtenerUsuarioDemoAsync(RolUsuario.Vendedor);
+
+        Assert.NotNull(sesion);
+        Assert.Equal(vendedor.Id, sesion.Id);
+        Assert.Equal(RolUsuario.Vendedor, sesion.Rol);
+    }
+
+    [Fact]
+    public async Task Seed_es_idempotente_y_carga_datos_del_mvp()
+    {
+        await DbSeeder.SeedAsync(Fixture.Factory);
+        await DbSeeder.SeedAsync(Fixture.Factory);
+
+        await using var db = Fixture.Factory.CreateDbContext();
+        Assert.Equal(4, await db.Usuarios.CountAsync());
+        Assert.Equal(4, await db.Clientes.CountAsync());
+        Assert.Equal(5, await db.Rodados.CountAsync());
+        Assert.Equal(8, await db.Productos.CountAsync());
+        Assert.Equal(3, await db.OrdenesTrabajo.CountAsync());
+        Assert.Equal(1, await db.Cajas.CountAsync());
+    }
+}

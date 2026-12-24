@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-18 (Sprint 6 en curso).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 6 con validacion manual y base de tests del Sprint 7).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -206,14 +206,14 @@
 - En `/taller/nueva-ot` se agregaron paneles inline para **registrar un cliente nuevo** (crea ficha con `ClienteService`, lo selecciona y abre el alta de bicicleta) y **agregar una bicicleta nueva a un cliente existente** (crea rodado con `RodadoService`, lo recarga y lo selecciona). Sin cambios de backend ni migraciones.
 - Verificacion: build sin errores ni advertencias; SSR de la pantalla muestra ambos botones y ya no usa el enlace que navegaba a `/clientes/{id}/bicicletas`; validacion manual en navegador pendiente.
 
-### Ajuste posterior al cierre (2026-12-18) — presupuesto previo opcional
+### Ajuste posterior al cierre (2026-12-18) â€” presupuesto previo opcional
 - `203d677` - `feat(taller): presupuesto previo opcional al crear OT`.
 - Se agrego `OrdenTrabajo.RequierePresupuesto` + migracion `AddRequierePresupuestoOrdenTrabajo` (columna `requiere_presupuesto`, default `true` para OT existentes). En Nueva OT hay un checkbox "El cliente solicita presupuesto previo" **desmarcado por defecto**.
 - Marcado: flujo actual (`EnDiagnostico` -> presupuesto -> enviar -> aprobar/rechazar -> `EnReparacion`). Desmarcado: la OT se crea directamente en `EnReparacion` (`IniciarReparacionSinPresupuesto`) y el presupuesto pasa a ser una referencia interna opcional, editable en `EnReparacion` sin justificacion obligatoria ni aprobacion.
 - Liquidacion: con presupuesto previo usa solo mano de obra `Aprobada`; sin presupuesto previo usa la mano de obra del presupuesto interno aunque quede `Pendiente` (o solo repuestos si no hay presupuesto) y la UI ajusta etiquetas/avisos.
 - Verificacion: build sin errores ni advertencias; migracion aplicada; harness temporal con **23/23 checks OK** (ambos flujos, presupuesto opcional, envio/aprobacion/rechazo bloqueados sin presupuesto, liquidaciones 25.400 con presupuesto interno, 200 solo repuestos y 1.200 con presupuesto aprobado); SSR de Nueva OT y pantallas de Taller sin errores en logs. Validacion manual en navegador pendiente.
 
-### Ajuste posterior al cierre (2026-12-18) — presupuesto y mano de obra en Seguimiento
+### Ajuste posterior al cierre (2026-12-18) â€” presupuesto y mano de obra en Seguimiento
 - `5a496cc` - `feat(taller): presupuesto y mano de obra dentro de seguimiento`.
 - En panel `/taller`, Estado `EnReparacion` muestra solo Seguimiento; se quita el boton Presupuesto para ese estado. `EnDiagnostico`/`PorAprobar` sin cambios.
 - En `/taller/{id}/seguimiento` la tarjeta pasa a llamarse **"Realizar presupuesto"** con secciones "Repuestos utilizados" (tabla/alta actual con stock) y "Mano de obra" (descripcion, cantidad, precio unitario, subtotal). Para OT sin presupuesto previo se agrega/quita mano de obra y se guarda al instante en el presupuesto interno opcional sin pisar otros items; para OT con presupuesto aprobado la mano de obra es solo lectura.
@@ -301,6 +301,28 @@
 - **Modo oscuro global (`84f1936`):** `PaletteDark` slate en `LaVelozTheme` y tokens `--lv-*` oscuros en `app.css`; `Routes.razor` consulta la preferencia inicial del sistema y escucha cambios; `MainLayout` deja de forzar `Color.Surface` en la topbar. Verificado en Chrome headless con `prefers-color-scheme` claro/oscuro y cambio en vivo.
 - **Reapertura unica de caja diaria:** caja `Cerrada` del dia actual (mismo criterio UTC existente), Vendedor y Dueno, con confirmacion inline y registro de fecha/usuario de reapertura. Conserva `Id`, `MontoInicial`, movimientos y ultimo arqueo como referencia; permite operar y volver a cerrar; rechaza otro dia, caja abierta, segunda reapertura o existencia de otra caja abierta.
 - Migracion `AddReaperturaCaja` (`fecha_reapertura`, `usuario_reapertura_id` + FK), aplicada. Harness temporal de Caja: **16/16 checks OK**. SSR `/caja`: boton visible para Dueno y Vendedor, Mecanico en acceso denegado. Prueba interactiva en Chrome headless: confirmacion + reapertura OK. Sin cambios en la logica previa de cierre, ventas, taller ni reportes.
+
+---
+
+## Sprint 7 - Base de Tests Automatizados de la v1.0
+
+**Fechas:** 2026-12-23 | **Estado:** Cerrado (base inicial)
+**Objetivo:** cubrir con tests las funcionalidades ya validadas manualmente, antes de tocar concurrencia, fechas o UI pendiente.
+
+### Cambios por capa
+- **Tests:** nuevo proyecto `tests/LaVeloz.Tests` (`net10.0`, xUnit) agregado a `LaVeloz.sln`, con referencias a `Domain`, `Application` e `Infrastructure`.
+- **Infraestructura de tests:** `PostgresTestFixture` con `IDbContextFactory` de prueba, `EnsureDeleted` + migraciones al iniciar y `TRUNCATE ... RESTART IDENTITY CASCADE` entre tests. Usa PostgreSQL real en la base `laveloz_test` mediante la variable de entorno `ConnectionStrings__TestConnection`; no toca la base `laveloz`.
+- **Cobertura:** dominio (OT, presupuesto, caja/reapertura); servicios e integracion (clientes/rodados, productos/stock/ajustes, taller/presupuestos/repuestos/tareas/liquidacion, caja/venta/detalle de movimiento, reportes, autenticacion y seed idempotente).
+- **Codigo productivo y base de datos:** sin cambios de codigo de aplicacion ni migraciones nuevas.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test tests/LaVeloz.Tests/LaVeloz.Tests.csproj` contra PostgreSQL `laveloz_test`: **41/41 tests OK**.
+- Requiere PostgreSQL local levantado (Docker) y `ConnectionStrings__TestConnection` definida en el entorno.
+
+### Pendientes
+- Agregar tests especificos de H-02 (concurrencia) y H-03 (fecha operativa/caja) al corregirlos.
+- No hay tests de UI/endpoints HTTP todavia.
 
 ---
 
