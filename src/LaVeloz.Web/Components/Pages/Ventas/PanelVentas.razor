@@ -1,0 +1,93 @@
+@page "/ventas"
+@attribute [Authorize(Roles = "Vendedor,Dueno")]
+@inject IDashboardService DashboardService
+
+<PageTitle>Panel de ventas y caja - La Veloz</PageTitle>
+
+<div class="lv-form-scope">
+    <div class="lv-toolbar">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Panel de ventas y caja</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">
+                Mostrador / Jornada @Formato.FechaCorta(FechaNegocio.Hoy)
+            </MudText>
+        </div>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/caja" Variant="Variant.Outlined" Color="Color.Primary">Caja diaria</MudButton>
+        <MudButton Href="/ventas/nueva" Variant="Variant.Filled" Color="Color.Primary">Nueva venta</MudButton>
+        <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+    </div>
+
+    @if (_datos is null)
+    {
+        <div class="lv-loading">Cargando panel...</div>
+    }
+    else
+    {
+        <div class="lv-cards mb-4">
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Ventas del día</MudText>
+                <MudText Typo="Typo.h5">@Formato.Moneda(_datos.TotalVentasDia)</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">@_datos.CantidadVentasDia operación(es)</MudText>
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Caja</MudText>
+                @if (_datos.Caja is null)
+                {
+                    <MudText Typo="Typo.h6">Sin caja abierta</MudText>
+                    <MudText Typo="Typo.caption" Class="lv-muted">Abrí la caja para registrar ventas.</MudText>
+                }
+                else
+                {
+                    <MudText Typo="Typo.h6">@Formato.EstadoCajaTexto(_datos.Caja.Estado)</MudText>
+                    <MudText Typo="Typo.caption" Class="lv-muted">
+                        Saldo esperado: @Formato.Moneda(_datos.Caja.SaldoEsperado) · Inicial: @Formato.Moneda(_datos.Caja.MontoInicial)
+                    </MudText>
+                }
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Entregas pendientes</MudText>
+                <MudText Typo="Typo.h5">@_datos.EntregasPendientes</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">OT finalizadas listas para cobrar</MudText>
+            </MudPaper>
+        </div>
+
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <div class="lv-toolbar lv-toolbar-compact">
+                <MudText Typo="Typo.h6" Class="lv-title-inline">Últimas ventas del día</MudText>
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton Href="/ventas/nueva" Variant="Variant.Filled" Color="Color.Primary">Nueva venta</MudButton>
+                <MudButton Href="/taller/entregas" Variant="Variant.Outlined" Color="Color.Primary">Entregas de taller</MudButton>
+            </div>
+
+            <MudTable T="VentaResumenDto" Items="_datos.UltimasVentas" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Comprobante</MudTh>
+                    <MudTh>Hora</MudTh>
+                    <MudTh>Cliente</MudTh>
+                    <MudTh>Medio</MudTh>
+                    <MudTh>Total</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="venta">
+                    <MudTd DataLabel="Comprobante">@venta.Codigo</MudTd>
+                    <MudTd DataLabel="Hora">@Formato.Hora(venta.Fecha)</MudTd>
+                    <MudTd DataLabel="Cliente">@venta.ClienteNombre</MudTd>
+                    <MudTd DataLabel="Medio">@Formato.MedioPagoTexto(venta.MedioPago)</MudTd>
+                    <MudTd DataLabel="Total"><span class="lv-money">@Formato.Moneda(venta.Total)</span></MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4 lv-muted">Todavía no hay ventas registradas hoy.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudPaper>
+    }
+</div>
+
+@code {
+    private DashboardVentasDto? _datos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _datos = await DashboardService.ObtenerVentasAsync();
+    }
+}

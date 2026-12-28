@@ -71,6 +71,20 @@
             </RowTemplate>
         </MudTable>
     </MudPaper>
+
+    <MudPaper Class="lv-entry-card mt-4" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Participación por rubro</MudText>
+        @foreach (var fila in FilasRubro.Take(3))
+        {
+            <div class="lv-dist-row">
+                <MudText Typo="Typo.body2" Class="lv-dist-label">@fila.Rubro</MudText>
+                <div class="lv-dist-track">
+                    <div class="lv-dist-fill" style="@($"width: {fila.Porcentaje:0.#}%")"></div>
+                </div>
+                <MudText Typo="Typo.caption" Class="lv-dist-value">@fila.Porcentaje.ToString("0.#")%</MudText>
+            </div>
+        }
+    </MudPaper>
 }
 </div>
 

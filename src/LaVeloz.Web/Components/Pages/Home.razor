@@ -67,6 +67,7 @@
 
     private static readonly AccesoModulo[] AccesosVentas =
     [
+        new("Panel de ventas", "/ventas"),
         new("Caja diaria", "/caja"),
         new("Nueva venta", "/ventas/nueva"),
         new("Entregas de taller", "/taller/entregas")
@@ -83,6 +84,7 @@
 
         if (usuario.IsInRole("Compras") || usuario.IsInRole("Dueno"))
         {
+            accesos.Add(new AccesoModulo("Panel de stock", "/stock"));
             accesos.Add(new AccesoModulo("Catálogo de productos", "/stock/catalogo"));
             accesos.Add(new AccesoModulo("Stock mínimo y alertas", "/stock/reposicion"));
         }
@@ -103,6 +105,7 @@
 
         if (usuario.IsInRole("Dueno"))
         {
+            accesos.Add(new AccesoModulo("Panel general", "/direccion"));
             accesos.Add(new AccesoModulo("Reporte por sector", "/informes/por-sector"));
         }
 

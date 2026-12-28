@@ -1,0 +1,91 @@
+@page "/direccion"
+@attribute [Authorize(Roles = "Dueno")]
+@using LaVeloz.Web.Components.Shared
+@inject IDashboardService DashboardService
+
+<PageTitle>Panel general del negocio - La Veloz</PageTitle>
+
+<div class="lv-form-scope">
+    <div class="lv-toolbar">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Panel general del negocio</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">
+                Dirección / @Formato.FechaCorta(FechaNegocio.Hoy)
+            </MudText>
+        </div>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/informes/por-sector" Variant="Variant.Filled" Color="Color.Primary">Ver reportes</MudButton>
+        <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+    </div>
+
+    @if (_datos is null)
+    {
+        <div class="lv-loading">Cargando panel...</div>
+    }
+    else
+    {
+        <div class="lv-cards mb-4">
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Facturación del mes</MudText>
+                <MudText Typo="Typo.h5">@Formato.Moneda(_datos.TotalFacturado)</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">@Formato.FechaCorta(_datos.Desde) al @Formato.FechaCorta(_datos.Hasta)</MudText>
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Operaciones del mes</MudText>
+                <MudText Typo="Typo.h5">@_datos.Operaciones</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">Ventas y OTs entregadas</MudText>
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Taller</MudText>
+                <MudText Typo="Typo.h5">@Formato.Moneda(_datos.TotalTaller)</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">@_datos.PorcentajeTaller.ToString("0.#")% del total</MudText>
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Ventas mostrador</MudText>
+                <MudText Typo="Typo.h5">@Formato.Moneda(_datos.TotalMostrador)</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">@_datos.PorcentajeMostrador.ToString("0.#")% del total</MudText>
+            </MudPaper>
+        </div>
+
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
+            <MudText Typo="Typo.h6" Class="mb-3">Facturación mensual (últimos 6 meses)</MudText>
+            <GraficoBarras Titulo="Facturación mensual Taller y Mostrador" Items="_datos.FacturacionMensual" />
+        </MudPaper>
+
+        <div class="lv-module-grid">
+            <ModuloCard Titulo="Informes"
+                        Descripcion="Rendimiento, rotación, ingresos y egresos."
+                        Icono="@Icons.Material.Filled.BarChart"
+                        Accesos="AccesosInformes" />
+            <ModuloCard Titulo="Acceso total a módulos"
+                        Descripcion="Entrar a los módulos operativos del negocio."
+                        Icono="@Icons.Material.Filled.Dashboard"
+                        Accesos="AccesosOperativos" />
+        </div>
+    }
+</div>
+
+@code {
+    private DashboardDireccionDto? _datos;
+
+    private static readonly AccesoModulo[] AccesosInformes =
+    [
+        new("Reporte por sector", "/informes/por-sector"),
+        new("Rotación de productos", "/informes/rotacion"),
+        new("Reporte de ingresos", "/informes/ingresos"),
+        new("Reporte de egresos", "/informes/egresos")
+    ];
+
+    private static readonly AccesoModulo[] AccesosOperativos =
+    [
+        new("Módulo Taller", "/taller"),
+        new("Módulo Ventas y Caja", "/caja"),
+        new("Módulo Stock", "/stock"),
+        new("Módulo Clientes", "/clientes")
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _datos = await DashboardService.ObtenerDireccionAsync();
+    }
+}

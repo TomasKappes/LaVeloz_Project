@@ -1,0 +1,60 @@
+@using LaVeloz.Application.Dashboard
+
+<div class="lv-chart" role="img" aria-label="@Titulo">
+    <div class="lv-chart-legend">
+        <span><span class="lv-chart-dot lv-chart-dot-taller"></span> Taller</span>
+        <span><span class="lv-chart-dot lv-chart-dot-mostrador"></span> Mostrador</span>
+    </div>
+
+    @if (Items.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="lv-muted pa-4">Sin datos para graficar.</MudText>
+    }
+    else
+    {
+        var maximo = Math.Max(1m, Items.SelectMany(item => new[] { item.Taller, item.Mostrador }).DefaultIfEmpty(0m).Max());
+
+        <div class="lv-chart-plot">
+            @foreach (var item in Items)
+            {
+                <div class="lv-chart-group">
+                    <div class="lv-chart-bars">
+                        <div class="lv-chart-bar lv-chart-bar-taller"
+                             style="@($"height: {Altura(item.Taller, maximo):0.##}%")"
+                             title="@($"Taller: {Formato.Moneda(item.Taller)}")"></div>
+                        <div class="lv-chart-bar lv-chart-bar-mostrador"
+                             style="@($"height: {Altura(item.Mostrador, maximo):0.##}%")"
+                             title="@($"Mostrador: {Formato.Moneda(item.Mostrador)}")"></div>
+                    </div>
+                    <MudText Typo="Typo.caption" Class="lv-muted lv-chart-label">@item.Etiqueta</MudText>
+                </div>
+            }
+        </div>
+
+        <table class="lv-chart-table">
+            <thead>
+                <tr><th>Mes</th><th>Taller</th><th>Mostrador</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Items)
+                {
+                    <tr>
+                        <td>@item.Etiqueta</td>
+                        <td>@Formato.Moneda(item.Taller)</td>
+                        <td>@Formato.Moneda(item.Mostrador)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = "Facturación mensual";
+    [Parameter] public IReadOnlyList<FacturacionMensualDto> Items { get; set; } = [];
+
+    private static decimal Altura(decimal valor, decimal maximo)
+    {
+        return maximo <= 0 ? 0 : valor / maximo * 100m;
+    }
+}

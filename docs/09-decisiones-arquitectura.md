@@ -312,3 +312,17 @@
 - **Alternativas:** mantener `AddNpgSql` como unico health (no detecta esquema incompleto); aplicar migraciones siempre al iniciar (riesgoso en entornos con varios replicas); ejecutar `dotnet ef` manualmente en cada despliegue (mas fragil para un contenedor unico); confiar en todas las cabeceras reenviadas (riesgo de spoofing).
 - **Consecuencias:** el contenedor no se reporta listo con base sin migrar; el despliegue local con Compose aplica migraciones y valida salud real; la app queda preparada para proxy/HTTPS. H-01 sigue siendo requisito antes de exponer la demo/seed fuera de localhost.
 - **Referencias:** `Web/Program.cs`, `Infrastructure/Health/EsquemaHealthCheck.cs`, `Infrastructure/DependencyInjection.cs`, `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `appsettings.json`, `tests/LaVeloz.Tests/Infrastructure/HealthCheckTests.cs`.
+
+### ADR-027 - Deuda arquitectonica aceptada: logica transaccional en repositorios
+
+- **Fecha:** 2026-12-28
+- **Estado:** Aceptada
+- **Contexto:** H-09 del informe de revision: las operaciones con transacciones y bloqueos (`FOR UPDATE`) viven en `Infrastructure/Repositories` (por ejemplo `TallerRepository`, `VentaRepository`, `CajaRepository`), mientras `Application` valida y mapea y `Domain` concentra estado y calculos. Es un enfoque de *transaction script* y no un repositorio/Unit of Work clasico.
+- **Decision:**
+  - Se acepta y documenta como deuda arquitectonica consciente del MVP para no refactorizar en plena operacion.
+  - Las reglas de negocio puras siguen en `Domain` (maquinas de estado, totales de OT, disponibilidad de producto); las transacciones y bloqueos quedan en el repositorio que ejecuta el caso de uso completo.
+  - No se agregan nuevas reglas de negocio en `Application` ni en `Web`; cualquier flujo nuevo debe reutilizar metodos de dominio y agregar tests de servicio/integracion.
+  - Criterio para revisar la decision: aparicion de API publica/multiples clientes, mas de una instancia de aplicacion, procesos en background o necesidad de reutilizar la misma transaccion entre varios servicios.
+- **Alternativas:** introducir Unit of Work y repositorios genericos ahora (mayor riesgo y tiempo sin beneficio operativo inmediato); mover toda la logica transaccional a Application (requiere exponer EF Core o abstraer transacciones); dejar la deuda sin documentar (dificil de explicar en mantenimiento). Se eligio documentar y acotar.
+- **Consecuencias:** el codigo sigue siendo directo y testeable de punta a punta con PostgreSQL real; los repositorios grandes (`TallerRepository`) deben mantenerse con tests y sin duplicar reglas ya centralizadas en Domain. Un refactor futuro sera posible con la suite actual como red de seguridad.
+- **Referencias:** `docs/11-informe-implementacion-v1.0.md` (H-09), `src/LaVeloz.Infrastructure/Repositories/`, `src/LaVeloz.Application/`, `src/LaVeloz.Domain/`, ADR-025.

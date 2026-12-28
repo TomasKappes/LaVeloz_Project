@@ -1321,3 +1321,118 @@ body {
         border: 1px solid var(--lv-border);
     }
 }
+
+/* Graficos nativos de dashboards e informes (sin JavaScript ni librerias externas) */
+.lv-chart {
+    width: 100%;
+}
+
+.lv-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 12px;
+    color: var(--lv-text-muted);
+    font-size: 0.8rem;
+}
+
+.lv-chart-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.lv-chart-dot-taller { background: var(--lv-primary); }
+.lv-chart-dot-mostrador { background: var(--lv-accent); }
+
+.lv-chart-plot {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 230px;
+    padding: 12px 4px 0;
+    border-bottom: 1px solid var(--lv-border);
+    overflow-x: auto;
+}
+
+.lv-chart-group {
+    flex: 1;
+    min-width: 58px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.lv-chart-bars {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+}
+
+.lv-chart-bar {
+    width: 18px;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    transition: height .2s ease;
+}
+
+.lv-chart-bar-taller { background: var(--lv-primary); }
+.lv-chart-bar-mostrador { background: var(--lv-accent); }
+
+.lv-chart-label {
+    margin-top: 6px;
+    white-space: nowrap;
+}
+
+.lv-chart-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: var(--lv-text-muted);
+}
+
+.lv-chart-table th,
+.lv-chart-table td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--lv-border);
+}
+.lv-dist-row {
+    display: grid;
+    grid-template-columns: minmax(160px, 220px) 1fr 56px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.lv-dist-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lv-dist-track {
+    height: 14px;
+    border-radius: 999px;
+    background: var(--lv-primary-soft);
+    overflow: hidden;
+}
+
+.lv-dist-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--lv-primary);
+}
+
+.lv-dist-value {
+    text-align: right;
+    color: var(--lv-text-muted);
+}

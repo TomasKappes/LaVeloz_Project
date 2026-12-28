@@ -47,6 +47,14 @@
                 Inicio
             </MudNavLink>
 
+            <AuthorizeView Roles="Dueno">
+                <Authorized>
+                    <MudNavLink Href="/direccion" Icon="@Icons.Material.Filled.Dashboard">
+                        Panel general
+                    </MudNavLink>
+                </Authorized>
+            </AuthorizeView>
+
             <AuthorizeView Roles="Mecanico,Dueno">
                 <Authorized>
                     <MudNavGroup Title="Taller"
@@ -67,6 +75,9 @@
                     <MudNavGroup Title="Ventas y Caja"
                                  Icon="@Icons.Material.Filled.AttachMoney"
                                  @bind-Expanded="_grupoVentasAbierto">
+                        <MudNavLink Href="/ventas" Icon="@Icons.Material.Filled.Storefront">
+                            Panel de ventas
+                        </MudNavLink>
                         <MudNavLink Href="/caja" Icon="@Icons.Material.Filled.AttachMoney">
                             Caja diaria
                         </MudNavLink>
@@ -87,6 +98,9 @@
                                  @bind-Expanded="_grupoStockAbierto">
                         <AuthorizeView Roles="Compras,Dueno">
                             <Authorized Context="stockCompras">
+                                <MudNavLink Href="/stock" Icon="@Icons.Material.Filled.Inventory">
+                                    Panel de stock
+                                </MudNavLink>
                                 <MudNavLink Href="/stock/catalogo" Icon="@Icons.Material.Filled.Inventory2">
                                     Catálogo de productos
                                 </MudNavLink>
@@ -223,14 +237,14 @@
             return;
         }
 
-        if (ruta is "/caja" or "/ventas/nueva" or "/taller/entregas" ||
+        if (ruta is "/ventas" or "/caja" or "/ventas/nueva" or "/taller/entregas" ||
             (ruta.StartsWith("/taller/") && ruta.EndsWith("/entrega")))
         {
             _grupoVentasAbierto = true;
             return;
         }
 
-        if (ruta.StartsWith("/stock/"))
+        if (ruta == "/stock" || ruta.StartsWith("/stock/"))
         {
             _grupoStockAbierto = true;
             return;

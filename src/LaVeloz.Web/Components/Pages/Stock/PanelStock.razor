@@ -1,0 +1,110 @@
+@page "/stock"
+@attribute [Authorize(Roles = "Compras,Dueno")]
+@inject IDashboardService DashboardService
+
+<PageTitle>Panel de stock y compras - La Veloz</PageTitle>
+
+<div class="lv-form-scope">
+    <div class="lv-toolbar">
+        <div>
+            <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Panel de stock y compras</MudText>
+            <MudText Typo="Typo.body2" Class="lv-muted">Stock / Resumen operativo</MudText>
+        </div>
+        <div class="lv-toolbar-spacer"></div>
+        <MudButton Href="/stock/catalogo" Variant="Variant.Outlined" Color="Color.Primary">Catálogo</MudButton>
+        <MudButton Href="/stock/reposicion" Variant="Variant.Filled" Color="Color.Primary">Stock mínimo y alertas</MudButton>
+        <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+    </div>
+
+    @if (_datos is null)
+    {
+        <div class="lv-loading">Cargando panel...</div>
+    }
+    else
+    {
+        @if (_datos.StockCritico > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="lv-banner">
+                @_datos.StockCritico producto(s) están agotados o por debajo del stock mínimo.
+                <a href="/stock/reposicion">Revisar reposición</a>
+            </MudAlert>
+        }
+
+        <div class="lv-cards mb-4">
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Productos activos</MudText>
+                <MudText Typo="Typo.h5">@_datos.ProductosActivos</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">@_datos.Categorias categoría(s)</MudText>
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Stock crítico</MudText>
+                <MudText Typo="Typo.h5">@_datos.StockCritico</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">Agotados o bajo mínimo</MudText>
+            </MudPaper>
+            <MudPaper Class="lv-entry-card" Elevation="0">
+                <MudText Typo="Typo.overline" Class="lv-muted">Reposición sugerida</MudText>
+                <MudText Typo="Typo.h5">@_datos.ReposicionSugerida.Count</MudText>
+                <MudText Typo="Typo.caption" Class="lv-muted">Productos para revisar</MudText>
+            </MudPaper>
+        </div>
+
+        <MudPaper Class="lv-entry-card mb-4" Elevation="0">
+            <div class="lv-toolbar lv-toolbar-compact">
+                <MudText Typo="Typo.h6" Class="lv-title-inline">Reposición sugerida</MudText>
+                <div class="lv-toolbar-spacer"></div>
+                <MudButton Href="/stock/reposicion" Variant="Variant.Outlined" Color="Color.Primary">Ver informe completo</MudButton>
+            </div>
+
+            <MudTable T="ReposicionResumenDto" Items="_datos.ReposicionSugerida" Hover="true" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Código</MudTh>
+                    <MudTh>Producto</MudTh>
+                    <MudTh>Stock</MudTh>
+                    <MudTh>Mínimo</MudTh>
+                    <MudTh>Estado</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="item">
+                    <MudTd DataLabel="Código">@item.Codigo</MudTd>
+                    <MudTd DataLabel="Producto">@item.Descripcion</MudTd>
+                    <MudTd DataLabel="Stock"><span class="lv-data">@item.StockActual</span></MudTd>
+                    <MudTd DataLabel="Mínimo"><span class="lv-data">@item.StockMinimo</span></MudTd>
+                    <MudTd DataLabel="Estado">
+                        <span class="lv-badge @ClaseBadge(item.Nivel)">@Formato.NivelStockTexto(item.Nivel)</span>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Class="pa-4 lv-muted">No hay productos en reposición.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudPaper>
+
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.h6" Class="mb-3">Accesos de stock</MudText>
+            <div class="lv-module-links">
+                <MudButton Href="/stock/catalogo" Variant="Variant.Outlined" Color="Color.Primary">Catálogo de productos</MudButton>
+                <MudButton Href="/stock/reposicion" Variant="Variant.Outlined" Color="Color.Primary">Stock mínimo y alertas</MudButton>
+                <MudButton Href="/stock/movimientos" Variant="Variant.Outlined" Color="Color.Primary">Movimientos de stock</MudButton>
+            </div>
+        </MudPaper>
+    }
+</div>
+
+@code {
+    private DashboardStockDto? _datos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _datos = await DashboardService.ObtenerStockAsync();
+    }
+
+    private static string ClaseBadge(NivelStock nivel)
+    {
+        return nivel switch
+        {
+            NivelStock.Agotado => "lv-badge-danger",
+            NivelStock.Critico => "lv-badge-danger",
+            NivelStock.EnElLimite => "lv-badge-warning",
+            _ => "lv-badge-success"
+        };
+    }
+}

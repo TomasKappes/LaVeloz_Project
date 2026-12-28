@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-28 (Sprint 11: H-05; Sprint 12: H-08; Sprint 13: H-10 normalizacion y paginacion).
+> **Ultima actualizacion:** 2026-12-28 (Sprint 13: H-10; Sprint 14: H-09; Sprint 15: dashboards Pag. 3-5 y graficos nativos).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -459,6 +459,55 @@
 ### Pendientes
 - H-09 (documentar deuda arquitectonica del MVP).
 - Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 14 - H-09 Deuda Arquitectonica Documentada
+
+**Fechas:** 2026-12-28 | **Estado:** Cerrado
+**Objetivo:** dejar explicitamente documentada la decision de mantener la logica transaccional en repositorios de Infrastructure durante la v1.0 y sus criterios de revision futura.
+
+### Cambios
+- **Documentacion:** nueva ADR-027 en `docs/09-decisiones-arquitectura.md` (transaction script en repositorios, reglas puras en Domain, guardrails y criterios para refactorizar).
+- **Codigo y base de datos:** sin cambios; se reutiliza la suite de 63 tests como red de seguridad para un eventual refactor.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **63/63 tests OK**.
+- `docs/11` actualizado con H-09 resuelto.
+
+### Pendientes
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 15 - Dashboards Pag. 3-5 y Graficos Nativos
+
+**Fechas:** 2026-12-28 | **Estado:** Cerrado
+**Objetivo:** cerrar los paneles de inicio por rol adaptados a la v1.0 real y sumar graficos sin agregar librerias ni Python.
+
+### Alcance entregado
+- **Pag. 3 - Panel de ventas y caja (`/ventas`, Vendedor/Dueno):** KPIs de ventas del dia, caja actual, entregas pendientes y ultimas ventas. Sin senas/reservas/devoluciones (v2.0).
+- **Pag. 4 - Panel de stock (`/stock`, Compras/Dueno):** productos activos, categorias, stock critico y reposicion sugerida. Sin OC/proveedores (v2.0).
+- **Pag. 5 - Panel general (`/direccion`, Dueno):** facturacion y operaciones del mes, reparto Taller/Mostrador, grafico de los ultimos 6 meses y accesos a informes/modulos.
+- **Graficos:** componente `GraficoBarras` en HTML/CSS (sin JS, sin paquetes nuevos) y barras de participacion en `/informes/por-sector`; incluye tabla accesible de datos.
+
+### Cambios por capa
+- **Application:** `IDashboardService`, `DashboardService`, `IDashboardRepository`, DTOs; reutiliza `ICajaService`, `IStockService`, `IProductoService` y `IReporteService` para mantener reglas unicas.
+- **Infrastructure:** `DashboardRepository` con consultas EF Core (ventas por rango, conteos de entregas pendientes/operaciones).
+- **Web:** paginas `PanelVentas`, `PanelStock`, `PanelDireccion`; componente `GraficoBarras`; estilos de grafico/barras en `app.css`; navegacion en sidebar/Home con RBAC.
+- **Tests:** `DashboardTests` (ventas/caja/entregas, stock critico y serie mensual); suite total: 66 tests.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **66/66 tests OK**.
+- API y paginas compiladas; sin cambios de esquema ni librerias nuevas.
+
+### Pendientes
+- Exportaciones CSV/impresion PDF: definir si entran en v1.0 o se difieren a v1.1 (las binarias Excel/PDF con libreria quedan fuera salvo pedido).
+- Accesibilidad y validacion manual final por los 4 roles.
 - H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 
 ---
