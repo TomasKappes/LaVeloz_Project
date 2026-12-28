@@ -1,3 +1,4 @@
+using LaVeloz.Application.Common;
 using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 using LaVeloz.Infrastructure.Persistence;
@@ -120,7 +121,7 @@ public sealed class PostgresTestFixture : IAsyncLifetime
         var cliente = new Cliente
         {
             Nombre = nombre,
-            Dni = dni,
+            Dni = Normalizador.Dni(dni),
             Telefono = telefono
         };
         db.Clientes.Add(cliente);

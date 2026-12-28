@@ -10,6 +10,13 @@ public interface IInventarioRepository
         string? categoria,
         CancellationToken cancellationToken = default);
 
+    Task<(List<Producto> Items, int Total)> BuscarProductosPaginaAsync(
+        string? filtro,
+        string? categoria,
+        int pagina,
+        int tamanoPagina,
+        CancellationToken cancellationToken = default);
+
     Task<List<string>> ObtenerCategoriasAsync(CancellationToken cancellationToken = default);
 
     Task<Producto?> ObtenerProductoAsync(int id, CancellationToken cancellationToken = default);
@@ -51,6 +58,16 @@ public interface IInventarioRepository
         TipoMovimientoStock? tipo,
         DateOnly? desde,
         DateOnly? hasta,
+        int? productoId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<(List<MovimientoStock> Items, int Total)> BuscarMovimientosPaginaAsync(
+        string? filtroProducto,
+        TipoMovimientoStock? tipo,
+        DateOnly? desde,
+        DateOnly? hasta,
+        int pagina,
+        int tamanoPagina,
         int? productoId = null,
         CancellationToken cancellationToken = default);
 }

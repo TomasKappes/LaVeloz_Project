@@ -112,7 +112,7 @@
                 <MudSelectItem Value="90">Últimos 3 meses</MudSelectItem>
             </MudSelect>
         </div>
-        <MudButton OnClick="BuscarMovimientosAsync"
+        <MudButton OnClick="BuscarMovimientosDesdePrimeraAsync"
                    Variant="Variant.Filled"
                    Color="Color.Primary"
                    StartIcon="@Icons.Material.Filled.Search">
@@ -157,6 +157,22 @@
             <MudText Class="pa-4 lv-muted">No se encontraron movimientos con los filtros aplicados.</MudText>
         </NoRecordsContent>
     </MudTable>
+
+    @if (_totalPaginas > 1)
+    {
+        <div class="lv-toolbar lv-toolbar-compact mt-3">
+            <MudText Typo="Typo.caption" Class="lv-muted">
+                Página @_pagina de @_totalPaginas (@_total movimientos)
+            </MudText>
+            <div class="lv-toolbar-spacer"></div>
+            <MudButton OnClick="PaginaAnteriorAsync" Variant="Variant.Text" Disabled="@(_pagina <= 1 || _cargandoMovimientos)">
+                Anterior
+            </MudButton>
+            <MudButton OnClick="PaginaSiguienteAsync" Variant="Variant.Text" Disabled="@(_pagina >= _totalPaginas || _cargandoMovimientos)">
+                Siguiente
+            </MudButton>
+        </div>
+    }
 </MudPaper>
 
 @if (_movimientoDetalle is not null)
@@ -181,6 +197,7 @@
 </div>
 
 @code {
+    private const int TamanoPagina = 25;
     private List<ProductoDto> _productos = [];
     private List<MovimientoStockDto> _movimientos = [];
     private RegistrarAjusteRequest _ajuste = new() { Motivo = MotivoAjuste.Rotura };
@@ -188,6 +205,9 @@
     private string? _error;
     private string? _mensajeExito;
     private bool _cargandoMovimientos;
+    private int _pagina = 1;
+    private int _total;
+    private int _totalPaginas;
 
     private string _filtroProducto = string.Empty;
     private string _tipoFiltro = string.Empty;
@@ -255,6 +275,7 @@
         _mensajeExito = "Ajuste confirmado y registrado en el historial.";
         _ajuste = new RegistrarAjusteRequest { Motivo = MotivoAjuste.Rotura };
         _movimientoDetalle = null;
+        _pagina = 1;
         await CargarProductosAsync();
         await BuscarMovimientosAsync();
     }
@@ -280,16 +301,49 @@
                 hasta = hoy;
             }
 
-            _movimientos = await StockService.BuscarMovimientosAsync(
+            var resultado = await StockService.BuscarMovimientosPaginaAsync(
                 _filtroProducto,
                 tipo,
                 desde,
-                hasta);
+                hasta,
+                _pagina,
+                TamanoPagina);
+            _movimientos = resultado.Items;
+            _total = resultado.Total;
+            _totalPaginas = resultado.TotalPaginas;
         }
         finally
         {
             _cargandoMovimientos = false;
         }
+    }
+
+    private async Task BuscarMovimientosDesdePrimeraAsync()
+    {
+        _pagina = 1;
+        await BuscarMovimientosAsync();
+    }
+
+    private async Task PaginaAnteriorAsync()
+    {
+        if (_pagina <= 1)
+        {
+            return;
+        }
+
+        _pagina--;
+        await BuscarMovimientosAsync();
+    }
+
+    private async Task PaginaSiguienteAsync()
+    {
+        if (_pagina >= _totalPaginas)
+        {
+            return;
+        }
+
+        _pagina++;
+        await BuscarMovimientosAsync();
     }
 
     private async Task LimpiarFiltrosAsync()
@@ -298,6 +352,7 @@
         _tipoFiltro = string.Empty;
         _periodo = string.Empty;
         _movimientoDetalle = null;
+        _pagina = 1;
         await BuscarMovimientosAsync();
     }
 

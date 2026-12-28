@@ -46,7 +46,7 @@
                 }
             </MudSelect>
         </div>
-        <MudButton OnClick="BuscarAsync"
+        <MudButton OnClick="BuscarDesdePrimeraAsync"
                    Variant="Variant.Filled"
                    Color="Color.Primary"
                    StartIcon="@Icons.Material.Filled.Search">
@@ -95,6 +95,22 @@
             <MudText Class="pa-4 lv-muted">No se encontraron productos.</MudText>
         </NoRecordsContent>
     </MudTable>
+
+    @if (_totalPaginas > 1)
+    {
+        <div class="lv-toolbar lv-toolbar-compact mt-3">
+            <MudText Typo="Typo.caption" Class="lv-muted">
+                Página @_pagina de @_totalPaginas (@_total productos)
+            </MudText>
+            <div class="lv-toolbar-spacer"></div>
+            <MudButton OnClick="PaginaAnteriorAsync" Variant="Variant.Text" Disabled="@(_pagina <= 1 || _cargando)">
+                Anterior
+            </MudButton>
+            <MudButton OnClick="PaginaSiguienteAsync" Variant="Variant.Text" Disabled="@(_pagina >= _totalPaginas || _cargando)">
+                Siguiente
+            </MudButton>
+        </div>
+    }
 </MudPaper>
 </div>
 
@@ -102,11 +118,15 @@
     [SupplyParameterFromQuery(Name = "ok")]
     public string? Ok { get; set; }
 
+    private const int TamanoPagina = 25;
     private List<ProductoDto> _productos = [];
     private List<string> _categorias = [];
     private string _filtro = string.Empty;
     private string _categoria = string.Empty;
     private bool _cargando;
+    private int _pagina = 1;
+    private int _total;
+    private int _totalPaginas;
 
     protected override async Task OnInitializedAsync()
     {
@@ -119,9 +139,14 @@
         try
         {
             _categorias = await ProductoService.ObtenerCategoriasAsync();
-            _productos = await ProductoService.BuscarAsync(
+            var resultado = await ProductoService.BuscarPaginaAsync(
                 _filtro,
-                string.IsNullOrWhiteSpace(_categoria) ? null : _categoria);
+                string.IsNullOrWhiteSpace(_categoria) ? null : _categoria,
+                _pagina,
+                TamanoPagina);
+            _productos = resultado.Items;
+            _total = resultado.Total;
+            _totalPaginas = resultado.TotalPaginas;
         }
         finally
         {
@@ -129,10 +154,39 @@
         }
     }
 
+    private async Task BuscarDesdePrimeraAsync()
+    {
+        _pagina = 1;
+        await BuscarAsync();
+    }
+
+    private async Task PaginaAnteriorAsync()
+    {
+        if (_pagina <= 1)
+        {
+            return;
+        }
+
+        _pagina--;
+        await BuscarAsync();
+    }
+
+    private async Task PaginaSiguienteAsync()
+    {
+        if (_pagina >= _totalPaginas)
+        {
+            return;
+        }
+
+        _pagina++;
+        await BuscarAsync();
+    }
+
     private async Task LimpiarAsync()
     {
         _filtro = string.Empty;
         _categoria = string.Empty;
+        _pagina = 1;
         await BuscarAsync();
     }
 }

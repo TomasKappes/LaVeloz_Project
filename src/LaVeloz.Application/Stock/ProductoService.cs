@@ -22,6 +22,29 @@ public sealed class ProductoService : IProductoService
         return productos.Select(Mapear).ToList();
     }
 
+    public async Task<PaginaDto<ProductoDto>> BuscarPaginaAsync(
+        string? filtro,
+        string? categoria,
+        int pagina = 1,
+        int tamanoPagina = 25,
+        CancellationToken cancellationToken = default)
+    {
+        var paginaNormalizada = Math.Max(1, pagina);
+        var tamanoNormalizado = Math.Clamp(tamanoPagina, 1, 100);
+        var (items, total) = await _inventario.BuscarProductosPaginaAsync(
+            filtro,
+            categoria,
+            paginaNormalizada,
+            tamanoNormalizado,
+            cancellationToken);
+
+        return new PaginaDto<ProductoDto>(
+            items.Select(Mapear).ToList(),
+            total,
+            paginaNormalizada,
+            tamanoNormalizado);
+    }
+
     public Task<List<string>> ObtenerCategoriasAsync(CancellationToken cancellationToken = default)
     {
         return _inventario.ObtenerCategoriasAsync(cancellationToken);
@@ -44,7 +67,7 @@ public sealed class ProductoService : IProductoService
             return Result<int>.Fallo(error);
         }
 
-        var codigo = request.Codigo.Trim();
+        var codigo = Normalizador.Codigo(request.Codigo);
         if (await _inventario.ExisteCodigoAsync(codigo, null, cancellationToken))
         {
             return Result<int>.Fallo("Ya existe un producto con ese codigo.");
@@ -105,7 +128,7 @@ public sealed class ProductoService : IProductoService
             return Result.Fallo(error);
         }
 
-        var codigo = request.Codigo.Trim();
+        var codigo = Normalizador.Codigo(request.Codigo);
         if (await _inventario.ExisteCodigoAsync(codigo, id, cancellationToken))
         {
             return Result.Fallo("Ya existe otro producto con ese codigo.");

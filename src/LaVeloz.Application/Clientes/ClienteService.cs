@@ -21,6 +21,27 @@ public sealed class ClienteService : IClienteService
         return clientes.Select(Mapear).ToList();
     }
 
+    public async Task<PaginaDto<ClienteDto>> BuscarPaginaAsync(
+        string? filtro,
+        int pagina = 1,
+        int tamanoPagina = 25,
+        CancellationToken cancellationToken = default)
+    {
+        var paginaNormalizada = Math.Max(1, pagina);
+        var tamanoNormalizado = Math.Clamp(tamanoPagina, 1, 100);
+        var (items, total) = await _clientes.BuscarPaginaAsync(
+            filtro,
+            paginaNormalizada,
+            tamanoNormalizado,
+            cancellationToken);
+
+        return new PaginaDto<ClienteDto>(
+            items.Select(Mapear).ToList(),
+            total,
+            paginaNormalizada,
+            tamanoNormalizado);
+    }
+
     public async Task<ClienteDto?> ObtenerAsync(int id, CancellationToken cancellationToken = default)
     {
         var cliente = await _clientes.ObtenerPorIdAsync(id, cancellationToken);
@@ -32,12 +53,13 @@ public sealed class ClienteService : IClienteService
         int? excluirId = null,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(dni))
+        var normalizado = Normalizador.Dni(dni);
+        if (normalizado is null)
         {
             return false;
         }
 
-        return !await _clientes.ExisteDniAsync(dni.Trim(), excluirId, cancellationToken);
+        return !await _clientes.ExisteDniAsync(normalizado, excluirId, cancellationToken);
     }
 
     public async Task<Result<int>> CrearAsync(
@@ -50,7 +72,7 @@ public sealed class ClienteService : IClienteService
             return Result<int>.Fallo(error);
         }
 
-        var dni = LimpiarOpcional(request.Dni);
+        var dni = Normalizador.Dni(request.Dni);
         if (dni is not null && await _clientes.ExisteDniAsync(dni, null, cancellationToken))
         {
             return Result<int>.Fallo("Ya existe un cliente registrado con ese DNI.");
@@ -88,7 +110,7 @@ public sealed class ClienteService : IClienteService
             return Result.Fallo(error);
         }
 
-        var dni = LimpiarOpcional(request.Dni);
+        var dni = Normalizador.Dni(request.Dni);
         if (dni is not null && await _clientes.ExisteDniAsync(dni, id, cancellationToken))
         {
             return Result.Fallo("Ya existe otro cliente registrado con ese DNI.");

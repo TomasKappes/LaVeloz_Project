@@ -103,23 +103,55 @@ public sealed class StockService : IStockService
             productoId,
             cancellationToken);
 
-        return movimientos
-            .Select(movimiento => new MovimientoStockDto(
-                movimiento.Id,
-                movimiento.Fecha,
-                movimiento.ProductoId,
-                movimiento.Producto.Codigo,
-                movimiento.Producto.Descripcion,
-                movimiento.Tipo,
-                movimiento.Motivo,
-                movimiento.OrigenReferencia,
-                movimiento.Justificacion,
-                movimiento.Cantidad,
-                movimiento.StockAntes,
-                movimiento.StockDespues,
-                movimiento.UsuarioId,
-                movimiento.Usuario.Nombre))
-            .ToList();
+        return movimientos.Select(MapearMovimiento).ToList();
+    }
+
+    public async Task<PaginaDto<MovimientoStockDto>> BuscarMovimientosPaginaAsync(
+        string? filtroProducto,
+        TipoMovimientoStock? tipo,
+        DateOnly? desde,
+        DateOnly? hasta,
+        int pagina = 1,
+        int tamanoPagina = 25,
+        int? productoId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var paginaNormalizada = Math.Max(1, pagina);
+        var tamanoNormalizado = Math.Clamp(tamanoPagina, 1, 100);
+        var (items, total) = await _inventario.BuscarMovimientosPaginaAsync(
+            filtroProducto,
+            tipo,
+            desde,
+            hasta,
+            paginaNormalizada,
+            tamanoNormalizado,
+            productoId,
+            cancellationToken);
+
+        return new PaginaDto<MovimientoStockDto>(
+            items.Select(MapearMovimiento).ToList(),
+            total,
+            paginaNormalizada,
+            tamanoNormalizado);
+    }
+
+    private static MovimientoStockDto MapearMovimiento(MovimientoStock movimiento)
+    {
+        return new MovimientoStockDto(
+            movimiento.Id,
+            movimiento.Fecha,
+            movimiento.ProductoId,
+            movimiento.Producto.Codigo,
+            movimiento.Producto.Descripcion,
+            movimiento.Tipo,
+            movimiento.Motivo,
+            movimiento.OrigenReferencia,
+            movimiento.Justificacion,
+            movimiento.Cantidad,
+            movimiento.StockAntes,
+            movimiento.StockDespues,
+            movimiento.UsuarioId,
+            movimiento.Usuario.Nombre);
     }
 
     private static NivelStock CalcularNivel(Producto producto)

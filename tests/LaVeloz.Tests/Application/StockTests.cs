@@ -80,6 +80,51 @@ public class StockTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Codigo_de_producto_se_normaliza_a_mayusculas_sin_espacios()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync();
+
+        var creado = await _productos.CrearAsync(usuario.Id, new CrearProductoRequest
+        {
+            Codigo = " r-900 ",
+            Descripcion = "Codigo normalizado",
+            Categoria = "Repuestos",
+            PrecioCosto = 10m,
+            PrecioVenta = 20m
+        });
+
+        Assert.True(creado.Exito);
+        var producto = await _productos.ObtenerAsync(creado.Valor);
+        Assert.Equal("R-900", producto!.Codigo);
+
+        var duplicado = await _productos.CrearAsync(usuario.Id, new CrearProductoRequest
+        {
+            Codigo = "R-900",
+            Descripcion = "Duplicado",
+            Categoria = "Repuestos",
+            PrecioCosto = 10m,
+            PrecioVenta = 20m
+        });
+        Assert.False(duplicado.Exito);
+    }
+
+    [Fact]
+    public async Task Productos_se_pagina_con_total_y_tamano_controlado()
+    {
+        await Fixture.CrearProductoAsync("P-001", "Producto A");
+        await Fixture.CrearProductoAsync("P-002", "Producto B");
+        await Fixture.CrearProductoAsync("P-003", "Producto C");
+
+        var pagina1 = await _productos.BuscarPaginaAsync(null, null, pagina: 1, tamanoPagina: 2);
+        var pagina2 = await _productos.BuscarPaginaAsync(null, null, pagina: 2, tamanoPagina: 2);
+
+        Assert.Equal(3, pagina1.Total);
+        Assert.Equal(2, pagina1.TotalPaginas);
+        Assert.Equal(2, pagina1.Items.Count);
+        Assert.Single(pagina2.Items);
+    }
+
+    [Fact]
     public async Task Editar_producto_no_modifica_el_stock_actual()
     {
         var producto = await Fixture.CrearProductoAsync("R-001", stockActual: 7);
@@ -205,6 +250,43 @@ public class StockTests : IntegrationTestBase
 
         Assert.Single(dia22);
         Assert.Empty(dia23);
+    }
+
+    [Fact]
+    public async Task Movimientos_de_stock_se_pagina_con_total()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync();
+        var producto = await Fixture.CrearProductoAsync("R-001", stockActual: 3);
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                db.MovimientosStock.Add(new MovimientoStock
+                {
+                    ProductoId = producto.Id,
+                    UsuarioId = usuario.Id,
+                    Fecha = new DateTime(2026, 12, 23, 10 + i, 0, 0, DateTimeKind.Utc),
+                    Tipo = TipoMovimientoStock.Ajuste,
+                    Motivo = MotivoAjuste.Balance,
+                    Justificacion = $"Movimiento {i}",
+                    Cantidad = 1,
+                    StockAntes = i,
+                    StockDespues = i + 1
+                });
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        var pagina1 = await _stock.BuscarMovimientosPaginaAsync(
+            null, null, null, null, pagina: 1, tamanoPagina: 2, producto.Id);
+        var pagina2 = await _stock.BuscarMovimientosPaginaAsync(
+            null, null, null, null, pagina: 2, tamanoPagina: 2, producto.Id);
+
+        Assert.Equal(3, pagina1.Total);
+        Assert.Equal(2, pagina1.TotalPaginas);
+        Assert.Equal(2, pagina1.Items.Count);
+        Assert.Single(pagina2.Items);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 9: H-02/H-07; Sprint 10: H-06; Sprint 11: H-05; Sprint 12: H-08 calculos centralizados).
+> **Ultima actualizacion:** 2026-12-28 (Sprint 11: H-05; Sprint 12: H-08; Sprint 13: H-10 normalizacion y paginacion).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -435,6 +435,29 @@
 
 ### Pendientes
 - H-09 (deuda arquitectonica documentada) y H-10 (normalizacion/paginacion).
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 13 - H-10 Normalizacion de Datos y Paginacion
+
+**Fechas:** 2026-12-28 | **Estado:** Cerrado
+**Objetivo:** evitar duplicados semanticos en DNI/codigos de producto y paginar los listados principales para que la UI y las consultas escalen con volumen real.
+
+### Cambios por capa
+- **Application:** nuevo `Normalizador` (DNI solo digitos; codigo `Trim` + mayusculas); `ClienteService`, `ProductoService` y `StockService` incorporan paginacion (`BuscarPaginaAsync`/`BuscarMovimientosPaginaAsync`) con tope de 100 por pagina y DTO `PaginaDto<T>`.
+- **Infrastructure:** `ClienteRepository`, `InventarioRepository` y `ProductoConfiguration` normalizan/consultan por valores canonicos; consultas paginadas con `Count + Skip/Take`; migracion `NormalizarDniYCodigos` normaliza datos existentes y aborta con mensaje claro si detecta duplicados semanticos. Seed con DNI en digitos.
+- **Web:** paginacion server-side de 25 filas con botones Anterior/Siguiente en Clientes, Catalogo, Movimientos de stock y Auditoria de inventario; la busqueda vuelve a la primera pagina.
+- **Tests:** tests de normalizacion de DNI/codigo, duplicados por formato, paginacion de clientes/productos/movimientos; suite total: 63 tests.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **63/63 tests OK**.
+- Migracion `NormalizarDniYCodigos` aplicada en `laveloz`; DNIs historicos normalizados a digitos y codigos en mayusculas.
+
+### Pendientes
+- H-09 (documentar deuda arquitectonica del MVP).
 - Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
 - H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 

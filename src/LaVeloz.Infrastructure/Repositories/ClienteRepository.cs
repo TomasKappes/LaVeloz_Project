@@ -25,18 +25,46 @@ public sealed class ClienteRepository : IClienteRepository
             .AsNoTracking()
             .Include(cliente => cliente.Rodados);
 
-        if (!string.IsNullOrWhiteSpace(filtro))
-        {
-            var texto = filtro.Trim().ToLowerInvariant();
-            query = query.Where(cliente =>
-                cliente.Nombre.ToLower().Contains(texto) ||
-                (cliente.Dni != null && cliente.Dni.ToLower().Contains(texto)) ||
-                cliente.Telefono.ToLower().Contains(texto));
-        }
+        query = AplicarFiltro(query, filtro);
 
         return await query
             .OrderBy(cliente => cliente.Nombre)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(List<Cliente> Items, int Total)> BuscarPaginaAsync(
+        string? filtro,
+        int pagina,
+        int tamanoPagina,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = AplicarFiltro(db.Clientes.AsNoTracking(), filtro);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .Include(cliente => cliente.Rodados)
+            .OrderBy(cliente => cliente.Nombre)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .ToListAsync(cancellationToken);
+
+        return (items, total);
+    }
+
+    private static IQueryable<Cliente> AplicarFiltro(IQueryable<Cliente> query, string? filtro)
+    {
+        if (string.IsNullOrWhiteSpace(filtro))
+        {
+            return query;
+        }
+
+        var texto = filtro.Trim().ToLowerInvariant();
+        var textoDni = Normalizador.Dni(filtro) ?? string.Empty;
+        return query.Where(cliente =>
+            cliente.Nombre.ToLower().Contains(texto) ||
+            (textoDni != string.Empty && cliente.Dni != null && cliente.Dni.Contains(textoDni)) ||
+            cliente.Telefono.ToLower().Contains(texto));
     }
 
     public async Task<Cliente?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken = default)
@@ -54,8 +82,13 @@ public sealed class ClienteRepository : IClienteRepository
         int? excluirId,
         CancellationToken cancellationToken = default)
     {
+        var normalizado = Normalizador.Dni(dni);
+        if (normalizado is null)
+        {
+            return false;
+        }
+
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        var normalizado = dni.Trim();
 
         return await db.Clientes.AnyAsync(
             cliente => cliente.Dni == normalizado && (excluirId == null || cliente.Id != excluirId),
@@ -66,6 +99,7 @@ public sealed class ClienteRepository : IClienteRepository
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
+        cliente.Dni = Normalizador.Dni(cliente.Dni);
         db.Clientes.Add(cliente);
         try
         {
@@ -93,7 +127,7 @@ public sealed class ClienteRepository : IClienteRepository
         }
 
         existente.Nombre = cliente.Nombre;
-        existente.Dni = cliente.Dni;
+        existente.Dni = Normalizador.Dni(cliente.Dni);
         existente.Telefono = cliente.Telefono;
         existente.Email = cliente.Email;
         existente.Domicilio = cliente.Domicilio;

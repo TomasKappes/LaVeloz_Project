@@ -68,6 +68,48 @@ public class ClientesYRodadosTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Dni_se_normaliza_y_evita_duplicados_por_formato()
+    {
+        var creado = await _clientes.CrearAsync(new GuardarClienteRequest
+        {
+            Nombre = "Ana Rodriguez",
+            Dni = " 32.456.789 ",
+            Telefono = "3493 41-2345"
+        });
+        Assert.True(creado.Exito);
+
+        var cliente = await _clientes.ObtenerAsync(creado.Valor);
+        Assert.Equal("32456789", cliente!.Dni);
+
+        var duplicado = await _clientes.CrearAsync(new GuardarClienteRequest
+        {
+            Nombre = "Otra Persona",
+            Dni = "32456789",
+            Telefono = "3493 11-1111"
+        });
+        Assert.False(duplicado.Exito);
+
+        var encontrados = await _clientes.BuscarAsync("32.456.789");
+        Assert.Single(encontrados);
+    }
+
+    [Fact]
+    public async Task Clientes_se_pagina_con_total_y_tamano_controlado()
+    {
+        await Fixture.CrearClienteAsync("Cliente A", "30000001");
+        await Fixture.CrearClienteAsync("Cliente B", "30000002");
+        await Fixture.CrearClienteAsync("Cliente C", "30000003");
+
+        var pagina1 = await _clientes.BuscarPaginaAsync(null, pagina: 1, tamanoPagina: 2);
+        var pagina2 = await _clientes.BuscarPaginaAsync(null, pagina: 2, tamanoPagina: 2);
+
+        Assert.Equal(3, pagina1.Total);
+        Assert.Equal(2, pagina1.TotalPaginas);
+        Assert.Equal(2, pagina1.Items.Count);
+        Assert.Single(pagina2.Items);
+    }
+
+    [Fact]
     public async Task Cliente_se_puede_actualizar_y_buscar_por_nombre()
     {
         var cliente = await Fixture.CrearClienteAsync("Rodriguez, Ana", "32.456.789", "3493 41-2345");

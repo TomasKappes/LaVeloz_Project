@@ -24,9 +24,39 @@ public sealed class InventarioRepository : IInventarioRepository
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
-        IQueryable<Producto> query = db.Productos
-            .AsNoTracking()
-            .Where(producto => producto.Activo);
+        var query = AplicarFiltroProductos(db.Productos.AsNoTracking(), filtro, categoria);
+
+        return await query
+            .OrderBy(producto => producto.Descripcion)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(List<Producto> Items, int Total)> BuscarProductosPaginaAsync(
+        string? filtro,
+        string? categoria,
+        int pagina,
+        int tamanoPagina,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = AplicarFiltroProductos(db.Productos.AsNoTracking(), filtro, categoria);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderBy(producto => producto.Descripcion)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .ToListAsync(cancellationToken);
+
+        return (items, total);
+    }
+
+    private static IQueryable<Producto> AplicarFiltroProductos(
+        IQueryable<Producto> query,
+        string? filtro,
+        string? categoria)
+    {
+        query = query.Where(producto => producto.Activo);
 
         if (!string.IsNullOrWhiteSpace(filtro))
         {
@@ -42,9 +72,7 @@ public sealed class InventarioRepository : IInventarioRepository
             query = query.Where(producto => producto.Categoria == categoriaNormalizada);
         }
 
-        return await query
-            .OrderBy(producto => producto.Descripcion)
-            .ToListAsync(cancellationToken);
+        return query;
     }
 
     public async Task<List<string>> ObtenerCategoriasAsync(CancellationToken cancellationToken = default)
@@ -75,7 +103,7 @@ public sealed class InventarioRepository : IInventarioRepository
         CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        var normalizado = codigo.Trim();
+        var normalizado = Normalizador.Codigo(codigo);
 
         return await db.Productos.AnyAsync(
             producto => producto.Codigo == normalizado && (excluirId == null || producto.Id != excluirId),
@@ -89,6 +117,7 @@ public sealed class InventarioRepository : IInventarioRepository
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
+        producto.Codigo = Normalizador.Codigo(producto.Codigo);
         db.Productos.Add(producto);
 
         if (movimientoInicial is not null)
@@ -127,7 +156,7 @@ public sealed class InventarioRepository : IInventarioRepository
         }
 
         // StockActual no se toca en la edicion: solo cambia por ajustes o movimientos.
-        existente.Codigo = producto.Codigo;
+        existente.Codigo = Normalizador.Codigo(producto.Codigo);
         existente.Descripcion = producto.Descripcion;
         existente.Categoria = producto.Categoria;
         existente.Marca = producto.Marca;
@@ -254,11 +283,63 @@ public sealed class InventarioRepository : IInventarioRepository
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
 
-        IQueryable<MovimientoStock> query = db.MovimientosStock
-            .AsNoTracking()
-            .Include(movimiento => movimiento.Producto)
-            .Include(movimiento => movimiento.Usuario);
+        var query = AplicarFiltroMovimientos(
+            db.MovimientosStock.AsNoTracking(),
+            filtroProducto,
+            tipo,
+            desde,
+            hasta,
+            productoId);
 
+        return await query
+            .Include(movimiento => movimiento.Producto)
+            .Include(movimiento => movimiento.Usuario)
+            .OrderByDescending(movimiento => movimiento.Fecha)
+            .ThenByDescending(movimiento => movimiento.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(List<MovimientoStock> Items, int Total)> BuscarMovimientosPaginaAsync(
+        string? filtroProducto,
+        TipoMovimientoStock? tipo,
+        DateOnly? desde,
+        DateOnly? hasta,
+        int pagina,
+        int tamanoPagina,
+        int? productoId = null,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = AplicarFiltroMovimientos(
+            db.MovimientosStock.AsNoTracking(),
+            filtroProducto,
+            tipo,
+            desde,
+            hasta,
+            productoId);
+
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .Include(movimiento => movimiento.Producto)
+            .Include(movimiento => movimiento.Usuario)
+            .OrderByDescending(movimiento => movimiento.Fecha)
+            .ThenByDescending(movimiento => movimiento.Id)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .ToListAsync(cancellationToken);
+
+        return (items, total);
+    }
+
+    private static IQueryable<MovimientoStock> AplicarFiltroMovimientos(
+        IQueryable<MovimientoStock> query,
+        string? filtroProducto,
+        TipoMovimientoStock? tipo,
+        DateOnly? desde,
+        DateOnly? hasta,
+        int? productoId)
+    {
         if (!string.IsNullOrWhiteSpace(filtroProducto))
         {
             var texto = filtroProducto.Trim().ToLowerInvariant();
@@ -289,9 +370,6 @@ public sealed class InventarioRepository : IInventarioRepository
             query = query.Where(movimiento => movimiento.Fecha < hastaExclusivaUtc);
         }
 
-        return await query
-            .OrderByDescending(movimiento => movimiento.Fecha)
-            .ThenByDescending(movimiento => movimiento.Id)
-            .ToListAsync(cancellationToken);
+        return query;
     }
 }

@@ -46,7 +46,7 @@
                 <MudSelectItem Value="30">Último mes</MudSelectItem>
             </MudSelect>
         </div>
-        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
+        <MudButton OnClick="BuscarDesdePrimeraAsync" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search">
             Buscar
         </MudButton>
         <MudButton OnClick="LimpiarFiltrosAsync" Variant="Variant.Text">Limpiar filtros</MudButton>
@@ -83,6 +83,22 @@
             <MudText Class="pa-4 lv-muted">No se encontraron movimientos con los filtros aplicados.</MudText>
         </NoRecordsContent>
     </MudTable>
+
+    @if (_totalPaginas > 1)
+    {
+        <div class="lv-toolbar lv-toolbar-compact mt-3">
+            <MudText Typo="Typo.caption" Class="lv-muted">
+                Página @_pagina de @_totalPaginas (@_total movimientos)
+            </MudText>
+            <div class="lv-toolbar-spacer"></div>
+            <MudButton OnClick="PaginaAnteriorAsync" Variant="Variant.Text" Disabled="@(_pagina <= 1 || _cargando)">
+                Anterior
+            </MudButton>
+            <MudButton OnClick="PaginaSiguienteAsync" Variant="Variant.Text" Disabled="@(_pagina >= _totalPaginas || _cargando)">
+                Siguiente
+            </MudButton>
+        </div>
+    }
 </MudPaper>
 
 <MudPaper Class="lv-entry-card" Elevation="0">
@@ -108,12 +124,16 @@
 </div>
 
 @code {
+    private const int TamanoPagina = 25;
     private List<MovimientoStockDto> _movimientos = [];
     private List<ProductoDto> _productos = [];
     private string _filtroProducto = string.Empty;
     private string _tipoFiltro = string.Empty;
     private string _periodo = string.Empty;
     private bool _cargando;
+    private int _pagina = 1;
+    private int _total;
+    private int _totalPaginas;
 
     protected override async Task OnInitializedAsync()
     {
@@ -147,11 +167,16 @@
                 hasta = hoy;
             }
 
-            _movimientos = await StockService.BuscarMovimientosAsync(
+            var resultado = await StockService.BuscarMovimientosPaginaAsync(
                 _filtroProducto,
                 tipo,
                 desde,
-                hasta);
+                hasta,
+                _pagina,
+                TamanoPagina);
+            _movimientos = resultado.Items;
+            _total = resultado.Total;
+            _totalPaginas = resultado.TotalPaginas;
         }
         finally
         {
@@ -159,11 +184,40 @@
         }
     }
 
+    private async Task BuscarDesdePrimeraAsync()
+    {
+        _pagina = 1;
+        await BuscarAsync();
+    }
+
+    private async Task PaginaAnteriorAsync()
+    {
+        if (_pagina <= 1)
+        {
+            return;
+        }
+
+        _pagina--;
+        await BuscarAsync();
+    }
+
+    private async Task PaginaSiguienteAsync()
+    {
+        if (_pagina >= _totalPaginas)
+        {
+            return;
+        }
+
+        _pagina++;
+        await BuscarAsync();
+    }
+
     private async Task LimpiarFiltrosAsync()
     {
         _filtroProducto = string.Empty;
         _tipoFiltro = string.Empty;
         _periodo = string.Empty;
+        _pagina = 1;
         await BuscarAsync();
     }
 

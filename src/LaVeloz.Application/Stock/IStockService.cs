@@ -26,4 +26,14 @@ public interface IStockService
         DateOnly? hasta,
         int? productoId = null,
         CancellationToken cancellationToken = default);
+
+    Task<PaginaDto<MovimientoStockDto>> BuscarMovimientosPaginaAsync(
+        string? filtroProducto,
+        TipoMovimientoStock? tipo,
+        DateOnly? desde,
+        DateOnly? hasta,
+        int pagina = 1,
+        int tamanoPagina = 25,
+        int? productoId = null,
+        CancellationToken cancellationToken = default);
 }

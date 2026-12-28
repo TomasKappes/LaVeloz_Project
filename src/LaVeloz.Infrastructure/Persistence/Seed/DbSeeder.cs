@@ -44,26 +44,26 @@ public static class DbSeeder
         var ana = new Cliente
         {
             Nombre = "Rodriguez, Ana",
-            Dni = "32.456.789",
+            Dni = "32456789",
             Telefono = "3493 41-2345",
             Email = "ana.rodriguez@mail.com"
         };
         var pablo = new Cliente
         {
             Nombre = "Gomez, Pablo",
-            Dni = "30.221.554",
+            Dni = "30221554",
             Telefono = "3493 43 9087"
         };
         var marcela = new Cliente
         {
             Nombre = "Sosa, Marcela",
-            Dni = "28.114.902",
+            Dni = "28114902",
             Telefono = "3493 40 5521"
         };
         var lucas = new Cliente
         {
             Nombre = "Ferrero, Lucas",
-            Dni = "35.908.211",
+            Dni = "35908211",
             Telefono = "3493 50 1188",
             Email = "lferrero@mail.com",
             Domicilio = "Av. Belgrano 845",

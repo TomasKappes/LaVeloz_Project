@@ -9,6 +9,13 @@ public interface IProductoService
         string? categoria,
         CancellationToken cancellationToken = default);
 
+    Task<PaginaDto<ProductoDto>> BuscarPaginaAsync(
+        string? filtro,
+        string? categoria,
+        int pagina = 1,
+        int tamanoPagina = 25,
+        CancellationToken cancellationToken = default);
+
     Task<List<string>> ObtenerCategoriasAsync(CancellationToken cancellationToken = default);
 
     Task<ProductoDto?> ObtenerAsync(int id, CancellationToken cancellationToken = default);
