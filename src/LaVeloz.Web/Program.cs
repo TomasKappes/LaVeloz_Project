@@ -3,6 +3,7 @@ using System.Net;
 using LaVeloz.Application.Caja;
 using LaVeloz.Application.Clientes;
 using LaVeloz.Application.Dashboard;
+using LaVeloz.Application.Exportacion;
 using LaVeloz.Application.Reportes;
 using LaVeloz.Application.Stock;
 using LaVeloz.Application.Taller;
@@ -12,6 +13,7 @@ using LaVeloz.Infrastructure.Persistence;
 using LaVeloz.Infrastructure.Persistence.Seed;
 using LaVeloz.Web.Auth;
 using LaVeloz.Web.Components;
+using LaVeloz.Web.Exportacion;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -72,6 +74,7 @@ builder.Services.AddScoped<ICajaService, CajaService>();
 builder.Services.AddScoped<IVentaService, VentaService>();
 builder.Services.AddScoped<IReporteService, ReporteService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IExportacionService, ExportacionService>();
 
 // Autenticacion por cookie + RBAC. La cookie se emite en /auth/* (formularios
 // SSR) y AuthorizeRouteView protege rutas y componentes en el resto de la app.
@@ -159,6 +162,7 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
 });
 
 app.MapAuthEndpoints();
+app.MapExportEndpoints();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

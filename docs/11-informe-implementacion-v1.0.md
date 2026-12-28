@@ -34,7 +34,7 @@ Los principales riesgos detectados no son de estructura sino de **seguridad, int
 | H-01 | P0 | `/auth/demo` se mapea siempre y permite obtener sesion de `Dueno` aunque el boton solo se muestre en Development. El seed corre siempre y crea usuarios con contrasena conocida `LaVeloz2026!`. | `Web/Auth/AuthEndpoints.cs`, `Web/Program.cs`, `Infrastructure/Persistence/Seed/DbSeeder.cs` | Si la app se expone fuera del entorno local, cualquier persona podria ingresar como administrador. |
 | H-02 | P1 | **Resuelto (Sprint 9):** transacciones explicitas y `SELECT ... FOR UPDATE` en venta, asignar/quitar repuesto, ajuste de stock, liquidacion y caja, con orden de bloqueo determinista. Tests de concurrencia en verde (sobreventa, doble cobro, cierre vs venta, apertura simultanea). | `VentaRepository.cs`, `TallerRepository.cs`, `CajaRepository.cs`, `InventarioRepository.cs` | Stock, caja y liquidaciones integros bajo operaciones simultaneas. |
 | H-03 | P1 | **Resuelto (Sprint 8):** dia operativo centralizado en `America/Argentina/Buenos_Aires`; `Caja.FechaOperativa` con indice unico por dia y parcial unico de caja abierta; reportes, movimientos de stock y UI usan fecha/hora Argentina. Migracion `FixCajaFechaOperativa` aplicada. | `Domain/Common/FechaNegocio.cs`, `CajaService.cs`, `ReporteService.cs`, `CajaConfiguration.cs` | Cierres y reportes diarios correctos; tests de limite 22:00 y restricciones DB en verde. |
-| H-04 | P1 | **Resuelto (base inicial, Sprint 7; ampliado en Sprints 8-15):** `tests/LaVeloz.Tests` con 66 tests xUnit sobre PostgreSQL real, cubriendo dominio, servicios, repositorios, reportes, auth, seed, concurrencia, health, paginacion y dashboards. | `tests/LaVeloz.Tests/` | Red de seguridad para las funcionalidades actuales; ampliar al implementar exportaciones/accesibilidad. |
+| H-04 | P1 | **Resuelto (base inicial, Sprint 7; ampliado en Sprints 8-16):** `tests/LaVeloz.Tests` con 69 tests xUnit sobre PostgreSQL real, cubriendo dominio, servicios, repositorios, reportes, auth, seed, concurrencia, health, paginacion, dashboards y exportaciones. | `tests/LaVeloz.Tests/` | Red de seguridad para las funcionalidades actuales; ampliar al implementar accesibilidad/validacion final. |
 | H-05 | P2 | **Resuelto (Sprint 11):** `/health/live` y `/health/ready` (PostgreSQL + migraciones pendientes); `Database:ApplyMigrationsOnStartup` controla migraciones en Docker; `Dockerfile` multi-stage, `.dockerignore`, `docker-compose.yml` con app+db, forwarded headers y cookie `Secure` fuera de Development. | `Web/Program.cs`, `Infrastructure/Health/EsquemaHealthCheck.cs`, `Dockerfile`, `docker-compose.yml` | Despliegue reproducible y health real de esquema; pruebas en Docker con health 200. |
 | H-06 | P2 | **Resuelto (Sprint 10):** `CajaService.RegistrarMovimientoAsync` valida la combinacion `Tipo`/`OrigenTipo`: egresos manuales solo `Gasto`/`Retiro`/`Otro`; ingresos manuales solo `Otro`. Test de origenes compatibles en verde. | `Application/Caja/CajaService.cs` | Caja, reportes y detalle de movimientos sin origenes manuales inconsistentes. |
 | H-07 | P2 | **Resuelto (Sprint 9):** tabla `contador_codigo` con `UPDATE ... RETURNING` dentro de la transaccion (`AddContadorCodigo`); `ConflictoDatosException` traduce errores de unicidad a `Result.Fallo` en clientes, rodados, productos, taller y caja. | `ContadorCodigoStore.cs`, `ConflictoDatosException.cs`, repositorios | Codigos `V-XXXX`/`OT-XXXX` sin colisiones y errores de datos controlados en la UI. |
@@ -56,7 +56,7 @@ Los principales riesgos detectados no son de estructura sino de **seguridad, int
 | Reapertura de caja | `docs/06` termina en `Cerrada` | ADR-020: reapertura unica auditada. |
 | Paleta primaria | `docs/04`: naranja | ADR-018: tema teal; nota de implementacion agregada en `docs/04`. |
 | Vendedor y movimientos de stock | `docs/04`: consulta permitida | Implementado; sidebar y Home habilitados para Vendedor en Sprint 10. |
-| Estado del proyecto | `AGENTS.md`, `docs/08`, `docs/10` | Actualizados hasta Sprint 10 (ADR-025, 54 tests). |
+| Estado del proyecto | `AGENTS.md`, `docs/08`, `docs/10` | Actualizados hasta Sprint 16 (ADR-027, 69 tests); Sprint 17 planificado (ADR-028). |
 
 Actualizacion Sprint 10: se agregaron notas de vigencia/ADR en `docs/03`, `docs/04` y `docs/06`; la matriz de Vendedor/Stock se alineo con la implementacion y `AGENTS.md`, `docs/08` y `docs/10` quedaron actualizados.
 
@@ -69,15 +69,16 @@ Actualizacion Sprint 10: se agregaron notas de vigencia/ADR en `docs/03`, `docs/
 3. **[Hecho] Integridad concurrente (H-02, H-07):** transacciones y bloqueos `FOR UPDATE` en venta, stock, caja y liquidacion; contador transaccional de codigos y manejo de errores de unicidad como `Result`.
 4. **[Hecho] Salud y despliegue (H-05):** health de proceso y de esquema, migraciones controladas, Dockerfile y docker-compose con app + PostgreSQL.
 5. **[Hecho] Limpieza:** H-06 (caja), H-08 (calculos de OT/disponibilidad), H-09 (deuda arquitectonica documentada) y H-10 (normalizacion/paginacion) resueltos.
-6. **[Parcial] Cierre de Sprint 6:** dashboards Pag. 3-5 y graficos nativos CSS entregados (Sprint 15); quedan exportaciones (CSV/impresion PDF a definir), accesibilidad y validacion manual final.
+6. **[Parcial] Cierre de Sprint 6:** dashboards Pag. 3-5 y graficos nativos CSS (Sprint 15) y exportaciones CSV/impresion PDF nativa (Sprint 16) entregados; quedan accesibilidad y validacion manual final, y decision sobre exportacion binaria `.xlsx`/PDF con libreria (v1.1 sugerida).
 7. **Ultimo paso antes de desplegar (H-01):** desactivar `/auth/demo` fuera de Development, no sembrar credenciales demo en produccion, cookie `Secure` y proteccion de login. Durante el desarrollo la demo se mantiene solo en entorno local/aislado.
+8. **Sprint 17 (planificado, ADR-028):** snapshots de costo historico, `/informes/balance` con base devengada y grafico nativo, mejoras de paleta en graficos; ver `docs/08` y `docs/09`.
 
 ---
 
 ## 6. Checklist antes de cerrar v1.0
 
 - [x] Build sin errores ni advertencias.
-- [x] Tests automatizados de dominio, servicios e integracion en verde (66 tests).
+- [x] Tests automatizados de dominio, servicios e integracion en verde (69 tests).
 - [x] Pruebas de concurrencia para stock, caja y liquidacion (Sprint 9).
 - [x] Fechas y reportes verificados en zona horaria de Argentina (H-03, Sprint 8).
 - [x] `/health/ready` refleja disponibilidad real del esquema (H-05, Sprint 11).

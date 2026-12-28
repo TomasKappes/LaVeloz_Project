@@ -11,6 +11,10 @@
         <MudText Typo="Typo.body2" Class="lv-muted">Informes / Rendimiento por unidad de negocio</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
+    <BotonImprimir />
+    <MudButton Href="@UrlCsv" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download">
+        Exportar CSV
+    </MudButton>
     <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
 </div>
 
@@ -79,7 +83,7 @@
             <div class="lv-dist-row">
                 <MudText Typo="Typo.body2" Class="lv-dist-label">@fila.Rubro</MudText>
                 <div class="lv-dist-track">
-                    <div class="lv-dist-fill" style="@($"width: {fila.Porcentaje:0.#}%")"></div>
+                    <div class="lv-dist-fill" style="@($"width: {Formato.PorcentajeCss(fila.Porcentaje)}")"></div>
                 </div>
                 <MudText Typo="Typo.caption" Class="lv-dist-value">@fila.Porcentaje.ToString("0.#")%</MudText>
             </div>
@@ -96,6 +100,25 @@
     private DateOnly? _hasta = FechaNegocio.Hoy;
     private string? _error;
     private bool _cargando;
+
+    private string UrlCsv
+    {
+        get
+        {
+            var parametros = new List<string>();
+            if (_desde.HasValue)
+            {
+                parametros.Add($"desde={Formato.ParametroFecha(_desde.Value)}");
+            }
+
+            if (_hasta.HasValue)
+            {
+                parametros.Add($"hasta={Formato.ParametroFecha(_hasta.Value)}");
+            }
+
+            return "/export/informes/por-sector.csv" + (parametros.Count > 0 ? "?" + string.Join("&", parametros) : string.Empty);
+        }
+    }
 
     private List<FilaRubro> FilasRubro =>
         _reporte is null

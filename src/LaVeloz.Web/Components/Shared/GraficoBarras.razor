@@ -20,10 +20,10 @@
                 <div class="lv-chart-group">
                     <div class="lv-chart-bars">
                         <div class="lv-chart-bar lv-chart-bar-taller"
-                             style="@($"height: {Altura(item.Taller, maximo):0.##}%")"
+                             style="@($"height: {Formato.PorcentajeCss(Altura(item.Taller, maximo))}")"
                              title="@($"Taller: {Formato.Moneda(item.Taller)}")"></div>
                         <div class="lv-chart-bar lv-chart-bar-mostrador"
-                             style="@($"height: {Altura(item.Mostrador, maximo):0.##}%")"
+                             style="@($"height: {Formato.PorcentajeCss(Altura(item.Mostrador, maximo))}")"
                              title="@($"Mostrador: {Formato.Moneda(item.Mostrador)}")"></div>
                     </div>
                     <MudText Typo="Typo.caption" Class="lv-muted lv-chart-label">@item.Etiqueta</MudText>

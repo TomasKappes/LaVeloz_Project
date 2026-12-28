@@ -40,6 +40,25 @@ public sealed class DashboardRepository : IDashboardRepository
             .CountAsync(orden => orden.Estado == EstadoOrdenTrabajo.Finalizado, cancellationToken);
     }
 
+    public async Task<(decimal Total, int Cantidad)> ObtenerCobrosDiaAsync(
+        DateTime desdeUtc,
+        DateTime hastaExclusivaUtc,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+
+        var query = db.MovimientosCaja
+            .AsNoTracking()
+            .Where(movimiento =>
+                movimiento.Tipo == TipoMovimientoCaja.Ingreso &&
+                movimiento.FechaHora >= desdeUtc &&
+                movimiento.FechaHora < hastaExclusivaUtc);
+
+        var cantidad = await query.CountAsync(cancellationToken);
+        var total = await query.SumAsync(movimiento => (decimal?)movimiento.Importe, cancellationToken) ?? 0m;
+        return (total, cantidad);
+    }
+
     public async Task<int> ContarVentasAsync(
         DateTime desdeUtc,
         DateTime hastaExclusivaUtc,

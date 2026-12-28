@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-28 (Sprint 14: H-09; Sprint 15: dashboards Pag. 3-5 y graficos nativos).
+> **Ultima actualizacion:** 2026-12-28 (Sprint 15: dashboards/graficos; Sprint 16: exportaciones CSV e impresion PDF).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -91,7 +91,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple. H-02/H-07 resueltos con transacciones, bloqueos `FOR UPDATE`, contador transaccional de codigos y traduccion de conflictos a `Result`; H-06 valida origenes de movimientos manuales de caja; H-08 centraliza totales/disponibilidad en Domain; H-10 normaliza DNI/codigos con migracion. Cobertura: 66 tests automatizados, incluidos 5 de concurrencia y 3 de dashboards. |
 | **RNF4** - Disponibilidad | Implementado (MVP) | `/health/live` (proceso), `/health/ready` y `/health` (PostgreSQL + migraciones al dia); arranque con BD caida sin tumbar la app; `Dockerfile` multi-stage y `docker-compose.yml` con app + db, migraciones controladas al iniciar y healthchecks. Falta monitoreo externo y backups. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas, `AsNoTracking` y paginacion server-side (25 filas) en clientes, catalogo y movimientos de stock; reportes y otros listados siguen sin paginar. |
-| **RNF6** - Respaldo / exportacion | Pendiente | No implementado; fuera del alcance actual. |
+| **RNF6** - Respaldo / exportacion | Parcial | CSV UTF-8 compatible con Excel para ingresos, egresos, por sector, rotacion y caja; impresion/guardado PDF via navegador con estilos `@media print` y `BotonImprimir`. Backups/restauracion y exportacion binaria `.xlsx`/PDF con libreria quedan fuera de v1.0 salvo pedido. |
 | **RNF7** - Confidencialidad | Parcial | Contrasenas hasheadas, RBAC, sin secretos en repo; falta revisar logs/PII y configuracion TLS productiva. |
 | **RNF8** - Capacidad de almacenamiento | Base | 14 tablas normalizadas con indices y FKs; preparado para crecer. |
 | **RNF9** - Compatibilidad | Base | Blazor Web App + MudBlazor responsive basico en navegadores modernos. |
@@ -119,5 +119,6 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | 13 | H-10: normalizacion de DNI (digitos) y codigos de producto (mayusculas) con migracion `NormalizarDniYCodigos`; paginacion server-side en clientes, catalogo, movimientos y auditoria | **63/63 tests OK**; migracion aplicada en `laveloz` |
 | 14 | H-09: ADR-027 documenta la deuda arquitectonica aceptada (logica transaccional en repositorios, reglas puras en Domain, criterios de revision) | Documentacion; **63/63 tests OK** |
 | 15 | Dashboards Pag. 3-5 (`/ventas`, `/stock`, `/direccion`), graficos nativos CSS (`GraficoBarras` y barras por sector), navegacion/RBAC y `DashboardService`/`DashboardRepository` | **66/66 tests OK** |
+| 16 | Exportaciones CSV con BOM y separador `;` (endpoints autenticados de ingresos, egresos, sector, rotacion y caja) + impresion/PDF via navegador (`BotonImprimir`, `@media print`) | **69/69 tests OK** |
 
-**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha, incluidas fecha operativa argentina (H-03), concurrencia/codigos (H-02/H-07), validacion de caja (H-06), healthcheck de esquema (H-05), reglas de dominio (H-08), normalizacion/paginacion (H-10), deuda arquitectonica documentada (H-09) y dashboards de v1.0.
+**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha, incluidas fecha operativa argentina (H-03), concurrencia/codigos (H-02/H-07), validacion de caja (H-06), healthcheck de esquema (H-05), reglas de dominio (H-08), normalizacion/paginacion (H-10), deuda arquitectonica documentada (H-09), dashboards y exportaciones CSV/impresion.

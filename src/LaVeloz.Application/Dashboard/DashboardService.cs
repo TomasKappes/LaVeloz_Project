@@ -33,6 +33,7 @@ public sealed class DashboardService : IDashboardService
         var fecha = FechaNegocio.Hoy;
         var (desdeUtc, hastaUtc) = FechaNegocio.RangoUtc(fecha, fecha);
         var ventas = await _dashboard.ObtenerVentasAsync(desdeUtc, hastaUtc, cancellationToken);
+        var (totalCobros, cantidadCobros) = await _dashboard.ObtenerCobrosDiaAsync(desdeUtc, hastaUtc, cancellationToken);
         var caja = await _caja.ObtenerCajaActualAsync(cancellationToken);
         var entregasPendientes = await _dashboard.ContarEntregasPendientesAsync(cancellationToken);
 
@@ -55,8 +56,8 @@ public sealed class DashboardService : IDashboardService
 
         return new DashboardVentasDto(
             fecha,
-            ventas.Sum(venta => venta.Total),
-            ventas.Count,
+            totalCobros,
+            cantidadCobros,
             cajaResumen,
             entregasPendientes,
             ultimas);

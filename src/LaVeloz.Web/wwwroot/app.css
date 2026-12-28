@@ -1436,3 +1436,33 @@ body {
     text-align: right;
     color: var(--lv-text-muted);
 }
+@media print {
+    .lv-topbar,
+    .lv-sidebar,
+    .mud-drawer,
+    .lv-logout-form,
+    .lv-no-print {
+        display: none !important;
+    }
+
+    .lv-main {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+
+    .lv-content {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .lv-entry-card,
+    .lv-card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        break-inside: avoid;
+    }
+}

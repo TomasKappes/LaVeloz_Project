@@ -4,6 +4,7 @@ using LaVeloz.Application.Reportes;
 using LaVeloz.Application.Stock;
 using LaVeloz.Application.Taller;
 using LaVeloz.Application.Ventas;
+using LaVeloz.Domain.Entities;
 using LaVeloz.Domain.Enums;
 using LaVeloz.Infrastructure.Repositories;
 using LaVeloz.Tests.Infrastructure;
@@ -31,7 +32,9 @@ public class DashboardTests : IntegrationTestBase
         var vendedor = await Fixture.CrearUsuarioAsync("vendedor", RolUsuario.Vendedor);
         var producto = await Fixture.CrearProductoAsync("P-001", precioVenta: 100m, stockActual: 10);
         var caja = new CajaService(new CajaRepository(Fixture.Factory));
-        Assert.True((await caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 500m })).Exito);
+        var apertura = await caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 500m });
+        Assert.True(apertura.Exito);
+        var aperturaId = apertura.Valor!.Id;
 
         var ventas = new VentaService(
             new VentaRepository(Fixture.Factory),
@@ -42,6 +45,24 @@ public class DashboardTests : IntegrationTestBase
             Items = [new VentaItemSolicitado { ProductoId = producto.Id, Cantidad = 2 }]
         });
         Assert.True(venta.Exito);
+
+        // Un cobro de taller del mismo dia tambien debe sumar en "Cobros del dia".
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            db.MovimientosCaja.Add(new MovimientoCaja
+            {
+                CajaId = aperturaId,
+                FechaHora = DateTime.UtcNow,
+                Concepto = "Cobro OT-0001",
+                OrigenReferencia = "OT-0001",
+                Tipo = TipoMovimientoCaja.Ingreso,
+                OrigenTipo = OrigenMovimientoCaja.CobroTaller,
+                MedioPago = MedioPago.Efectivo,
+                Importe = 300m,
+                UsuarioId = vendedor.Id
+            });
+            await db.SaveChangesAsync();
+        }
 
         var cliente = await Fixture.CrearClienteAsync();
         var rodado = await Fixture.CrearRodadoAsync(cliente.Id);
@@ -61,12 +82,12 @@ public class DashboardTests : IntegrationTestBase
 
         var panel = await _dashboard.ObtenerVentasAsync();
 
-        Assert.Equal(200m, panel.TotalVentasDia);
-        Assert.Equal(1, panel.CantidadVentasDia);
+        Assert.Equal(500m, panel.TotalCobrosDia);
+        Assert.Equal(2, panel.CantidadCobrosDia);
         Assert.Equal(1, panel.EntregasPendientes);
         Assert.NotNull(panel.Caja);
         Assert.Equal(EstadoCaja.Abierta, panel.Caja!.Estado);
-        Assert.Equal(700m, panel.Caja.SaldoEsperado);
+        Assert.Equal(1000m, panel.Caja.SaldoEsperado);
         var ultima = Assert.Single(panel.UltimasVentas);
         Assert.Equal("Consumidor final", ultima.ClienteNombre);
         Assert.Equal(200m, ultima.Total);

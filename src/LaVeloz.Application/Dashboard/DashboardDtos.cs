@@ -19,8 +19,8 @@ public sealed record CajaResumenDto(
 
 public sealed record DashboardVentasDto(
     DateOnly FechaOperativa,
-    decimal TotalVentasDia,
-    int CantidadVentasDia,
+    decimal TotalCobrosDia,
+    int CantidadCobrosDia,
     CajaResumenDto? Caja,
     int EntregasPendientes,
     List<VentaResumenDto> UltimasVentas);

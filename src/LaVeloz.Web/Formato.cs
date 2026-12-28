@@ -34,6 +34,17 @@ public static class Formato
         return fecha.ToString("dd/MM/yyyy", EsAr);
     }
 
+    public static string ParametroFecha(DateOnly fecha)
+    {
+        return fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
+
+    // CSS siempre usa punto decimal, sin importar la cultura es-AR de la app.
+    public static string PorcentajeCss(decimal valor)
+    {
+        return valor.ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    }
+
     public static string Disponibilidad(DisponibilidadProducto disponibilidad)
     {
         return disponibilidad switch

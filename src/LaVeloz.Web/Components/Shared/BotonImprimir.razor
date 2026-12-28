@@ -1,0 +1,16 @@
+@inject IJSRuntime JS
+
+<MudButton OnClick="ImprimirAsync"
+           Variant="Variant.Outlined"
+           Color="Color.Primary"
+           StartIcon="@Icons.Material.Filled.Print"
+           Class="lv-no-print">
+    Imprimir / Guardar PDF
+</MudButton>
+
+@code {
+    private async Task ImprimirAsync()
+    {
+        await JS.InvokeVoidAsync("print");
+    }
+}

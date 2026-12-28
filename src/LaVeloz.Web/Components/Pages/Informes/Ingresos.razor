@@ -11,6 +11,10 @@
         <MudText Typo="Typo.body2" Class="lv-muted">Informes / Ingresos</MudText>
     </div>
     <div class="lv-toolbar-spacer"></div>
+    <BotonImprimir />
+    <MudButton Href="@UrlCsv" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download">
+        Exportar CSV
+    </MudButton>
     <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
 </div>
 
@@ -100,6 +104,30 @@
     private string _filtroMedio = string.Empty;
     private string? _error;
     private bool _cargando;
+
+    private string UrlCsv
+    {
+        get
+        {
+            var parametros = new List<string>();
+            if (_desde.HasValue)
+            {
+                parametros.Add($"desde={Formato.ParametroFecha(_desde.Value)}");
+            }
+
+            if (_hasta.HasValue)
+            {
+                parametros.Add($"hasta={Formato.ParametroFecha(_hasta.Value)}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(_filtroMedio))
+            {
+                parametros.Add($"medio={Uri.EscapeDataString(_filtroMedio)}");
+            }
+
+            return "/export/informes/ingresos.csv" + (parametros.Count > 0 ? "?" + string.Join("&", parametros) : string.Empty);
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

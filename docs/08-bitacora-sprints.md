@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-28 (Sprint 13: H-10; Sprint 14: H-09; Sprint 15: dashboards Pag. 3-5 y graficos nativos).
+> **Ultima actualizacion:** 2026-12-28 (Sprint 16: exportaciones CSV/impresion; Sprint 17 planificado: costos, balance y colores).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -489,7 +489,7 @@
 **Objetivo:** cerrar los paneles de inicio por rol adaptados a la v1.0 real y sumar graficos sin agregar librerias ni Python.
 
 ### Alcance entregado
-- **Pag. 3 - Panel de ventas y caja (`/ventas`, Vendedor/Dueno):** KPIs de ventas del dia, caja actual, entregas pendientes y ultimas ventas. Sin senas/reservas/devoluciones (v2.0).
+- **Pag. 3 - Panel de ventas y caja (`/ventas`, Vendedor/Dueno):** KPI **Cobros del dia** (suma todos los ingresos: ventas de mostrador, cobros de taller y otros ingresos manuales), caja actual, entregas pendientes y ultimas ventas. Sin senas/reservas/devoluciones (v2.0).
 - **Pag. 4 - Panel de stock (`/stock`, Compras/Dueno):** productos activos, categorias, stock critico y reposicion sugerida. Sin OC/proveedores (v2.0).
 - **Pag. 5 - Panel general (`/direccion`, Dueno):** facturacion y operaciones del mes, reparto Taller/Mostrador, grafico de los ultimos 6 meses y accesos a informes/modulos.
 - **Graficos:** componente `GraficoBarras` en HTML/CSS (sin JS, sin paquetes nuevos) y barras de participacion en `/informes/por-sector`; incluye tabla accesible de datos.
@@ -509,6 +509,54 @@
 - Exportaciones CSV/impresion PDF: definir si entran en v1.0 o se difieren a v1.1 (las binarias Excel/PDF con libreria quedan fuera salvo pedido).
 - Accesibilidad y validacion manual final por los 4 roles.
 - H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 16 - Exportaciones CSV e Impresion PDF desde Navegador
+
+**Fechas:** 2026-12-28 | **Estado:** Cerrado
+**Objetivo:** exportar reportes y caja sin agregar librerias externas: CSV compatible con Excel e impresion/guardado PDF mediante el navegador.
+
+### Alcance entregado
+- **CSV:** endpoints autenticados `GET /export/informes/ingresos.csv`, `egresos.csv`, `por-sector.csv`, `rotacion.csv` y `export/caja.csv`; UTF-8 con BOM, separador `;`, importes es-AR y escape de comillas/separadores.
+- **RBAC de endpoints:** Dueno para ingresos/egresos/por sector; Compras y Dueno para rotacion; Vendedor y Dueno para caja.
+- **Impresion PDF:** componente `BotonImprimir` (invoca `window.print` via JS interop) y estilos `@media print` que ocultan sidebar/topbar/acciones; botones en reportes y caja.
+- **UI:** botones Exportar CSV / Imprimir en Ingresos, Egresos, Por Sector, Rotacion y Caja diaria.
+- **Pendiente de decision:** exportacion binaria `.xlsx`/PDF con libreria queda diferida a v1.1 salvo pedido expreso.
+
+### Cambios por capa
+- **Application:** `IExportacionService`, `ExportacionService`, `ArchivoExportacionDto`; reutiliza `IReporteService` e `ICajaService`.
+- **Web:** `ExportEndpoints` minimal APIs con validacion de fechas/filtros y `RequireAuthorization`; `Formato.ParametroFecha`; `BotonImprimir`; estilos de impresion.
+- **Tests:** `ExportacionTests` (CSV de ingresos con BOM, sector/rotacion y caja); suite total: 69 tests.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **69/69 tests OK**.
+
+### Pendientes
+- Accesibilidad y validacion manual final por los 4 roles.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+- Exportacion binaria Excel/PDF con libreria (opcional v1.1).
+
+---
+
+## Sprint 17 - Planificado: Costos Historicos, Balance General y Colores
+
+**Fecha de planificacion:** 2026-12-28 | **Estado:** Planificado (sin implementar)
+**Objetivo:** cerrar funcionalidades de la v1.0 incorporando costo de repuestos en el resultado economico y mejorando la lectura de los graficos.
+
+### Decisiones tomadas (ver ADR-028)
+- **Costo historico:** `Producto.PrecioCosto` ya existe; agregar snapshot `PrecioCostoUnitario` a `VentaItem` y `OrdenTrabajoRepuesto` (migracion `AddCostoSnapshot` + backfill desde el costo actual), completar al vender/asignar y mostrar el costo en catalogo. Cargar costos reales: varios productos seed tienen costo 0.
+- **Balance General (`/informes/balance`, Dueno):** base devengada; ingresos = ventas mostrador + OTs entregadas; COGS = repuestos vendidos/usados por snapshot de costo; ganancia bruta = ingresos - COGS; egresos operativos = `Gasto` + `Otro` de caja (`Retiro` separado, no reduce ganancia); ganancia neta operativa = ganancia bruta - egresos operativos, antes de sueldos e impuestos. Detalle de costo de repuestos por producto/origen.
+- **Compras v1.0:** registro por ajuste de stock; no usar `Gasto` de caja para compras de mercaderia (evita doble conteo con COGS). Si se agrega origen `Compra`, excluirlo de egresos operativos.
+- **Periodos:** semana calendario, mes calendario, ano calendario y rango personalizado; grafico nativo SVG/CSS con agrupacion dia/semana/mes; CSV/impresion reutilizando exportacion.
+- **Colores:** fondo de barra neutro y tokens por rubro (`--lv-chart-1/2/3`) en claro/oscuro; aplicar en `/informes/por-sector`, Balance y Direccion.
+
+### Orden de implementacion
+1. Snapshots de costo + migracion/backfill + repositorios + tests.
+2. `BalanceService`/`BalanceRepository`/DTOs + `/informes/balance` + grafico nativo + CSV/impresion + tests.
+3. Paleta de graficos y contraste en Por Sector/Direccion.
+4. Documentacion y suite completa.
 
 ---
 
