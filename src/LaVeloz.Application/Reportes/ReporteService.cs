@@ -108,8 +108,9 @@ public sealed class ReporteService : IReporteService
 
         foreach (var orden in ordenes)
         {
-            repuestos += orden.Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
-            manoObra += CalcularManoObra(orden);
+            var totales = orden.CalcularTotales();
+            repuestos += totales.Repuestos;
+            manoObra += totales.ManoObra;
         }
 
         var mostrador = ventas.Sum(venta => venta.Total);
@@ -193,24 +194,6 @@ public sealed class ReporteService : IReporteService
             .ToList();
 
         return new ReporteRotacionDto(desde, hasta, categoria, ranking, sinMovimiento);
-    }
-
-    private static decimal CalcularManoObra(OrdenTrabajo orden)
-    {
-        var presupuesto = orden.RequierePresupuesto
-            ? orden.Presupuestos
-                .Where(candidato => candidato.Estado == EstadoPresupuesto.Aprobado)
-                .OrderByDescending(candidato => candidato.Version)
-                .ThenByDescending(candidato => candidato.FechaCreacion)
-                .FirstOrDefault()
-            : orden.Presupuestos
-                .OrderByDescending(candidato => candidato.Version)
-                .ThenByDescending(candidato => candidato.FechaCreacion)
-                .FirstOrDefault();
-
-        return presupuesto?.Items
-            .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
-            .Sum(item => item.Cantidad * item.PrecioUnitario) ?? 0m;
     }
 
     private static (DateTime DesdeUtc, DateTime HastaExclusivaUtc) RangoUtc(DateOnly desde, DateOnly hasta)

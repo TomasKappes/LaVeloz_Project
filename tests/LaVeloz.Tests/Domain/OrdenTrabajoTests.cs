@@ -89,4 +89,50 @@ public class OrdenTrabajoTests
 
         Assert.Throws<ArgumentException>(() => orden.RegistrarDiagnostico("   "));
     }
+
+    [Fact]
+    public void Presupuesto_de_referencia_y_totales_siguen_la_regla_del_dominio()
+    {
+        var orden = CrearOrden(requierePresupuesto: true);
+        var aprobado = PresupuestoConManoObra(version: 1, precio: 3000m, aprobado: true);
+        var pendientePosterior = PresupuestoConManoObra(version: 2, precio: 9999m, aprobado: false);
+        orden.Presupuestos.Add(aprobado);
+        orden.Presupuestos.Add(pendientePosterior);
+        orden.Repuestos.Add(new OrdenTrabajoRepuesto { Cantidad = 2, PrecioUnitario = 500m });
+
+        Assert.Same(aprobado, orden.ObtenerPresupuestoReferencia());
+        Assert.Equal(3000m, orden.CalcularManoObra());
+        Assert.Equal((1000m, 3000m, 4000m), orden.CalcularTotales());
+
+        var sinPresupuestoPrevio = CrearOrden(requierePresupuesto: false);
+        var internoAnterior = PresupuestoConManoObra(version: 1, precio: 1000m, aprobado: false);
+        var internoUltimo = PresupuestoConManoObra(version: 2, precio: 2500m, aprobado: false);
+        sinPresupuestoPrevio.Presupuestos.Add(internoAnterior);
+        sinPresupuestoPrevio.Presupuestos.Add(internoUltimo);
+
+        Assert.Same(internoUltimo, sinPresupuestoPrevio.ObtenerPresupuestoReferencia());
+        Assert.Equal(2500m, sinPresupuestoPrevio.CalcularManoObra());
+    }
+
+    private static Presupuesto PresupuestoConManoObra(int version, decimal precio, bool aprobado)
+    {
+        var presupuesto = new Presupuesto { Version = version };
+        var item = new PresupuestoItem
+        {
+            Tipo = TipoItemPresupuesto.ManoObra,
+            Descripcion = "Mano de obra",
+            Cantidad = 1,
+            PrecioUnitario = precio
+        };
+        item.RecalcularSubtotal();
+        presupuesto.Items.Add(item);
+        presupuesto.RecalcularTotales();
+
+        if (aprobado)
+        {
+            presupuesto.Aprobar();
+        }
+
+        return presupuesto;
+    }
 }

@@ -53,7 +53,7 @@ public sealed class PresupuestoService : IPresupuestoService
                     return Result.Fallo("Uno de los repuestos seleccionados no existe.");
                 }
 
-                if (producto.Disponibilidad == DisponibilidadProducto.Venta)
+                if (!producto.DisponibleParaTaller)
                 {
                     return Result.Fallo($"El producto {producto.Descripcion} no esta disponible para taller.");
                 }

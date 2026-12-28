@@ -22,7 +22,9 @@ public sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
 
         builder.HasIndex(producto => producto.Categoria);
 
-        // Propiedad calculada en C#: no se guarda como columna.
+        // Propiedades calculadas en C#: no se guardan como columnas.
         builder.Ignore(producto => producto.TieneStockBajo);
+        builder.Ignore(producto => producto.DisponibleParaVenta);
+        builder.Ignore(producto => producto.DisponibleParaTaller);
     }
 }

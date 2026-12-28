@@ -104,16 +104,7 @@ public sealed class CajaService : ICajaService
                             repuesto.Cantidad * repuesto.PrecioUnitario))
                         .ToList();
 
-                    var presupuestoReferencia = orden.RequierePresupuesto
-                        ? orden.Presupuestos
-                            .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
-                            .OrderByDescending(presupuesto => presupuesto.Version)
-                            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-                            .FirstOrDefault()
-                        : orden.Presupuestos
-                            .OrderByDescending(presupuesto => presupuesto.Version)
-                            .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-                            .FirstOrDefault();
+                    var presupuestoReferencia = orden.ObtenerPresupuestoReferencia();
 
                     manoObra = presupuestoReferencia?.Items
                         .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)

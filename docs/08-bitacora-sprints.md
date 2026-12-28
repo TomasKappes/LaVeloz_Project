@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests; Sprint 8: H-03; Sprint 9: H-02/H-07; Sprint 10: H-06 y sync; Sprint 11: H-05 salud y despliegue).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 9: H-02/H-07; Sprint 10: H-06; Sprint 11: H-05; Sprint 12: H-08 calculos centralizados).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -413,6 +413,28 @@
 
 ### Pendientes
 - H-08/H-09/H-10 (redundancia, deuda documentada, normalizacion y paginacion).
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 12 - H-08 Centralizacion de Calculos de OT y Disponibilidad
+
+**Fechas:** 2026-12-23 | **Estado:** Cerrado
+**Objetivo:** eliminar reglas duplicadas de presupuesto de referencia, mano de obra y disponibilidad de productos para que cobro, caja, pantalla y reportes usen la misma fuente de verdad.
+
+### Cambios por capa
+- **Domain:** `OrdenTrabajo.ObtenerPresupuestoReferencia()`, `CalcularManoObra()` y `CalcularTotales()`; `Producto.DisponibleParaVenta` y `Producto.DisponibleParaTaller` (propiedades calculadas ignoradas por EF).
+- **Application/Infrastructure:** `OrdenTrabajoService`, `TallerRepository`, `ReporteService`, `CajaService`, `PresupuestoService` y `VentaRepository` reemplazan sus copias locales por los metodos/propiedades del dominio. Sin cambios de esquema ni migraciones.
+- **Tests:** nuevos tests de presupuesto de referencia/totales y disponibilidad de producto; suite total: 58 tests. Modelo EF sin cambios pendientes.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **58/58 tests OK**.
+- `dotnet ef migrations has-pending-model-changes`: sin cambios.
+
+### Pendientes
+- H-09 (deuda arquitectonica documentada) y H-10 (normalizacion/paginacion).
 - Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
 - H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 

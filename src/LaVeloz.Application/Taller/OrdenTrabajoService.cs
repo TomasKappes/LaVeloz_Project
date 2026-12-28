@@ -355,7 +355,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             return Result<LiquidacionDto>.Fallo("Solo se puede entregar y liquidar una OT finalizada.");
         }
 
-        var totales = CalcularTotales(orden);
+        var totales = orden.CalcularTotales();
         if (totales.Total <= 0)
         {
             return Result<LiquidacionDto>.Fallo("La OT no tiene importes a cobrar. Asigna repuestos o registra mano de obra en el presupuesto.");
@@ -488,7 +488,7 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             .Select(tarea => new TareaDto(tarea.Id, tarea.Tarea, tarea.Estado))
             .ToList();
 
-        var totales = CalcularTotales(orden);
+        var totales = orden.CalcularTotales();
 
         return new OrdenTrabajoDetalleDto(
             orden.Id,
@@ -516,31 +516,6 @@ public sealed class OrdenTrabajoService : IOrdenTrabajoService
             totales.Repuestos,
             totales.ManoObra,
             totales.Total);
-    }
-
-    private static (decimal Repuestos, decimal ManoObra, decimal Total) CalcularTotales(OrdenTrabajo orden)
-    {
-        var repuestos = orden.Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
-
-        // Con presupuesto previo solo cuenta la mano de obra aprobada.
-        // Sin presupuesto previo, el presupuesto es una referencia interna
-        // opcional y su mano de obra cuenta aunque quede Pendiente.
-        var presupuestoReferencia = orden.RequierePresupuesto
-            ? orden.Presupuestos
-                .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
-                .OrderByDescending(presupuesto => presupuesto.Version)
-                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-                .FirstOrDefault()
-            : orden.Presupuestos
-                .OrderByDescending(presupuesto => presupuesto.Version)
-                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-                .FirstOrDefault();
-
-        var manoObra = presupuestoReferencia?.Items
-            .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
-            .Sum(item => item.Cantidad * item.PrecioUnitario) ?? 0m;
-
-        return (repuestos, manoObra, repuestos + manoObra);
     }
 
     private static DateTime CalcularEntregaEstimada(DateTime ingresoUtc)

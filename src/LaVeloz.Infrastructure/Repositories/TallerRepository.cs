@@ -283,7 +283,7 @@ public sealed class TallerRepository : ITallerRepository
             throw new InvalidOperationException("El producto seleccionado no existe o esta inactivo.");
         }
 
-        if (producto.Disponibilidad == DisponibilidadProducto.Venta)
+        if (!producto.DisponibleParaTaller)
         {
             throw new InvalidOperationException("El producto no esta disponible para taller.");
         }
@@ -594,27 +594,8 @@ public sealed class TallerRepository : ITallerRepository
             .Include(presupuesto => presupuesto.Items)
             .LoadAsync(cancellationToken);
 
-        var totalRepuestos = orden.Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
-
-        // Con presupuesto previo se usa solo la mano de obra del presupuesto
-        // Aprobado. Sin presupuesto previo, el presupuesto interno opcional
-        // (normalmente Pendiente) tambien define la mano de obra a cobrar.
-        var presupuestoReferencia = orden.RequierePresupuesto
-            ? orden.Presupuestos
-                .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
-                .OrderByDescending(presupuesto => presupuesto.Version)
-                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-                .FirstOrDefault()
-            : orden.Presupuestos
-                .OrderByDescending(presupuesto => presupuesto.Version)
-                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
-                .FirstOrDefault();
-
-        var totalManoObra = presupuestoReferencia?.Items
-            .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
-            .Sum(item => item.Cantidad * item.PrecioUnitario) ?? 0m;
-
-        var total = totalRepuestos + totalManoObra;
+        var totales = orden.CalcularTotales();
+        var total = totales.Total;
         if (total <= 0)
         {
             throw new InvalidOperationException("La OT no tiene importes a cobrar.");

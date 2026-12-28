@@ -20,6 +20,14 @@ public class Producto
     // Regla de HU2.3: la alerta se deriva del stock, no se guarda como estado.
     public bool TieneStockBajo => StockActual <= StockMinimo;
 
+    // Reglas de disponibilidad centralizadas: cualquier flujo que venda o
+    // asigne repuestos debe consultar estas propiedades, no el enum directo.
+    public bool DisponibleParaVenta =>
+        Activo && Disponibilidad != DisponibilidadProducto.Taller;
+
+    public bool DisponibleParaTaller =>
+        Activo && Disponibilidad != DisponibilidadProducto.Venta;
+
     public ICollection<MovimientoStock> MovimientosStock { get; set; } = new List<MovimientoStock>();
     public ICollection<PresupuestoItem> PresupuestoItems { get; set; } = new List<PresupuestoItem>();
     public ICollection<OrdenTrabajoRepuesto> OrdenesTrabajoRepuestos { get; set; } = new List<OrdenTrabajoRepuesto>();

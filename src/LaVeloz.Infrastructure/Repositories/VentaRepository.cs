@@ -85,7 +85,7 @@ public sealed class VentaRepository : IVentaRepository
                 throw new InvalidOperationException($"El producto {producto.Descripcion} esta inactivo.");
             }
 
-            if (producto.Disponibilidad == DisponibilidadProducto.Taller)
+            if (!producto.DisponibleParaVenta)
             {
                 throw new InvalidOperationException($"El producto {producto.Descripcion} no esta disponible para venta.");
             }

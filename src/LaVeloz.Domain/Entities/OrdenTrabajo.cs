@@ -30,6 +30,37 @@ public class OrdenTrabajo
     public ICollection<OrdenTrabajoRepuesto> Repuestos { get; set; } = new List<OrdenTrabajoRepuesto>();
     public ICollection<OrdenTrabajoTarea> Tareas { get; set; } = new List<OrdenTrabajoTarea>();
 
+    // Unica fuente de verdad para saber que presupuesto define el cobro:
+    // con presupuesto previo solo vale el Aprobado mas reciente; sin el,
+    // se usa el ultimo presupuesto interno aunque quede Pendiente.
+    public Presupuesto? ObtenerPresupuestoReferencia()
+    {
+        return RequierePresupuesto
+            ? Presupuestos
+                .Where(presupuesto => presupuesto.Estado == EstadoPresupuesto.Aprobado)
+                .OrderByDescending(presupuesto => presupuesto.Version)
+                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                .FirstOrDefault()
+            : Presupuestos
+                .OrderByDescending(presupuesto => presupuesto.Version)
+                .ThenByDescending(presupuesto => presupuesto.FechaCreacion)
+                .FirstOrDefault();
+    }
+
+    public decimal CalcularManoObra()
+    {
+        return ObtenerPresupuestoReferencia()?.Items
+            .Where(item => item.Tipo == TipoItemPresupuesto.ManoObra)
+            .Sum(item => item.Cantidad * item.PrecioUnitario) ?? 0m;
+    }
+
+    public (decimal Repuestos, decimal ManoObra, decimal Total) CalcularTotales()
+    {
+        var repuestos = Repuestos.Sum(repuesto => repuesto.Cantidad * repuesto.PrecioUnitario);
+        var manoObra = CalcularManoObra();
+        return (repuestos, manoObra, repuestos + manoObra);
+    }
+
     public void RegistrarDiagnostico(string diagnostico)
     {
         if (Estado != EstadoOrdenTrabajo.EnDiagnostico)
