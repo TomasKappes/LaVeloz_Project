@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using LaVeloz.Application.Caja;
 using LaVeloz.Application.Clientes;
 using LaVeloz.Application.Reportes;
@@ -11,7 +12,10 @@ using LaVeloz.Infrastructure.Persistence.Seed;
 using LaVeloz.Web.Auth;
 using LaVeloz.Web.Components;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +38,28 @@ builder.Services.AddRazorComponents()
 builder.Services.AddMudServices();
 builder.Services.AddInfrastructure(connectionString);
 
+// Detras de un proxy inverso (Nginx/Traefik/Caddy) la peticion llega por HTTP
+// interno; estas cabeceras permiten reconstruir el esquema original (https).
+// Si el proxy no es loopback, configurar Proxy:KnownProxies con IPs separadas por coma.
+var knownProxies = builder.Configuration["Proxy:KnownProxies"];
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    if (!string.IsNullOrWhiteSpace(knownProxies))
+    {
+        options.KnownProxies.Clear();
+        options.KnownIPNetworks.Clear();
+        foreach (var proxy in knownProxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (IPAddress.TryParse(proxy, out var direccion))
+            {
+                options.KnownProxies.Add(direccion);
+            }
+        }
+    }
+});
+
 // Servicios de aplicacion (orquestan Domain + interfaces de persistencia).
 builder.Services.AddScoped<IClienteService, ClienteService>();
 builder.Services.AddScoped<IRodadoService, RodadoService>();
@@ -55,6 +81,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "LaVeloz.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
     });
@@ -63,9 +92,29 @@ builder.Services.AddCascadingAuthenticationState();
 
 var app = builder.Build();
 
+// Migraciones controladas: en desarrollo se aplican manualmente con dotnet ef;
+// en Docker/produccion se habilitan con Database__ApplyMigrationsOnStartup=true.
+// Si la migracion falla, el arranque se aborta para no servir una app rota.
+if (builder.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    try
+    {
+        await using var migrationScope = app.Services.CreateAsyncScope();
+        var migrationFactory = migrationScope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
+        await using var migrationDb = await migrationFactory.CreateDbContextAsync();
+        await migrationDb.Database.MigrateAsync();
+        app.Logger.LogInformation("Migraciones de base de datos aplicadas al iniciar.");
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogCritical(ex, "Fallo la aplicacion de migraciones al iniciar.");
+        throw;
+    }
+}
+
 // Seed idempotente: solo inserta si la BD esta vacia. Si PostgreSQL no
 // responde o falta migrar, se registra una advertencia y la app igual
-// arranca (el endpoint /health devolvera 503).
+// arranca (el endpoint /health/ready devolvera 503).
 try
 {
     await using var scope = app.Services.CreateAsyncScope();
@@ -84,6 +133,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -91,8 +141,20 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 
-// Endpoint de salud: 200 Healthy si PostgreSQL responde, 503 si no.
-app.MapHealthChecks("/health");
+// Salud: /health (compatibilidad) y /health/ready validan PostgreSQL + esquema;
+// /health/live solo confirma que el proceso esta vivo.
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    Predicate = registro => registro.Tags.Contains("ready")
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = registro => registro.Tags.Contains("ready")
+});
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = registro => registro.Tags.Contains("live")
+});
 
 app.MapAuthEndpoints();
 

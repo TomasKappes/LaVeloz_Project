@@ -6,10 +6,12 @@ using LaVeloz.Application.Stock;
 using LaVeloz.Application.Taller;
 using LaVeloz.Application.Ventas;
 using LaVeloz.Infrastructure.Autenticacion;
+using LaVeloz.Infrastructure.Health;
 using LaVeloz.Infrastructure.Persistence;
 using LaVeloz.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace LaVeloz.Infrastructure;
 
@@ -31,10 +33,12 @@ public static class DependencyInjection
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention());
 
-        // Healthcheck real: ejecuta una consulta contra PostgreSQL.
-        // Si la BD no responde, /health devuelve 503 en lugar de un texto fijo.
+        // Healthcheck real: liveness (proceso vivo) y readiness (PostgreSQL
+        // responde + esquema con migraciones al dia). Si falta algo, 503.
         services.AddHealthChecks()
-            .AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
+            .AddCheck("liveness", () => HealthCheckResult.Healthy(), tags: ["live"])
+            .AddNpgSql(connectionString, name: "postgres", tags: ["ready"])
+            .AddCheck<EsquemaHealthCheck>("esquema", tags: ["ready"]);
 
         // Implementaciones de puertos definidos por Application.
         services.AddScoped<IAutenticacionService, AutenticacionService>();

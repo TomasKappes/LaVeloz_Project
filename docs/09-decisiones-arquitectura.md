@@ -298,3 +298,17 @@
 - **Alternativas:** tokens de concurrencia optimistas (`xmin`) con reintentos (mas cambios en entidades y reintentos de UI); aislamiento serializable (mas errores de serializacion a manejar); secuencias PostgreSQL (simples pero dejan huecos por rollback); mantener generacion por maximo (sigue siendo propensa a colisiones). Se eligio bloqueo pesimista por operacion y contador transaccional sin huecos.
 - **Consecuencias:** las operaciones simultaneas se serializan solo sobre las filas afectadas; una venta no puede sobregirar stock, una OT no se cobra dos veces y no se registran movimientos despues de cerrar caja. Los tests de concurrencia cubren venta/stock, doble liquidacion, cierre con venta, apertura simultanea y correlatividad de codigos. La contencion es aceptable para un comercio minorista de un solo local.
 - **Referencias:** `VentaRepository.cs`, `TallerRepository.cs`, `CajaRepository.cs`, `InventarioRepository.cs`, `ContadorCodigoStore.cs`, migracion `AddContadorCodigo`, `tests/LaVeloz.Tests/Application/ConcurrenciaTests.cs`.
+
+### ADR-026 - Salud real, migraciones controladas y despliegue en contenedor
+
+- **Fecha:** 2026-12-23
+- **Estado:** Aceptada
+- **Contexto:** H-05 del informe de revision: `/health` solo verificaba conexion a PostgreSQL, el seed ocultaba fallas de esquema, no habia Dockerfile de la aplicacion ni politica explicita para aplicar migraciones en despliegue y no se configuraban cabeceras reenviadas detras de un proxy.
+- **Decision:**
+  - Separar salud en `/health/live` (proceso vivo) y `/health/ready` (PostgreSQL responde + esquema con migraciones al dia); `/health` se mantiene como alias de readiness. El chequeo de esquema consulta migraciones pendientes via `IDbContextFactory<AppDbContext>`.
+  - Migraciones controladas por configuracion `Database:ApplyMigrationsOnStartup` (env `Database__ApplyMigrationsOnStartup`): deshabilitado por defecto en desarrollo; habilitado en Docker Compose. Si la migracion falla, el arranque se aborta.
+  - Imagen multi-stage .NET 10 (`Dockerfile`) sin secretos, usuario no root, puerto interno 8080 y `docker-compose.yml` con `app` + `db`, `depends_on: service_healthy`, healthcheck contra `/health/ready` y puerto publicado solo en localhost hasta resolver H-01.
+  - `UseForwardedHeaders` para `X-Forwarded-For`/`X-Forwarded-Proto` con proxies confiables configurables (`Proxy:KnownProxies`), cookie `Secure` obligatoria fuera de Development.
+- **Alternativas:** mantener `AddNpgSql` como unico health (no detecta esquema incompleto); aplicar migraciones siempre al iniciar (riesgoso en entornos con varios replicas); ejecutar `dotnet ef` manualmente en cada despliegue (mas fragil para un contenedor unico); confiar en todas las cabeceras reenviadas (riesgo de spoofing).
+- **Consecuencias:** el contenedor no se reporta listo con base sin migrar; el despliegue local con Compose aplica migraciones y valida salud real; la app queda preparada para proxy/HTTPS. H-01 sigue siendo requisito antes de exponer la demo/seed fuera de localhost.
+- **Referencias:** `Web/Program.cs`, `Infrastructure/Health/EsquemaHealthCheck.cs`, `Infrastructure/DependencyInjection.cs`, `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `appsettings.json`, `tests/LaVeloz.Tests/Infrastructure/HealthCheckTests.cs`.

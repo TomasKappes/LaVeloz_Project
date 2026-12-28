@@ -2,7 +2,7 @@
 
 > Responde a: **que HU se implementaron, con que funcionalidad concreta, en que archivos/pantallas y con que verificacion**.
 > La linea base de requisitos es `docs/00` (recorte MVP) y `docs/03` (criterios). Cuando hay diferencias, manda `docs/00`.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 9: H-02/H-07 concurrencia y codigos; Sprint 10: H-06 caja y sincronizacion documental).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 10: H-06/sync; Sprint 11: H-05 salud real y despliegue Docker).
 >
 > **Estados:** `Implementada (MVP)` | `Parcial` | `Pendiente Sprint N` | `Diferida v2.0` | `Fuera de v1.0`.
 
@@ -89,7 +89,7 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | **RNF1** - Seguridad de acceso | Implementado | Cookie Auth, `PasswordHasher`, RBAC, rutas protegidas, logout. |
 | **RNF2** - Facilidad de uso visual | Parcial | Tema teal centralizado (`LaVelozTheme` + `app.css`), sidebar/topbar, cards, tablas, badges, banners, formularios `MudGrid`, utilidades de acciones y responsive; navegacion agrupada (`ModuloCard`); modo oscuro slate automatico por sistema con capas diferenciadas (ADR-019); falta dashboards Pag. 3-5 y validacion manual. |
 | **RNF3** - Integridad de la informacion | Implementado (MVP) | Transacciones en seed, alta de producto + movimiento, ajuste de stock, OT/presupuesto, asignacion/quita de repuestos, liquidacion + caja y venta simple. H-02/H-07 resueltos con transacciones, bloqueos `FOR UPDATE`, contador transaccional de codigos y traduccion de conflictos a `Result`; H-06 valida origenes de movimientos manuales de caja. Cobertura: 54 tests automatizados, incluidos 5 de concurrencia. |
-| **RNF4** - Disponibilidad | Parcial | `/health` real y arranque con BD caida; falta despliegue Docker de la app y monitoreo. |
+| **RNF4** - Disponibilidad | Implementado (MVP) | `/health/live` (proceso), `/health/ready` y `/health` (PostgreSQL + migraciones al dia); arranque con BD caida sin tumbar la app; `Dockerfile` multi-stage y `docker-compose.yml` con app + db, migraciones controladas al iniciar y healthchecks. Falta monitoreo externo y backups. |
 | **RNF5** - Rendimiento | Parcial | Consultas filtradas y `AsNoTracking`; sin paginacion avanzada. |
 | **RNF6** - Respaldo / exportacion | Pendiente | No implementado; fuera del alcance actual. |
 | **RNF7** - Confidencialidad | Parcial | Contrasenas hasheadas, RBAC, sin secretos en repo; falta revisar logs/PII y configuracion TLS productiva. |
@@ -114,5 +114,6 @@ Todas las HUs priorizadas de la v1.0 segun `docs/00` quedaron implementadas en e
 | 8 | H-03: `FechaNegocio` Argentina, `Caja.FechaOperativa`, migracion `FixCajaFechaOperativa` (indices unicos + backfill), filtros locales de stock/reportes y UI en hora Argentina; tests de limite horario y restricciones DB | **47/47 tests OK**; migracion aplicada en `laveloz` |
 | 9 | H-02/H-07: transacciones y `SELECT ... FOR UPDATE` en venta/stock/caja/liquidacion, `contador_codigo` con `AddContadorCodigo`, conflicto de unicidad como `Result`; tests de concurrencia | **53/53 tests OK**; migracion aplicada en `laveloz` |
 | 10 | H-06: validacion de `Tipo`/`OrigenTipo` en movimientos manuales de caja; Vendedor con Stock en menu; notas ADR en docs base y sync documental | **54/54 tests OK** |
+| 11 | H-05: `/health/live`, `/health/ready` (esquema migrado), migraciones controladas por configuracion, Dockerfile, compose app+db, forwarded headers y cookie Secure; tests de health | **56/56 tests OK**; build y `docker compose up` con health 200 |
 
-**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha, incluidas fecha operativa argentina (H-03), concurrencia/codigos (H-02/H-07) y validacion de caja (H-06).
+**Nota:** la suite automatizada actual cubre las funcionalidades implementadas hasta la fecha, incluidas fecha operativa argentina (H-03), concurrencia/codigos (H-02/H-07), validacion de caja (H-06) y healthcheck de esquema (H-05).

@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests; Sprint 8: H-03 fecha/caja; Sprint 9: H-02/H-07 concurrencia y codigos; Sprint 10: H-06 caja y sync documental).
+> **Ultima actualizacion:** 2026-12-23 (Sprint 7: tests; Sprint 8: H-03; Sprint 9: H-02/H-07; Sprint 10: H-06 y sync; Sprint 11: H-05 salud y despliegue).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -390,6 +390,29 @@
 ### Pendientes
 - H-08/H-09/H-10 (redundancia de calculos, deuda arquitectonica y normalizacion/paginacion).
 - H-05 (health real de esquema/migraciones, Dockerfile y despliegue).
+- Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 11 - H-05 Salud Real y Despliegue en Contenedor
+
+**Fechas:** 2026-12-23 | **Estado:** Cerrado
+**Objetivo:** que `/health` refleje disponibilidad real del esquema, controlar migraciones al desplegar y dejar la app ejecutable en Docker junto a PostgreSQL.
+
+### Cambios por capa
+- **Infrastructure:** `EsquemaHealthCheck` consulta migraciones pendientes; healthchecks `live` (proceso) y `ready` (PostgreSQL + esquema). `AddInfrastructure` registra ambos.
+- **Web:** `/health/live`, `/health/ready` y alias `/health`; `Database:ApplyMigrationsOnStartup` aplica migraciones antes del seed y aborta si falla; `UseForwardedHeaders` con `Proxy:KnownProxies`; cookie `Secure` obligatoria fuera de Development.
+- **Despliegue:** `Dockerfile` multi-stage .NET 10 con usuario no root y `curl` para healthcheck; `.dockerignore`; `docker-compose.yml` con `app` + `db`, `depends_on` healthy, migraciones al iniciar y puerto solo en localhost hasta resolver H-01; `.env.example` y `appsettings.json` actualizados.
+- **Tests:** `HealthCheckTests` (esquema sano y base inaccesible); suite total: 56 tests.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **56/56 tests OK**.
+- `docker compose config` OK; `docker compose build app` OK; `docker compose up -d` dejo `laveloz-app` y `laveloz-db` healthy; `/health/live`, `/health/ready` y `/health` respondieron 200.
+
+### Pendientes
+- H-08/H-09/H-10 (redundancia, deuda documentada, normalizacion y paginacion).
 - Resto de Sprint 6: dashboards Pag. 3-5, graficos/exportaciones y validacion manual final.
 - H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 

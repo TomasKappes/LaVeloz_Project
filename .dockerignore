@@ -1,0 +1,14 @@
+.git
+.gitignore
+.github
+.vs
+.vscode
+.env
+**/bin/
+**/obj/
+*.user
+*.suo
+*.sln.docstates
+docs
+tests
+LaVeloz.sln
