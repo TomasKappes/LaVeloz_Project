@@ -395,6 +395,11 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("orden_trabajo_id");
 
+                    b.Property<decimal>("PrecioCostoUnitario")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("precio_costo_unitario");
+
                     b.Property<decimal>("PrecioUnitario")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
@@ -839,6 +844,11 @@ namespace LaVeloz.Infrastructure.Persistence.Migrations
                     b.Property<int>("Cantidad")
                         .HasColumnType("integer")
                         .HasColumnName("cantidad");
+
+                    b.Property<decimal>("PrecioCostoUnitario")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("precio_costo_unitario");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasPrecision(12, 2)

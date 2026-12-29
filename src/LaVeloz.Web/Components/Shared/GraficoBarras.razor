@@ -2,8 +2,8 @@
 
 <div class="lv-chart" role="img" aria-label="@Titulo">
     <div class="lv-chart-legend">
-        <span><span class="lv-chart-dot lv-chart-dot-taller"></span> Taller</span>
-        <span><span class="lv-chart-dot lv-chart-dot-mostrador"></span> Mostrador</span>
+        <span><span class="lv-chart-dot lv-chart-dot-1"></span> Taller</span>
+        <span><span class="lv-chart-dot lv-chart-dot-3"></span> Mostrador</span>
     </div>
 
     @if (Items.Count == 0)
@@ -19,12 +19,14 @@
             {
                 <div class="lv-chart-group">
                     <div class="lv-chart-bars">
-                        <div class="lv-chart-bar lv-chart-bar-taller"
-                             style="@($"height: {Formato.PorcentajeCss(Altura(item.Taller, maximo))}")"
-                             title="@($"Taller: {Formato.Moneda(item.Taller)}")"></div>
-                        <div class="lv-chart-bar lv-chart-bar-mostrador"
-                             style="@($"height: {Formato.PorcentajeCss(Altura(item.Mostrador, maximo))}")"
-                             title="@($"Mostrador: {Formato.Moneda(item.Mostrador)}")"></div>
+                        <div class="lv-chart-track" title="@($"Taller: {Formato.Moneda(item.Taller)}")">
+                            <div class="lv-chart-track-fill lv-chart-fill-1"
+                                 style="@($"height: {Formato.PorcentajeCss(Altura(item.Taller, maximo))}")"></div>
+                        </div>
+                        <div class="lv-chart-track" title="@($"Mostrador: {Formato.Moneda(item.Mostrador)}")">
+                            <div class="lv-chart-track-fill lv-chart-fill-3"
+                                 style="@($"height: {Formato.PorcentajeCss(Altura(item.Mostrador, maximo))}")"></div>
+                        </div>
                     </div>
                     <MudText Typo="Typo.caption" Class="lv-muted lv-chart-label">@item.Etiqueta</MudText>
                 </div>

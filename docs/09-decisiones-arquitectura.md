@@ -330,7 +330,7 @@
 ### ADR-028 - Costos historicos, Balance General y paleta de graficos
 
 - **Fecha:** 2026-12-28
-- **Estado:** Aceptada (decision de diseno; implementacion planificada para Sprint 17)
+- **Estado:** Aceptada e implementada (Sprint 17, 2026-12-29)
 - **Contexto:** se definieron tres mejoras para cerrar la v1.0: usar el costo de productos en un informe de ganancia neta, guardar el costo historico de lo vendido/usado y diferenciar visualmente las barras de participacion por sector.
 - **Decision:**
   - **Precio de costo:** `Producto.PrecioCosto`, el formulario y la columna en base ya existen. Se agrega `PrecioCostoUnitario` como snapshot en `VentaItem` y `OrdenTrabajoRepuesto` para que el costo historico no cambie si luego se edita el producto; se completa al vender/asignar y se backfillea desde el costo actual del producto en la migracion. Se mostrara el costo en el catalogo y se recordara cargar costos reales (varios productos seed estan en cero).
@@ -340,4 +340,21 @@
   - **Colores de graficos:** fondo de barra neutro (`--lv-chart-track`) y tokens por rubro (`--lv-chart-1` teal mano de obra, `--lv-chart-2` ambar repuestos, `--lv-chart-3` azul mostrador) en claro/oscuro; leyenda y contraste; misma paleta para Balance y Direccion.
 - **Alternativas:** usar el costo actual del producto (distorsiona historicos); calcular el balance por caja cobrada (desalinea COGS con ventas/OT); restar `Retiro` como gasto (mezcla distribucion del dueno con resultado); agregar Python/Chart.js (innecesario para graficos simples y suma otra tecnologia al despliegue).
 - **Consecuencias:** requiere migracion `AddCostoSnapshot` y backfill; los productos con costo cero daran margen inflado hasta cargar su costo real. El balance sera consistente con `PorSector` y `Balance` reutilizara dominio y snapshots. La UI de reportes suma `/informes/balance` con exportacion CSV e impresion PDF reutilizando los servicios existentes.
-- **Referencias:** `docs/08` (Sprint 17 planificado), `docs/11`, `Domain/Entities/VentaItem.cs`, `OrdenTrabajoRepuesto.cs`, `Producto.cs`, `Application/Reportes/`, `Web/Components/Pages/Informes/PorSector.razor`, `wwwroot/app.css`.
+- **Referencias:** `docs/08` (Sprint 17 implementado), `docs/11`, `Domain/Entities/VentaItem.cs`, `OrdenTrabajoRepuesto.cs`, `Producto.cs`, `Application/Reportes/BalanceService.cs`, `Infrastructure/Repositories/BalanceRepository.cs`, `Web/Components/Pages/Informes/Balance.razor`, `Web/Components/Pages/Informes/PorSector.razor`, `wwwroot/app.css`.
+- **Actualizacion Sprint 18 (ADR-029):** el seed ya carga costo y precio de los 8 productos y se retiro el aviso de margen inflado por costos en cero.
+
+### ADR-029 - Panel PDF con QuestPDF, desglose por medio de pago y seed completo
+
+- **Fecha:** 2026-12-29
+- **Estado:** Aceptada e implementada (Sprint 18)
+- **Contexto:** se pidio un panel descargable en PDF con tres graficos circulares (origen de ingresos, medios de pago y resultado operativo), completar costos/precios del seed para una base limpia y retirar el aviso de margen inflado del Balance.
+- **Decision:**
+  - **PDF:** se usa **QuestPDF** en `LaVeloz.Application` para generar un PDF A4 real descargable (sin pasar por el dialogo de impresion del navegador). Se fija `LicenseType.Community`; los graficos son tortas SVG generadas por codigo con la misma paleta de la app. El Dockerfile instala `libfontconfig1` y `fonts-dejavu-core` para SkiaSharp/QuestPDF en Linux.
+  - **Tres tortas:** (1) ingresos por origen (mano de obra, repuestos taller, mostrador); (2) ingresos por medio de pago (Efectivo, Tarjeta, Transferencia y `Sin especificar` si falta el movimiento de cobro de una OT); (3) resultado operativo con Costo de repuestos + Egresos operativos + Ganancia neta final, mostrando los ingresos operativos totales como titulo/KPI. Si la ganancia neta es negativa se grafican solo COGS + egresos y el resultado negativo se informa en rojo (no puede ser una porcion).
+  - **Medio de pago de OTs:** la OT no guarda `MedioPago`; se obtiene del `MovimientoCaja` Ingreso/`CobroTaller` enlazado por `OrigenReferencia = Codigo`. Las ventas usan `Venta.MedioPago`. Queda preparado para sumar debito/credito cuando se amplie el enum `MedioPago`.
+  - **Grafico de evolucion de `/informes/balance`:** se mantiene de barras (decision explicita del desarrollador); solo el panel PDF usa tortas.
+  - **Seed:** se completan costos y precios de los 8 productos con valores estimados realistas (ver `docs/07` y `DbSeeder`); el seed se valida en tests (`PrecioCosto > 0`, `PrecioVenta > PrecioCosto`). Se reinicia la BD de desarrollo desde cero con `docker compose down -v` + `up -d --build`.
+  - **Aviso de costos en cero:** se retira del Balance y se elimina `HayCostosCero` del DTO/servicio/tests.
+- **Alternativas:** PDF a mano sin librerias (mas codigo y layout fijo); pagina imprimible con guardar como PDF (no es descarga directa); graficar Ingresos totales como porcion junto a costos/ganancia (no suman 100%).
+- **Consecuencias:** el reporte suma un endpoint autenticado (`Dueno`) `/export/informes/balance-panel.pdf` y un boton en Balance; agregar una dependencia NuGet y paquetes de fuentes en la imagen. La base de desarrollo queda limpia con todos los importes cargados para probar ventas, taller, CSVs y PDF.
+- **Referencias:** `docs/08` (Sprint 18), `docs/07`, `src/LaVeloz.Application/Reportes/BalancePanelPdfService.cs`, `Web/Exportacion/ExportEndpoints.cs`, `Web/Components/Pages/Informes/Balance.razor`, `Dockerfile`, `Infrastructure/Persistence/Seed/DbSeeder.cs`.

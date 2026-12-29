@@ -1,0 +1,79 @@
+@using LaVeloz.Application.Reportes
+
+<div class="lv-chart" role="img" aria-label="@Titulo">
+    <div class="lv-chart-legend">
+        <span><span class="lv-chart-dot lv-chart-dot-1"></span> Mano de obra</span>
+        <span><span class="lv-chart-dot lv-chart-dot-2"></span> Repuestos</span>
+        <span><span class="lv-chart-dot lv-chart-dot-3"></span> Mostrador</span>
+    </div>
+
+    @if (Items.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="lv-muted pa-4">Sin datos para graficar.</MudText>
+    }
+    else
+    {
+        var maximo = Math.Max(1m, Items
+            .SelectMany(item => new[] { item.ManoObra, item.Repuestos, item.Mostrador })
+            .DefaultIfEmpty(0m)
+            .Max());
+
+        <div class="lv-chart-plot">
+            @foreach (var item in Items)
+            {
+                <div class="lv-chart-group">
+                    <div class="lv-chart-bars">
+                        <div class="lv-chart-track" title="@($"Mano de obra: {Formato.Moneda(item.ManoObra)}")">
+                            <div class="lv-chart-track-fill lv-chart-fill-1"
+                                 style="@($"height: {Formato.PorcentajeCss(Altura(item.ManoObra, maximo))}")"></div>
+                        </div>
+                        <div class="lv-chart-track" title="@($"Repuestos: {Formato.Moneda(item.Repuestos)}")">
+                            <div class="lv-chart-track-fill lv-chart-fill-2"
+                                 style="@($"height: {Formato.PorcentajeCss(Altura(item.Repuestos, maximo))}")"></div>
+                        </div>
+                        <div class="lv-chart-track" title="@($"Mostrador: {Formato.Moneda(item.Mostrador)}")">
+                            <div class="lv-chart-track-fill lv-chart-fill-3"
+                                 style="@($"height: {Formato.PorcentajeCss(Altura(item.Mostrador, maximo))}")"></div>
+                        </div>
+                    </div>
+                    <MudText Typo="Typo.caption" Class="lv-muted lv-chart-label">@item.Etiqueta</MudText>
+                </div>
+            }
+        </div>
+
+        <table class="lv-chart-table">
+            <thead>
+                <tr>
+                    <th>@Agrupacion</th>
+                    <th>Mano de obra</th>
+                    <th>Repuestos</th>
+                    <th>Mostrador</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Items)
+                {
+                    <tr>
+                        <td>@item.Etiqueta</td>
+                        <td>@Formato.Moneda(item.ManoObra)</td>
+                        <td>@Formato.Moneda(item.Repuestos)</td>
+                        <td>@Formato.Moneda(item.Mostrador)</td>
+                        <td>@Formato.Moneda(item.Total)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = "Evolución de ingresos por rubro";
+    [Parameter] public string Agrupacion { get; set; } = "Período";
+    [Parameter] public IReadOnlyList<BalanceSerieDto> Items { get; set; } = [];
+
+    private static decimal Altura(decimal valor, decimal maximo)
+    {
+        return maximo <= 0 ? 0 : valor / maximo * 100m;
+    }
+}

@@ -1,7 +1,7 @@
 # 08 - Bitacora de Implementacion por Sprint
 
 > Registro cronologico de lo construido en cada sprint. Complementa los documentos `00` a `07` (linea base de requisitos y diseno) con lo efectivamente implementado, verificado y pendiente.
-> **Ultima actualizacion:** 2026-12-28 (Sprint 16: exportaciones CSV/impresion; Sprint 17 planificado: costos, balance y colores).
+> **Ultima actualizacion:** 2026-12-29 (Sprint 18: seed completo, panel PDF con 3 tortas y desglose por medio de pago).
 > Estados de HU usados: `Implementada (MVP)`, `Parcial`, `Pendiente Sprint N`, `Diferida v2.0`, `Fuera de v1.0`.
 
 ---
@@ -540,23 +540,76 @@
 
 ---
 
-## Sprint 17 - Planificado: Costos Historicos, Balance General y Colores
+## Sprint 17 - Costos Historicos, Balance General y Colores
 
-**Fecha de planificacion:** 2026-12-28 | **Estado:** Planificado (sin implementar)
+**Fechas:** 2026-12-29 | **Estado:** Cerrado
 **Objetivo:** cerrar funcionalidades de la v1.0 incorporando costo de repuestos en el resultado economico y mejorando la lectura de los graficos.
 
-### Decisiones tomadas (ver ADR-028)
-- **Costo historico:** `Producto.PrecioCosto` ya existe; agregar snapshot `PrecioCostoUnitario` a `VentaItem` y `OrdenTrabajoRepuesto` (migracion `AddCostoSnapshot` + backfill desde el costo actual), completar al vender/asignar y mostrar el costo en catalogo. Cargar costos reales: varios productos seed tienen costo 0.
-- **Balance General (`/informes/balance`, Dueno):** base devengada; ingresos = ventas mostrador + OTs entregadas; COGS = repuestos vendidos/usados por snapshot de costo; ganancia bruta = ingresos - COGS; egresos operativos = `Gasto` + `Otro` de caja (`Retiro` separado, no reduce ganancia); ganancia neta operativa = ganancia bruta - egresos operativos, antes de sueldos e impuestos. Detalle de costo de repuestos por producto/origen.
-- **Compras v1.0:** registro por ajuste de stock; no usar `Gasto` de caja para compras de mercaderia (evita doble conteo con COGS). Si se agrega origen `Compra`, excluirlo de egresos operativos.
-- **Periodos:** semana calendario, mes calendario, ano calendario y rango personalizado; grafico nativo SVG/CSS con agrupacion dia/semana/mes; CSV/impresion reutilizando exportacion.
-- **Colores:** fondo de barra neutro y tokens por rubro (`--lv-chart-1/2/3`) en claro/oscuro; aplicar en `/informes/por-sector`, Balance y Direccion.
+### Commits
+- Incluido en el commit de cierre de Sprints 17-18 (2026-12-29).
 
-### Orden de implementacion
-1. Snapshots de costo + migracion/backfill + repositorios + tests.
-2. `BalanceService`/`BalanceRepository`/DTOs + `/informes/balance` + grafico nativo + CSV/impresion + tests.
-3. Paleta de graficos y contraste en Por Sector/Direccion.
-4. Documentacion y suite completa.
+### Alcance entregado (ver ADR-028)
+- **Snapshot de costo historico:** `PrecioCostoUnitario` en `VentaItem` y `OrdenTrabajoRepuesto`, completado al vender y al asignar repuesto; migracion `AddCostoSnapshot` con backfill desde `producto.precio_costo`; costo visible en catalogo con aviso "Sin costo" cuando es cero.
+- **Balance General (`/informes/balance`, solo Dueno):** base devengada; ingresos = ventas mostrador + OTs entregadas (`CalcularTotales()`); COGS por snapshot de costo; ganancia bruta; egresos operativos = `Gasto` + `Otro`; `Retiro` aparte sin reducir ganancia; ganancia neta operativa rotulada "antes de sueldos e impuestos"; detalle de costo de repuestos por producto/origen; aviso de costos en cero y nota sobre compras por ajuste de stock.
+- **Periodos y grafico:** presets Semana/Mes/Año calendario actual + rango personalizado; agrupacion automatica por dia (<=31 dias), semana (<=180) o mes (>180); `GraficoBalance` nativo HTML/CSS con tres rubros y tabla accesible.
+- **Exportacion e impresion:** `ExportarBalanceAsync`, endpoint `/export/informes/balance.csv` (Dueno, UTF-8 con BOM, separador `;`) y boton Imprimir reutilizando `BotonImprimir`.
+- **Paleta de graficos:** tokens `--lv-chart-track`, `--lv-chart-1` (teal mano de obra), `--lv-chart-2` (ambar repuestos) y `--lv-chart-3` (azul mostrador) en claro/oscuro; aplicados en Por Sector, Balance y Direccion (`GraficoBarras`).
+
+### Cambios por capa
+- **Domain:** `VentaItem.PrecioCostoUnitario`, `OrdenTrabajoRepuesto.PrecioCostoUnitario`, enum `OrigenCostoRepuesto`.
+- **Application:** `IBalanceRepository`, `IBalanceService`, `BalanceService`, DTOs de balance en `Reportes/`; `ExportacionService.ExportarBalanceAsync`; `Formato.OrigenCostoTexto` en Web.
+- **Infrastructure:** `BalanceRepository` (consultas con `AsNoTracking`/`AsSplitQuery` e includes de productos); `VentaRepository` y `TallerRepository` completan el snapshot dentro de la transaccion/bloqueo; migracion `AddCostoSnapshot` + backfill.
+- **Web:** pagina `Informes/Balance.razor`, componente `GraficoBalance.razor`, actualizacion de `GraficoBarras.razor` y `PorSector.razor`; enlaces en sidebar, Home y Panel Direccion; endpoint CSV; columna y badge de costo en `Catalogo.razor`.
+- **Base de datos:** migracion `AddCostoSnapshot` aplicada en `laveloz` (columnas `numeric(12,2) NOT NULL DEFAULT 0` y backfill de filas historicas).
+- **Tests:** nuevo `BalanceTests` (integracion, egresos/retiros, borde horario local y serie por dia/semana/mes); assertions de snapshot en `CajaYVentaTests` y `TallerTests`; CSV de balance en `ExportacionTests`. Suite total: **76 tests**.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **76/76 tests OK** contra PostgreSQL `laveloz_test`.
+- `dotnet ef migrations has-pending-model-changes`: sin cambios pendientes.
+- `dotnet ef database update`: migracion `AddCostoSnapshot` aplicada en `laveloz`.
+- Validacion manual en navegador del Balance y la paleta queda pendiente a cargo del desarrollador.
+
+### Pendientes
+- Validacion manual en navegador de `/informes/balance`, exportacion CSV e impresion.
+- Accesibilidad y validacion manual final por los 4 roles.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
+
+---
+
+## Sprint 18 - Seed Completo, Panel PDF y Medios de Pago
+
+**Fechas:** 2026-12-29 | **Estado:** Cerrado
+**Objetivo:** dejar una base limpia con todos los precios/costos cargados, agregar el desglose de ingresos por medio de pago y descargar un panel PDF con tres graficos circulares.
+
+### Commits
+- Incluido en el commit de cierre de Sprints 17-18 (2026-12-29).
+
+### Alcance entregado (ver ADR-029)
+- **Seed completo:** costos y precios cargados para los 8 productos del seed; test que valida `PrecioCosto > 0` y `PrecioVenta > PrecioCosto`; base de desarrollo reiniciada desde cero.
+- **Aviso retirado:** se elimino el `MudAlert` de margen inflado por costos en cero y la propiedad `HayCostosCero` de DTO/servicio/tests; se mantiene la nota de compras por ajuste de stock.
+- **Desglose por medio de pago:** `BalanceMedioPagoDto` en `ReporteBalanceDto`; ventas por `Venta.MedioPago`, OTs por `MovimientoCaja` CobroTaller asociado al codigo de OT (fallback `Sin especificar`); porcentajes sobre ingresos operativos y orden fijo Efectivo/Tarjeta/Transferencia.
+- **Panel PDF:** `IBalancePanelPdfService`/`BalancePanelPdfService` con QuestPDF; endpoint `GET /export/informes/balance-panel.pdf` (Dueno); boton "Generar PDF" en Balance. Tres graficos circulares SVG: ingresos por origen, ingresos por medio de pago y resultado operativo (COGS + egresos + ganancia neta; negativo informado aparte). Header, KPIs y leyenda con importes/porcentajes.
+- **Docker:** `libfontconfig1` y `fonts-dejavu-core` agregados a la imagen runtime para QuestPDF/SkiaSharp en Linux.
+
+### Cambios por capa
+- **Application:** `BalanceService` (medios de pago), DTOs; `IBalanceRepository`/`BalanceRepository` (cobros de taller por codigos); `IBalancePanelPdfService`/`BalancePanelPdfService`; `QuestPDF` como dependencia; se quita `HayCostosCero`.
+- **Infrastructure:** seed actualizado; `BalanceRepository.ObtenerCobrosTallerAsync`.
+- **Web:** endpoint PDF, boton en `Balance.razor`; se quita el aviso de costos cero.
+- **Dockerfile:** fuentes/fontconfig para PDF en Linux.
+- **Tests:** `BalancePanelPdfTests` (PDF con datos, sin datos y con resultado negativo), test de seed con costos/precios, test de desglose por medio de pago y fallback; suite total **80 tests**.
+
+### Verificacion
+- `dotnet build LaVeloz.sln` sin errores ni advertencias.
+- `dotnet test LaVeloz.sln`: **80/80 tests OK** contra `laveloz_test`.
+- `docker compose down -v` + `docker compose build` + `docker compose up -d`: BD recreada, migraciones aplicadas y seed nuevo cargado (8 productos con costo/venta, 4 usuarios, 4 clientes, 3 OTs); `app` y `db` healthy y `/health/ready` 200.
+- Descarga HTTP validada en contenedor Linux con datos de prueba: `GET /export/informes/balance-panel.pdf` devuelve PDF valido (cabecera `%PDF-1.4`); luego se reinicio la BD para dejarla limpia con el seed.
+
+### Pendientes
+- Validacion manual en navegador del boton "Generar PDF" y visibilidad de las 3 tortas.
+- Accesibilidad y validacion manual final por los 4 roles.
+- Agregar debito/credito al enum `MedioPago` en una iteracion futura.
+- H-01 seguridad/demo: ultimo paso previo a exponer/desplegar.
 
 ---
 

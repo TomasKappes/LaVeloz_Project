@@ -14,11 +14,13 @@ public sealed class ExportacionService : IExportacionService
 
     private readonly IReporteService _reportes;
     private readonly ICajaService _caja;
+    private readonly IBalanceService _balance;
 
-    public ExportacionService(IReporteService reportes, ICajaService caja)
+    public ExportacionService(IReporteService reportes, ICajaService caja, IBalanceService balance)
     {
         _reportes = reportes;
         _caja = caja;
+        _balance = balance;
     }
 
     public async Task<ArchivoExportacionDto> ExportarIngresosAsync(
@@ -84,6 +86,46 @@ public sealed class ExportacionService : IExportacionService
         csv.Linea("Ventas mostrador", Importe(reporte.VentasMostrador), Porcentaje(reporte.PorcentajeMostrador));
         csv.Linea("TOTAL", Importe(reporte.Total), "100");
         return Archivo($"por_sector_{desde:yyyyMMdd}_{hasta:yyyyMMdd}.csv", csv);
+    }
+
+    public async Task<ArchivoExportacionDto> ExportarBalanceAsync(
+        DateOnly desde,
+        DateOnly hasta,
+        CancellationToken cancellationToken = default)
+    {
+        var reporte = await _balance.ObtenerBalanceAsync(desde, hasta, cancellationToken);
+        var csv = new CsvBuilder();
+        csv.Linea("Balance General (base devengada)");
+        csv.Linea("Periodo", $"{desde.ToString("dd/MM/yyyy", EsAr)} al {hasta.ToString("dd/MM/yyyy", EsAr)}");
+        csv.Linea("Agrupacion del grafico", reporte.Agrupacion);
+        csv.Linea();
+        csv.Linea("Concepto", "Importe");
+        csv.Linea("Ingresos ventas mostrador", Importe(reporte.IngresosMostrador));
+        csv.Linea("Ingresos taller - repuestos", Importe(reporte.IngresosTallerRepuestos));
+        csv.Linea("Ingresos taller - mano de obra", Importe(reporte.IngresosTallerManoObra));
+        csv.Linea("TOTAL INGRESOS OPERATIVOS", Importe(reporte.IngresosOperativos));
+        csv.Linea("Costo repuestos mostrador (COGS)", Importe(reporte.CostoRepuestosMostrador));
+        csv.Linea("Costo repuestos taller (COGS)", Importe(reporte.CostoRepuestosTaller));
+        csv.Linea("TOTAL COSTO REPUESTOS", Importe(reporte.CostoRepuestos));
+        csv.Linea("GANANCIA BRUTA", Importe(reporte.GananciaBruta));
+        csv.Linea("Egresos operativos (Gasto y Otro)", Importe(reporte.EgresosOperativos));
+        csv.Linea("GANANCIA NETA OPERATIVA (antes de sueldos e impuestos)", Importe(reporte.GananciaNetaOperativa));
+        csv.Linea("Retiros del dueno (no reducen la ganancia)", Importe(reporte.Retiros));
+        csv.Linea();
+        csv.Linea("Detalle de costo de repuestos");
+        csv.Linea("Codigo", "Producto", "Origen", "Cantidad", "Costo unitario", "Costo total");
+        foreach (var fila in reporte.DetalleCostos)
+        {
+            csv.Linea(
+                fila.Codigo,
+                fila.Descripcion,
+                fila.Origen == OrigenCostoRepuesto.Taller ? "Taller" : "Mostrador",
+                fila.Cantidad.ToString(),
+                Importe(fila.CostoUnitario),
+                Importe(fila.CostoTotal));
+        }
+
+        return Archivo($"balance_{desde:yyyyMMdd}_{hasta:yyyyMMdd}.csv", csv);
     }
 
     public async Task<ArchivoExportacionDto> ExportarRotacionAsync(

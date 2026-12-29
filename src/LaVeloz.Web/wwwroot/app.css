@@ -35,6 +35,12 @@ h1:focus {
     --lv-primary-contrast: #FFFFFF;
     --lv-accent: #EA580C;
 
+    /* Graficos: track neutro y tokens semanticos por rubro (ver ADR-028). */
+    --lv-chart-track: #E2E8F0;
+    --lv-chart-1: #0F766E;
+    --lv-chart-2: #D97706;
+    --lv-chart-3: #2563EB;
+
     /* Campos y foco: el mismo juego de tokens se invierte en modo oscuro. */
     --lv-input-bg: #F8FAFC;
     --lv-input-bg-focus: #FFFFFF;
@@ -107,6 +113,11 @@ h1:focus {
         --lv-primary-soft: rgba(13, 148, 136, .18);
         --lv-primary-contrast: #0B1120;
         --lv-accent: #EA580C;
+
+        --lv-chart-track: rgba(148, 163, 184, .25);
+        --lv-chart-1: #14B8A6;
+        --lv-chart-2: #F59E0B;
+        --lv-chart-3: #60A5FA;
 
         --lv-input-bg: #0F172A;
         --lv-input-bg-focus: #0F172A;
@@ -1344,8 +1355,9 @@ body {
     margin-right: 6px;
 }
 
-.lv-chart-dot-taller { background: var(--lv-primary); }
-.lv-chart-dot-mostrador { background: var(--lv-accent); }
+.lv-chart-dot-1 { background: var(--lv-chart-1); }
+.lv-chart-dot-2 { background: var(--lv-chart-2); }
+.lv-chart-dot-3 { background: var(--lv-chart-3); }
 
 .lv-chart-plot {
     display: flex;
@@ -1376,15 +1388,26 @@ body {
     gap: 4px;
 }
 
-.lv-chart-bar {
+.lv-chart-track {
     width: 18px;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    border-radius: 4px 4px 0 0;
+    background: var(--lv-chart-track);
+    overflow: hidden;
+}
+
+.lv-chart-track-fill {
+    width: 100%;
     min-height: 2px;
     border-radius: 4px 4px 0 0;
     transition: height .2s ease;
 }
 
-.lv-chart-bar-taller { background: var(--lv-primary); }
-.lv-chart-bar-mostrador { background: var(--lv-accent); }
+.lv-chart-fill-1 { background: var(--lv-chart-1); }
+.lv-chart-fill-2 { background: var(--lv-chart-2); }
+.lv-chart-fill-3 { background: var(--lv-chart-3); }
 
 .lv-chart-label {
     margin-top: 6px;
@@ -1422,15 +1445,19 @@ body {
 .lv-dist-track {
     height: 14px;
     border-radius: 999px;
-    background: var(--lv-primary-soft);
+    background: var(--lv-chart-track);
     overflow: hidden;
 }
 
 .lv-dist-fill {
     height: 100%;
     border-radius: 999px;
-    background: var(--lv-primary);
+    background: var(--lv-chart-1);
 }
+
+.lv-dist-fill-1 { background: var(--lv-chart-1); }
+.lv-dist-fill-2 { background: var(--lv-chart-2); }
+.lv-dist-fill-3 { background: var(--lv-chart-3); }
 
 .lv-dist-value {
     text-align: right;

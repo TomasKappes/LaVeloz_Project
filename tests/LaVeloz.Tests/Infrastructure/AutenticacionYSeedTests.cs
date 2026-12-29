@@ -70,6 +70,23 @@ public class AutenticacionYSeedTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Productos_del_seed_tienen_costo_y_precio_de_venta_cargados()
+    {
+        await DbSeeder.SeedAsync(Fixture.Factory);
+
+        await using var db = Fixture.Factory.CreateDbContext();
+        var productos = await db.Productos.AsNoTracking().ToListAsync();
+
+        Assert.Equal(8, productos.Count);
+        Assert.All(productos, producto =>
+        {
+            Assert.True(producto.PrecioCosto > 0, $"{producto.Codigo} no tiene precio de costo.");
+            Assert.True(producto.PrecioVenta > 0, $"{producto.Codigo} no tiene precio de venta.");
+            Assert.True(producto.PrecioVenta > producto.PrecioCosto, $"{producto.Codigo} vende por debajo o igual al costo.");
+        });
+    }
+
+    [Fact]
     public async Task Crear_ot_despues_del_seed_continua_desde_el_ultimo_codigo()
     {
         await DbSeeder.SeedAsync(Fixture.Factory);

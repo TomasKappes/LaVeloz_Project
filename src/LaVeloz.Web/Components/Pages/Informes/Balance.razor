@@ -1,0 +1,288 @@
+@page "/informes/balance"
+@attribute [Authorize(Roles = "Dueno")]
+@using LaVeloz.Web.Components.Shared
+@inject IBalanceService BalanceService
+
+<PageTitle>Balance General - La Veloz</PageTitle>
+
+<div class="lv-form-scope">
+<div class="lv-toolbar">
+    <div>
+        <MudText Typo="Typo.h5" Class="lv-page-title lv-title-inline">Balance General</MudText>
+        <MudText Typo="Typo.body2" Class="lv-muted">Informes / Resultado operativo en base devengada</MudText>
+    </div>
+    <div class="lv-toolbar-spacer"></div>
+    <BotonImprimir />
+    <MudButton Href="@UrlPdf" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PictureAsPdf">
+        Generar PDF
+    </MudButton>
+    <MudButton Href="@UrlCsv" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download">
+        Exportar CSV
+    </MudButton>
+    <MudButton Href="/" Variant="Variant.Text">Volver al inicio</MudButton>
+</div>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="lv-banner">@_error</MudAlert>
+}
+
+<MudPaper Class="lv-entry-card mb-4" Elevation="0">
+    <div class="lv-toolbar lv-toolbar-tight">
+        <MudButton OnClick="() => SeleccionarPeriodoAsync(PeriodoBalance.Semana)"
+                   Variant="@(_periodo == PeriodoBalance.Semana ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Primary">
+            Semana
+        </MudButton>
+        <MudButton OnClick="() => SeleccionarPeriodoAsync(PeriodoBalance.Mes)"
+                   Variant="@(_periodo == PeriodoBalance.Mes ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Primary">
+            Mes
+        </MudButton>
+        <MudButton OnClick="() => SeleccionarPeriodoAsync(PeriodoBalance.Anio)"
+                   Variant="@(_periodo == PeriodoBalance.Anio ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Primary">
+            Año
+        </MudButton>
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="balance-desde">Desde</label>
+            <input id="balance-desde" type="date" class="lv-input" @bind="_desde" @bind:after="MarcarPersonalizado" />
+        </div>
+        <div style="min-width: 170px;">
+            <label class="lv-label" for="balance-hasta">Hasta</label>
+            <input id="balance-hasta" type="date" class="lv-input" @bind="_hasta" @bind:after="MarcarPersonalizado" />
+        </div>
+        <MudButton OnClick="BuscarAsync" Variant="Variant.Filled" Color="Color.Primary" Disabled="@_cargando">
+            Generar balance
+        </MudButton>
+    </div>
+</MudPaper>
+
+@if (_reporte is not null)
+{
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
+        <MudText Typo="Typo.body2" Class="lv-muted mb-2">
+            Las compras de mercadería se registran por ajuste de stock; no deben cargarse como Gasto en caja para evitar un doble conteo con el costo de repuestos.
+        </MudText>
+        <div class="lv-toolbar lv-toolbar-tight">
+            <MudText Typo="Typo.caption" Class="lv-muted">
+                Período: @Formato.FechaCorta(_reporte.Desde) al @Formato.FechaCorta(_reporte.Hasta)
+                · Agrupación del gráfico: @_reporte.Agrupacion.ToLower()
+            </MudText>
+        </div>
+    </MudPaper>
+
+    <div class="lv-cards mb-4">
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Ingresos operativos</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.IngresosOperativos)</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Ventas mostrador + OTs entregadas</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Costo de repuestos (COGS)</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.CostoRepuestos)</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Según costo histórico al vender o asignar</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Ganancia bruta</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.GananciaBruta)</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Margen bruto: @_reporte.MargenBrutoPorcentaje.ToString("0.#")%</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Egresos operativos</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.EgresosOperativos)</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Gastos y otros de caja</MudText>
+        </MudPaper>
+    </div>
+
+    <div class="lv-cards mb-4">
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Ganancia neta operativa</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.GananciaNetaOperativa)</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">Antes de sueldos e impuestos</MudText>
+        </MudPaper>
+        <MudPaper Class="lv-entry-card" Elevation="0">
+            <MudText Typo="Typo.overline" Class="lv-muted">Retiros del dueño</MudText>
+            <MudText Typo="Typo.h5">@Formato.Moneda(_reporte.Retiros)</MudText>
+            <MudText Typo="Typo.caption" Class="lv-muted">No reducen la ganancia</MudText>
+        </MudPaper>
+    </div>
+
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Ingresos por origen</MudText>
+        <MudTable T="FilaIngreso" Items="FilasIngreso" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Rubro</MudTh>
+                <MudTh>Importe</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="fila">
+                <MudTd DataLabel="Rubro">@fila.Rubro</MudTd>
+                <MudTd DataLabel="Importe"><span class="lv-money">@Formato.Moneda(fila.Importe)</span></MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudPaper>
+
+    <MudPaper Class="lv-entry-card mb-4" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Evolución de ingresos por rubro</MudText>
+        <GraficoBalance Titulo="Evolución de ingresos por rubro"
+                        Agrupacion="@_reporte.Agrupacion"
+                        Items="_reporte.Serie" />
+    </MudPaper>
+
+    <MudPaper Class="lv-entry-card" Elevation="0">
+        <MudText Typo="Typo.h6" Class="mb-3">Detalle de costo de repuestos</MudText>
+        <MudTable T="BalanceDetalleCostoDto" Items="_reporte.DetalleCostos" Hover="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Producto</MudTh>
+                <MudTh>Origen</MudTh>
+                <MudTh>Cantidad</MudTh>
+                <MudTh>Costo unitario</MudTh>
+                <MudTh>Costo total</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="fila">
+                <MudTd DataLabel="Producto">@fila.Codigo · @fila.Descripcion</MudTd>
+                <MudTd DataLabel="Origen">@Formato.OrigenCostoTexto(fila.Origen)</MudTd>
+                <MudTd DataLabel="Cantidad"><span class="lv-data">@fila.Cantidad</span></MudTd>
+                <MudTd DataLabel="Costo unitario"><span class="lv-money">@Formato.Moneda(fila.CostoUnitario)</span></MudTd>
+                <MudTd DataLabel="Costo total"><span class="lv-money">@Formato.Moneda(fila.CostoTotal)</span></MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Class="pa-4 lv-muted">No hay repuestos vendidos ni usados en el período seleccionado.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudPaper>
+}
+</div>
+
+@code {
+    private sealed record FilaIngreso(string Rubro, decimal Importe);
+
+    private enum PeriodoBalance
+    {
+        Semana,
+        Mes,
+        Anio,
+        Personalizado
+    }
+
+    private ReporteBalanceDto? _reporte;
+    private PeriodoBalance _periodo = PeriodoBalance.Mes;
+    private DateOnly? _desde = new(FechaNegocio.Hoy.Year, FechaNegocio.Hoy.Month, 1);
+    private DateOnly? _hasta = FechaNegocio.Hoy;
+    private string? _error;
+    private bool _cargando;
+
+    private string UrlCsv
+    {
+        get
+        {
+            var parametros = new List<string>();
+            if (_desde.HasValue)
+            {
+                parametros.Add($"desde={Formato.ParametroFecha(_desde.Value)}");
+            }
+
+            if (_hasta.HasValue)
+            {
+                parametros.Add($"hasta={Formato.ParametroFecha(_hasta.Value)}");
+            }
+
+            return "/export/informes/balance.csv" + (parametros.Count > 0 ? "?" + string.Join("&", parametros) : string.Empty);
+        }
+    }
+
+    private string UrlPdf
+    {
+        get
+        {
+            var parametros = new List<string>();
+            if (_desde.HasValue)
+            {
+                parametros.Add($"desde={Formato.ParametroFecha(_desde.Value)}");
+            }
+
+            if (_hasta.HasValue)
+            {
+                parametros.Add($"hasta={Formato.ParametroFecha(_hasta.Value)}");
+            }
+
+            return "/export/informes/balance-panel.pdf" + (parametros.Count > 0 ? "?" + string.Join("&", parametros) : string.Empty);
+        }
+    }
+
+    private List<FilaIngreso> FilasIngreso =>
+        _reporte is null
+            ? []
+            :
+            [
+                new FilaIngreso("Mano de obra taller", _reporte.IngresosTallerManoObra),
+                new FilaIngreso("Repuestos en taller", _reporte.IngresosTallerRepuestos),
+                new FilaIngreso("Ventas mostrador", _reporte.IngresosMostrador),
+                new FilaIngreso("Total ingresos operativos", _reporte.IngresosOperativos)
+            ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarAsync();
+    }
+
+    private void MarcarPersonalizado()
+    {
+        _periodo = PeriodoBalance.Personalizado;
+    }
+
+    private async Task SeleccionarPeriodoAsync(PeriodoBalance periodo)
+    {
+        _periodo = periodo;
+        var hoy = FechaNegocio.Hoy;
+
+        switch (periodo)
+        {
+            case PeriodoBalance.Semana:
+                var diasDesdeLunes = ((int)hoy.DayOfWeek + 6) % 7;
+                _desde = hoy.AddDays(-diasDesdeLunes);
+                _hasta = hoy;
+                break;
+            case PeriodoBalance.Mes:
+                _desde = new DateOnly(hoy.Year, hoy.Month, 1);
+                _hasta = hoy;
+                break;
+            case PeriodoBalance.Anio:
+                _desde = new DateOnly(hoy.Year, 1, 1);
+                _hasta = hoy;
+                break;
+            default:
+                return;
+        }
+
+        await BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        _error = null;
+        if (_desde is null || _hasta is null)
+        {
+            _error = "Seleccioná las fechas Desde y Hasta.";
+            return;
+        }
+
+        var desde = _desde.Value;
+        var hasta = _hasta.Value;
+        if (desde > hasta)
+        {
+            _error = "La fecha Desde no puede ser posterior a la fecha Hasta.";
+            return;
+        }
+
+        _cargando = true;
+        try
+        {
+            _reporte = await BalanceService.ObtenerBalanceAsync(desde, hasta);
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+}

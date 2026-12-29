@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<ICajaRepository, CajaRepository>();
         services.AddScoped<IVentaRepository, VentaRepository>();
         services.AddScoped<IReporteRepository, ReporteRepository>();
+        services.AddScoped<IBalanceRepository, BalanceRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
 
         return services;

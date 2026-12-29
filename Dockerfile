@@ -13,8 +13,9 @@ RUN dotnet publish src/LaVeloz.Web/LaVeloz.Web.csproj -c Release -o /app/publish
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
+# curl: healthcheck; fontconfig + DejaVu: fuentes para el PDF de QuestPDF/SkiaSharp.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl libfontconfig1 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 ENV ASPNETCORE_URLS=http://+:8080

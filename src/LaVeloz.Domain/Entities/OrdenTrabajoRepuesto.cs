@@ -12,4 +12,8 @@ public class OrdenTrabajoRepuesto
     // Snapshot del precio al momento de asignar el repuesto: si el producto
     // cambia de precio despues, la liquidacion de la OT no se altera.
     public decimal PrecioUnitario { get; set; }
+
+    // Snapshot del costo al momento de asignar el repuesto. Mantiene estable
+    // el costo historico (COGS) aunque luego se edite Producto.PrecioCosto.
+    public decimal PrecioCostoUnitario { get; set; }
 }

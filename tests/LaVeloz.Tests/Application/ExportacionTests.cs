@@ -19,7 +19,8 @@ public class ExportacionTests : IntegrationTestBase
     {
         _exportacion = new ExportacionService(
             new ReporteService(new ReporteRepository(fixture.Factory)),
-            new CajaService(new CajaRepository(fixture.Factory)));
+            new CajaService(new CajaRepository(fixture.Factory)),
+            new BalanceService(new BalanceRepository(fixture.Factory)));
     }
 
     [Fact]
@@ -49,6 +50,22 @@ public class ExportacionTests : IntegrationTestBase
         Assert.Contains("Rubro;Importe;Porcentaje", sector);
         Assert.Contains("Ventas mostrador;200,00;100", sector);
         Assert.Contains("Con movimiento;P-001", rotacion);
+    }
+
+    [Fact]
+    public async Task Exportar_balance_incluye_resumen_y_detalle_de_costos()
+    {
+        await CrearVentaAsync(totalEsperado: 200m);
+
+        var archivo = await _exportacion.ExportarBalanceAsync(FechaNegocio.Hoy, FechaNegocio.Hoy);
+        var texto = LeerCsv(archivo);
+
+        Assert.Equal("\uFEFF", texto[..1]);
+        Assert.EndsWith(".csv", archivo.NombreArchivo);
+        Assert.Contains("Balance General (base devengada)", texto);
+        Assert.Contains("TOTAL INGRESOS OPERATIVOS;200,00", texto);
+        Assert.Contains("Detalle de costo de repuestos", texto);
+        Assert.Contains("P-001;Producto de prueba;Mostrador;2;100,00;200,00", texto);
     }
 
     [Fact]

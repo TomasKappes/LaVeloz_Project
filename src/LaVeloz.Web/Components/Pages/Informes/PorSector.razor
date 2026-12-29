@@ -83,7 +83,7 @@
             <div class="lv-dist-row">
                 <MudText Typo="Typo.body2" Class="lv-dist-label">@fila.Rubro</MudText>
                 <div class="lv-dist-track">
-                    <div class="lv-dist-fill" style="@($"width: {Formato.PorcentajeCss(fila.Porcentaje)}")"></div>
+                    <div class="lv-dist-fill @fila.Clase" style="@($"width: {Formato.PorcentajeCss(fila.Porcentaje)}")"></div>
                 </div>
                 <MudText Typo="Typo.caption" Class="lv-dist-value">@fila.Porcentaje.ToString("0.#")%</MudText>
             </div>
@@ -93,7 +93,7 @@
 </div>
 
 @code {
-    private sealed record FilaRubro(string Rubro, decimal Monto, decimal Porcentaje);
+    private sealed record FilaRubro(string Rubro, decimal Monto, decimal Porcentaje, string Clase);
 
     private ReporteSectorDto? _reporte;
     private DateOnly? _desde = new(FechaNegocio.Hoy.Year, FechaNegocio.Hoy.Month, 1);
@@ -125,10 +125,10 @@
             ? []
             :
             [
-                new FilaRubro("Mano de obra taller", _reporte.ManoObraTaller, _reporte.PorcentajeManoObra),
-                new FilaRubro("Repuestos en taller", _reporte.RepuestosTaller, _reporte.PorcentajeRepuestos),
-                new FilaRubro("Ventas en mostrador", _reporte.VentasMostrador, _reporte.PorcentajeMostrador),
-                new FilaRubro("Total", _reporte.Total, _reporte.Total > 0 ? 100m : 0m)
+                new FilaRubro("Mano de obra taller", _reporte.ManoObraTaller, _reporte.PorcentajeManoObra, "lv-dist-fill-1"),
+                new FilaRubro("Repuestos en taller", _reporte.RepuestosTaller, _reporte.PorcentajeRepuestos, "lv-dist-fill-2"),
+                new FilaRubro("Ventas en mostrador", _reporte.VentasMostrador, _reporte.PorcentajeMostrador, "lv-dist-fill-3"),
+                new FilaRubro("Total", _reporte.Total, _reporte.Total > 0 ? 100m : 0m, "lv-dist-fill-1")
             ];
 
     protected override async Task OnInitializedAsync()

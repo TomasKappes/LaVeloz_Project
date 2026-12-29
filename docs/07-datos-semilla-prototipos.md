@@ -80,6 +80,8 @@
 
 Otros productos mencionados en pantallas (sin fila completa en catalogo): Candado U Kryptonite ($42.000), Luz trasera LED USB (stock 22→20; tambien "Luz LED" en rotacion), Camara 27.5x2.10 (9→8), Cable de cambio inox (quedan 38), Rueda 29 Shimano, Olmo Folding R20 Gris, Pedal plataforma aluminio ($23.000), Puños ergonomicos ($12.500), Guantes talle L, Rodillo entrenamiento (stock 3, capital $474.000), Zapatillas calas 44 (4, $268.000), Portabultos aluminio (6, $84.000).
 
+> **Nota Sprint 18 (2026-12-29):** la extraccion original no tenia costo/venta para varios productos. Para el seed y las pruebas se completaron valores estimados: R-1530 costo $4.900; R-0412 costo $3.600 y venta $6.200; R-0990 costo $14.900 y venta $24.500; A-0221 costo $6.500 y venta $11.500; A-1102 costo $52.000; R-1021 costo $9.500 y venta $16.500; B-0311 costo $360.000. R-1544 mantiene $11.200/$18.500.
+
 Agregados del dashboard de stock (Pag. 4): catalogo **1.248 productos / 32 categorias**, stock critico **18**, OC pendientes **4** (2 esta semana), proveedores activos **14**.
 
 ## 6. Proveedores

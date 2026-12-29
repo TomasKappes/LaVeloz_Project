@@ -200,6 +200,34 @@ public class TallerTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Repuesto_asignado_conserva_el_costo_historico()
+    {
+        var usuario = await Fixture.CrearUsuarioAsync();
+        var (cliente, rodado) = await CrearClienteConRodadoAsync();
+        var producto = await Fixture.CrearProductoAsync("R-030", precioCosto: 400m, precioVenta: 900m, stockActual: 5);
+        var ot = await CrearOtAsync(cliente.Id, rodado.Id, requierePresupuesto: false);
+
+        Assert.True((await _ordenes.AsignarRepuestoAsync(ot.Id, usuario.Id, new AsignarRepuestoRequest
+        {
+            ProductoId = producto.Id,
+            Cantidad = 2
+        })).Exito);
+
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            var guardado = await db.Productos.SingleAsync(p => p.Id == producto.Id);
+            guardado.PrecioCosto = 5000m;
+            await db.SaveChangesAsync();
+        }
+
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            var repuesto = await db.OrdenesTrabajoRepuestos.SingleAsync(r => r.OrdenTrabajoId == ot.Id);
+            Assert.Equal(400m, repuesto.PrecioCostoUnitario);
+        }
+    }
+
+    [Fact]
     public async Task Tareas_se_pueden_gestionar_y_finalizar_ot_aunque_queden_pendientes()
     {
         var (cliente, rodado) = await CrearClienteConRodadoAsync();

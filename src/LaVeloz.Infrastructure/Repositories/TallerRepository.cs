@@ -302,7 +302,9 @@ public sealed class TallerRepository : ITallerRepository
             OrdenTrabajoId = orden.Id,
             ProductoId = producto.Id,
             Cantidad = cantidad,
-            PrecioUnitario = producto.PrecioVenta
+            PrecioUnitario = producto.PrecioVenta,
+            // Snapshot del costo al asignar: base del COGS historico de la OT.
+            PrecioCostoUnitario = producto.PrecioCosto
         });
 
         db.MovimientosStock.Add(new MovimientoStock

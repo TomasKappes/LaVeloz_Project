@@ -195,6 +195,7 @@ public class CajaYVentaTests : IntegrationTestBase
         var item = await db.VentasItems.SingleAsync(i => i.ProductoId == producto.Id);
         Assert.Equal(3, item.Cantidad);
         Assert.Equal(600m, item.Subtotal);
+        Assert.Equal(100m, item.PrecioCostoUnitario);
         var movimientoStock = await db.MovimientosStock.SingleAsync(m => m.ProductoId == producto.Id && m.Tipo == TipoMovimientoStock.Venta);
         Assert.Equal(-3, movimientoStock.Cantidad);
         var movimientoCaja = await db.MovimientosCaja.SingleAsync(m => m.OrigenTipo == OrigenMovimientoCaja.VentaMostrador);
@@ -206,6 +207,33 @@ public class CajaYVentaTests : IntegrationTestBase
         Assert.Equal("Consumidor final", detalle.ClienteNombre);
         Assert.Equal(2, detalle.Items.Count);
         Assert.Contains(detalle.Items, i => i.Descripcion.Contains("P-001") && i.Cantidad == 3);
+    }
+
+    [Fact]
+    public async Task Venta_conserva_el_costo_historico_aunque_cambie_el_producto()
+    {
+        var vendedor = await Fixture.CrearUsuarioAsync("vendedor", RolUsuario.Vendedor);
+        var producto = await Fixture.CrearProductoAsync("P-030", precioCosto: 120m, precioVenta: 300m, stockActual: 5);
+        Assert.True((await _caja.AbrirAsync(new AbrirCajaRequest { MontoInicial = 0m })).Exito);
+
+        var venta = await _ventas.RegistrarAsync(vendedor.Id, new RegistrarVentaRequest
+        {
+            Items = [new VentaItemSolicitado { ProductoId = producto.Id, Cantidad = 2 }]
+        });
+        Assert.True(venta.Exito);
+
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            var guardado = await db.Productos.SingleAsync(p => p.Id == producto.Id);
+            guardado.PrecioCosto = 999m;
+            await db.SaveChangesAsync();
+        }
+
+        await using (var db = Fixture.Factory.CreateDbContext())
+        {
+            var item = await db.VentasItems.SingleAsync(i => i.ProductoId == producto.Id);
+            Assert.Equal(120m, item.PrecioCostoUnitario);
+        }
     }
 
     [Fact]

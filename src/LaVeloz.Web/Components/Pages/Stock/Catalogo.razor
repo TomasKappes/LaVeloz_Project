@@ -61,6 +61,7 @@
             <MudTh>Producto</MudTh>
             <MudTh>Marca</MudTh>
             <MudTh>Categoría</MudTh>
+            <MudTh>Precio costo</MudTh>
             <MudTh>Precio venta</MudTh>
             <MudTh>Stock</MudTh>
             <MudTh>Mín.</MudTh>
@@ -72,6 +73,13 @@
             <MudTd DataLabel="Producto">@producto.Descripcion</MudTd>
             <MudTd DataLabel="Marca">@(string.IsNullOrWhiteSpace(producto.Marca) ? "—" : producto.Marca)</MudTd>
             <MudTd DataLabel="Categoría">@producto.Categoria</MudTd>
+            <MudTd DataLabel="Precio costo">
+                <span class="lv-money">@Formato.Moneda(producto.PrecioCosto)</span>
+                @if (producto.PrecioCosto <= 0)
+                {
+                    <span class="lv-badge lv-badge-warning">Sin costo</span>
+                }
+            </MudTd>
             <MudTd DataLabel="Precio venta"><span class="lv-money">@Formato.Moneda(producto.PrecioVenta)</span></MudTd>
             <MudTd DataLabel="Stock">
                 <span class="lv-data">@producto.StockActual</span>

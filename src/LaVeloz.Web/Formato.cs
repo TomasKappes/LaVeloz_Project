@@ -192,6 +192,16 @@ public static class Formato
         };
     }
 
+    public static string OrigenCostoTexto(OrigenCostoRepuesto origen)
+    {
+        return origen switch
+        {
+            OrigenCostoRepuesto.Mostrador => "Mostrador",
+            OrigenCostoRepuesto.Taller => "Taller",
+            _ => origen.ToString()
+        };
+    }
+
     public static string EstadoCajaTexto(EstadoCaja estado)
     {
         return estado switch

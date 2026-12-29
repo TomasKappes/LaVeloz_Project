@@ -21,6 +21,11 @@ public interface IExportacionService
         DateOnly hasta,
         CancellationToken cancellationToken = default);
 
+    Task<ArchivoExportacionDto> ExportarBalanceAsync(
+        DateOnly desde,
+        DateOnly hasta,
+        CancellationToken cancellationToken = default);
+
     Task<ArchivoExportacionDto> ExportarRotacionAsync(
         DateOnly desde,
         DateOnly hasta,

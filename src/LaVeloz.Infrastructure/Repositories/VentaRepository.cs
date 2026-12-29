@@ -103,7 +103,10 @@ public sealed class VentaRepository : IVentaRepository
             {
                 ProductoId = producto.Id,
                 Cantidad = cantidad,
-                PrecioUnitario = producto.PrecioVenta
+                PrecioUnitario = producto.PrecioVenta,
+                // Snapshot del costo dentro del bloqueo FOR UPDATE: el COGS
+                // refleja lo que costo el producto en el momento de la venta.
+                PrecioCostoUnitario = producto.PrecioCosto
             };
             item.RecalcularSubtotal();
             venta.Items.Add(item);

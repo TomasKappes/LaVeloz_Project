@@ -1,5 +1,6 @@
 using System.Globalization;
 using LaVeloz.Application.Exportacion;
+using LaVeloz.Application.Reportes;
 using LaVeloz.Domain.Common;
 using LaVeloz.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -76,6 +77,36 @@ public static class ExportEndpoints
             }
 
             var archivo = await exportacion.ExportarPorSectorAsync(desdeFecha, hastaFecha, cancellationToken);
+            return Results.File(archivo.Contenido, archivo.ContentType, archivo.NombreArchivo);
+        }).RequireAuthorization(politica => politica.RequireRole("Dueno"));
+
+        endpoints.MapGet("/export/informes/balance-panel.pdf", async (
+            IBalancePanelPdfService panelPdf,
+            string? desde,
+            string? hasta,
+            CancellationToken cancellationToken) =>
+        {
+            if (!TryParseRango(desde, hasta, out var desdeFecha, out var hastaFecha, out var error))
+            {
+                return Results.BadRequest(error);
+            }
+
+            var archivo = await panelPdf.GenerarAsync(desdeFecha, hastaFecha, cancellationToken);
+            return Results.File(archivo.Contenido, archivo.ContentType, archivo.NombreArchivo);
+        }).RequireAuthorization(politica => politica.RequireRole("Dueno"));
+
+        endpoints.MapGet("/export/informes/balance.csv", async (
+            IExportacionService exportacion,
+            string? desde,
+            string? hasta,
+            CancellationToken cancellationToken) =>
+        {
+            if (!TryParseRango(desde, hasta, out var desdeFecha, out var hastaFecha, out var error))
+            {
+                return Results.BadRequest(error);
+            }
+
+            var archivo = await exportacion.ExportarBalanceAsync(desdeFecha, hastaFecha, cancellationToken);
             return Results.File(archivo.Contenido, archivo.ContentType, archivo.NombreArchivo);
         }).RequireAuthorization(politica => politica.RequireRole("Dueno"));
 
